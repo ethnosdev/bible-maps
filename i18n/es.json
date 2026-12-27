@@ -60,7 +60,13 @@
     "mount_hermon": "Monte Hermón",
     "mount_carmel": "Monte Carmelo",
     "mount_gerizim": "Monte Gerizim",
-    "sea_of_galilee": "Mar de Galilea",
+    "sea_of_galilee": {
+      "default": "Mar de Galilea",
+      "eras": {
+        "twelve-tribes": "Mar de Cineret",
+        "nt-palestine": "Mar de Galilea"
+      }
+    },
     "dead_sea": "Mar Muerto",
     "mediterranean_sea": "Mar Mediterráneo",
     "jordan_river": "Río Jordán"
@@ -90,11 +96,12 @@
     "layer_region_labels": "Nombres de regiones",
     "layer_water_labels": "Nombres de aguas",
     "legend_title": "Leyenda",
-    "legend_city": "Ciudad principal",
-    "legend_town": "Población",
+    "legend_city": "Ciudad o pueblo principal",
+    "legend_town": "Ciudad o población",
     "legend_site": "Fortaleza o sitio",
     "legend_mountain": "Monte",
     "legend_uncertain": "Ubicación incierta o tradicional",
+    "legend_river": "Río",
     "legend_road": "Camino antiguo",
     "legend_road_uncertain": "Ruta incierta",
     "scale_km": "km",

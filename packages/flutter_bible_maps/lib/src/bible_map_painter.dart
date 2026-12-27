@@ -162,7 +162,7 @@ class BibleMapTextCache {
                   color: theme.waterLabelFill,
                   haloColor: theme.labelHalo,
                   haloWidth: theme.labelHaloWidth,
-                  fontStyle: FontStyle.italic,
+                  fontStyle: rtl ? FontStyle.normal : FontStyle.italic,
                   twoLine: f.label.twoLine,
                 );
         }
@@ -197,7 +197,7 @@ class BibleMapTextCache {
             haloColor: theme.labelHalo,
             haloWidth: theme.labelHaloWidth,
             fontWeight: f.importance == 1 ? FontWeight.w700 : FontWeight.w400,
-            fontStyle: hollow ? FontStyle.italic : FontStyle.normal,
+            fontStyle: (hollow && !rtl) ? FontStyle.italic : FontStyle.normal,
             twoLine: f.label.twoLine,
           );
         }
@@ -254,6 +254,7 @@ class BibleMapTextCache {
       'legend_site',
       'legend_mountain',
       'legend_uncertain',
+      'legend_river',
       'legend_road',
       'legend_road_uncertain',
     ]) {
@@ -628,7 +629,7 @@ class BibleMapPainter extends CustomPainter {
       arrow,
       Paint()
         ..color = theme.labelHalo
-        ..strokeWidth = 3
+        ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke,
     );
@@ -803,6 +804,23 @@ class BibleMapPainter extends CustomPainter {
         },
       ),
       (
+        'legend_river',
+        (cx, cy) {
+          final wave = Path()
+            ..moveTo(cx - 14, cy)
+            ..quadraticBezierTo(cx - 5, cy - 3, cx, cy)
+            ..quadraticBezierTo(cx + 5, cy + 3, cx + 14, cy);
+          canvas.drawPath(
+            wave,
+            Paint()
+              ..color = theme.riverStroke
+              ..strokeWidth = theme.riverStrokeWidth
+              ..strokeCap = StrokeCap.round
+              ..style = PaintingStyle.stroke,
+          );
+        },
+      ),
+      (
         'legend_road',
         (cx, cy) {
           final line = Path()
@@ -842,7 +860,7 @@ class BibleMapPainter extends CustomPainter {
 
     for (var i = 0; i < entries.length; i++) {
       final (key, drawSymbol) = entries[i];
-      final cy = lg.top + 50 + i * 21;
+      final cy = lg.top + 46 + i * 20;
       drawSymbol(symX, cy);
       final lbl = textCache._get('ui:$key');
       if (lbl != null) {

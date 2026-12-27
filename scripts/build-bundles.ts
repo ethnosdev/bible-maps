@@ -13,6 +13,7 @@ import { geoAlbers, geoConicConformal, geoDistance } from "d3-geo";
 import mapshaper from "mapshaper";
 import { Bundle, I18n, MapConfig, resolveName, type Anchor, type Confidence, type LabelPos } from "./lib/schemas.js";
 import { splitTwoLines } from "./lib/render.js";
+import { smoothLandFc, smoothLine, snapLineToPlaces, type Pos } from "./lib/geom.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = path.join(ROOT, "data");
@@ -20,7 +21,6 @@ const EARTH_RADIUS_M = 6371008.8;
 /** Geographic padding (degrees) around the visible area when clipping source data. */
 const CLIP_PAD_DEG = 0.25;
 
-type Pos = [number, number];
 interface Geom {
   type: string;
   coordinates: any;
@@ -128,100 +128,6 @@ function geometryPath(g: Geom, project: Project): string {
   return "";
 }
 
-/** Snap road vertices within ~3.5 km (0.035°) to the nearest place marker and mark them pinned. */
-function snapLineToPlaces(coords: Pos[], places: Pos[], maxDist = 0.035): { pts: Pos[]; pinned: Set<number> } {
-  const pinned = new Set<number>();
-  const pts = coords.map(([lon, lat], idx): Pos => {
-    let bestDist = maxDist;
-    let best: Pos | undefined;
-    for (const [plon, plat] of places) {
-      const d = Math.hypot(lon - plon, lat - plat);
-      if (d <= bestDist) {
-        bestDist = d;
-        best = [plon, plat];
-      }
-    }
-    if (best) {
-      pinned.add(idx);
-      return best;
-    }
-    return [lon, lat];
-  });
-  return { pts, pinned };
-}
-
-/** One iteration of Chaikin subdivision on projected 2D coordinates, keeping endpoints and pinned city vertices fixed. */
-function smoothLine(pts: Pos[], pinned: Set<number>): Pos[] {
-  if (pts.length < 3) return pts;
-  const out: Pos[] = [pts[0]!];
-  for (let i = 1; i < pts.length - 1; i++) {
-    const cur = pts[i]!;
-    if (pinned.has(i)) {
-      out.push(cur);
-      continue;
-    }
-    const prev = pts[i - 1]!;
-    const next = pts[i + 1]!;
-    out.push([0.25 * prev[0] + 0.75 * cur[0], 0.25 * prev[1] + 0.75 * cur[1]]);
-    out.push([0.75 * cur[0] + 0.25 * next[0], 0.75 * cur[1] + 0.25 * next[1]]);
-  }
-  out.push(pts[pts.length - 1]!);
-  return out;
-}
-
-function cleanAndSmoothRing(ring: Pos[]): Pos[] {
-  if (ring.length < 5) return ring;
-  const open = ring.slice(0, -1);
-  // 1) Drop tiny sub-0.008 deg digitization zig-zag glitches.
-  const dedup: Pos[] = [open[0]!];
-  for (let i = 1; i < open.length; i++) {
-    const p = open[i]!;
-    const prev = dedup[dedup.length - 1]!;
-    if (Math.hypot(p[0] - prev[0], p[1] - prev[1]) >= 0.008) dedup.push(p);
-  }
-  if (dedup.length < 4) return ring;
-  // 2) One light Chaikin pass (0.2/0.8) on short coastline segments (< 0.25 deg)
-  //    leaving long outer clip-box edges untouched.
-  const out: Pos[] = [];
-  const n = dedup.length;
-  for (let i = 0; i < n; i++) {
-    const prev = dedup[(i - 1 + n) % n]!;
-    const cur = dedup[i]!;
-    const next = dedup[(i + 1) % n]!;
-    const dPrev = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
-    const dNext = Math.hypot(next[0] - cur[0], next[1] - cur[1]);
-    if (dPrev < 0.25 && dNext < 0.25) {
-      out.push([0.2 * prev[0] + 0.8 * cur[0], 0.2 * prev[1] + 0.8 * cur[1]]);
-      out.push([0.8 * cur[0] + 0.2 * next[0], 0.8 * cur[1] + 0.2 * next[1]]);
-    } else {
-      out.push(cur);
-    }
-  }
-  out.push(out[0]!);
-  return out;
-}
-
-function smoothLandFc(fc: Fc): Fc {
-  return {
-    type: "FeatureCollection",
-    features: fc.features.map((f) => {
-      if (f.geometry.type === "Polygon") {
-        return { ...f, geometry: { type: "Polygon", coordinates: (f.geometry.coordinates as Pos[][]).map(cleanAndSmoothRing) } };
-      }
-      if (f.geometry.type === "MultiPolygon") {
-        return {
-          ...f,
-          geometry: {
-            type: "MultiPolygon",
-            coordinates: (f.geometry.coordinates as Pos[][][]).map((poly) => poly.map(cleanAndSmoothRing)),
-          },
-        };
-      }
-      return f;
-    }),
-  };
-}
-
 /* ------------------------------ point masks ----------------------------- */
 
 class Mask {
@@ -272,6 +178,10 @@ function textWidth(texts: string[], fs: number, letterSpacing = 0, twoLine = fal
   );
 }
 
+function isMultiLine(texts: string[], twoLine: boolean): boolean {
+  return twoLine && texts.some((t) => splitTwoLines(t).length === 2);
+}
+
 function boxFor(x: number, y: number, w: number, fs: number, anchor: Anchor, twoLine = false): Box {
   const x0 = anchor === "left" ? x : anchor === "right" ? x - w : x - w / 2;
   if (twoLine) {
@@ -279,6 +189,38 @@ function boxFor(x: number, y: number, w: number, fs: number, anchor: Anchor, two
     return { x0, x1: x0 + w, y0: y - h / 2, y1: y + h / 2 };
   }
   return { x0, x1: x0 + w, y0: y - ASCENT * fs, y1: y + DESCENT * fs };
+}
+
+function lineBoxesFor(
+  x: number,
+  y: number,
+  texts: string[],
+  fs: number,
+  ls: number,
+  anchor: Anchor,
+  twoLine: boolean,
+): Box[] {
+  const split = twoLine ? texts.map(splitTwoLines) : texts.map((t) => [t] as [string]);
+  if (!twoLine || !split.some((l) => l.length === 2)) {
+    const w = Math.max(...texts.map((t) => [...t].length * (CHAR_W * fs + ls)));
+    return [boxFor(x, y, w, fs, anchor, false)];
+  }
+  const lh = fs * 1.15;
+  const w1 = Math.max(...split.filter((l) => l.length === 2).map((l) => [...l[0]].length * (CHAR_W * fs + ls)));
+  const w2 = Math.max(...split.filter((l) => l.length === 2).map((l) => [...l[1]!].length * (CHAR_W * fs + ls)));
+  const x0 = (w: number) => (anchor === "left" ? x : anchor === "right" ? x - w : x - w / 2);
+  const y1 = y - lh * 0.45;
+  const y2 = y + lh * 0.55;
+  const boxes: Box[] = [
+    { x0: x0(w1), x1: x0(w1) + w1, y0: y1 - ASCENT * fs, y1: y1 + DESCENT * fs },
+    { x0: x0(w2), x1: x0(w2) + w2, y0: y2 - ASCENT * fs, y1: y2 + DESCENT * fs },
+  ];
+  const singles = split.filter((l) => l.length === 1);
+  if (singles.length) {
+    const ws = Math.max(...singles.map((l) => [...l[0]].length * (CHAR_W * fs + ls)));
+    boxes.push(boxFor(x, y, ws, fs, anchor, false));
+  }
+  return boxes;
 }
 
 /* --------------------------------- build -------------------------------- */
@@ -460,9 +402,9 @@ async function buildMap(cfgPath: string): Promise<void> {
   const markerBoxes = activePointItems.map(markerBox);
 
   // Place coords for snapping roads cleanly to exact city markers.
-  const placeSnapCoords: Pos[] = places.features
-    .filter((f) => inEra(f) && ["city", "town", "site"].includes(f.properties.category))
-    .map((f) => f.geometry.coordinates as Pos);
+  const placeSnapCoords: Pos[] = activePointItems
+    .filter((it) => ["city", "town", "site"].includes(it.f.properties.category))
+    .map((it) => it.f.geometry.coordinates as Pos);
 
   // Road polylines (projected, snapped & smoothed) are soft obstacles: labels prefer not to sit on top of them.
   const roadSegs: [number, number, number, number][] = [];
@@ -525,13 +467,14 @@ async function buildMap(cfgPath: string): Promise<void> {
     const names = namesFor(i18n, ns, id, cfg.era, false, isRegion ? "high" : it.confidence);
     const ov = cfg.labelOverrides[id];
     const twoLine = ov?.twoLine ?? false;
+    const multi = isMultiLine(names, twoLine);
     const w = textWidth(names, fs, ls, twoLine);
     let chosen: { x: number; y: number; anchor: Anchor; box: Box };
     if (ov) {
       const anchor: Anchor = ov.anchor ?? "center";
       const x = it.x + ov.dx;
-      const y = it.y + ov.dy + (twoLine ? 0 : fs * 0.35);
-      chosen = { x, y, anchor, box: boxFor(x, y, w, fs, anchor, twoLine) };
+      const y = it.y + ov.dy + (multi ? 0 : fs * 0.35);
+      chosen = { x, y, anchor, box: boxFor(x, y, w, fs, anchor, multi) };
     } else {
       const R = isRegion ? 80 : 100;
       const STEP = 8;
@@ -580,10 +523,12 @@ async function buildMap(cfgPath: string): Promise<void> {
   }
 
   // Sanity check: no settlement should sit inside water.
+  let underwaterCount = 0;
   for (const it of pointItems) {
     const id = it.f.properties.id as string;
     const cat = it.f.properties.category as string;
     if (["city", "town", "site"].includes(cat) && isWater(it.x, it.y)) {
+      underwaterCount++;
       warnings.push(`point ${id} falls inside water`);
     }
   }
@@ -604,13 +549,14 @@ async function buildMap(cfgPath: string): Promise<void> {
     const names = namesFor(i18n, "places", id, cfg.era, useShort, it.confidence);
     const ov = cfg.labelOverrides[id];
     const twoLine = ov?.twoLine ?? false;
+    const multi = isMultiLine(names, twoLine);
     const w = textWidth(names, fs, 0, twoLine);
     const gap = 3;
     if (ov) {
       const anchor: Anchor = ov.anchor ?? "left";
       const x = it.x + ov.dx;
       const y = it.y + ov.dy;
-      const box = boxFor(x, y, w, fs, anchor, twoLine);
+      const box = boxFor(x, y, w, fs, anchor, multi);
       const lp: LabelPos = { x: num1(x), y: num1(y), anchor };
       if (ov.rotation !== undefined) lp.rotation = ov.rotation;
       if (ov.twoLine) lp.twoLine = ov.twoLine;
@@ -662,6 +608,51 @@ async function buildMap(cfgPath: string): Promise<void> {
     }
     labelOf.set(`${it.layerId}:${id}`, { x: num1(chosen.c.x), y: num1(chosen.c.y), anchor: chosen.c.anchor });
     if (active) placedBoxes.push({ id, box: chosen.box });
+  }
+
+  // 4) Audit "Show all" variant mode: every variant point rendered simultaneously with full default names.
+  let allVariantCollisions = 0;
+  const allMarkerBoxes = pointItems.map(markerBox);
+  const allBoxes: PlacedBox[] = [];
+  for (const it of [...fixedLabels, ...pointItems]) {
+    const id = it.f.properties.id as string;
+    const lp = labelOf.get(`${it.layerId}:${id}`);
+    if (!lp) continue;
+    const isLabel = it.layerType === "label";
+    const isRegion = it.f.properties.category === "region_label";
+    const fs = isLabel
+      ? isRegion
+        ? cfg.typography.region
+        : cfg.typography.water
+      : cfg.typography.place[String(it.importance) as "1" | "2" | "3"];
+    const ls = isRegion ? 3.5 : 0;
+    const ns = isRegion ? "regions" : "places";
+    const names = namesFor(i18n, ns, id, cfg.era, false, isRegion ? "high" : it.confidence);
+    const twoLine = lp.twoLine ?? false;
+    const boxes = lineBoxesFor(lp.x, lp.y, names, fs, ls, lp.anchor, twoLine);
+    if (boxes.some(outside)) {
+      allVariantCollisions++;
+      warnings.push(`[all-variants] label ${id} outside viewport`);
+    }
+    if (fixedBoxes.some((fb) => boxes.some((b) => overlaps(b, fb, 0)))) {
+      allVariantCollisions++;
+      warnings.push(`[all-variants] label ${id} overlaps map furniture`);
+    }
+    const hitIds = new Set<string>();
+    for (const pb of allBoxes) {
+      if (pb.id !== id && !hitIds.has(pb.id) && boxes.some((b) => overlaps(b, pb.box, 0))) {
+        hitIds.add(pb.id);
+        allVariantCollisions++;
+        warnings.push(`[all-variants] label ${id} overlaps ${pb.id}`);
+      }
+    }
+    allMarkerBoxes.forEach((mb, mi) => {
+      if (pointItems[mi] !== it && boxes.some((b) => overlaps(b, mb, 0.5))) {
+        allVariantCollisions++;
+        warnings.push(`[all-variants] label ${id} overlaps marker ${pointItems[mi]!.f.properties.id}`);
+      }
+    });
+    for (const b of boxes) allBoxes.push({ id, box: b });
   }
 
   /* assemble layers */
@@ -805,12 +796,19 @@ async function buildMap(cfgPath: string): Promise<void> {
       .map(([k, v]) => `${k}=${(v / 1024).toFixed(1)}`)
       .join(" "),
   );
-  console.log(`  scale: ${scaleMetersPerUnit.toFixed(1)} m/unit; labels placed: ${order.length}; collisions: ${collisions}`);
+  console.log(
+    `  scale: ${scaleMetersPerUnit.toFixed(1)} m/unit; labels placed: ${order.length}; collisions: ${collisions}; all-variant collisions: ${allVariantCollisions}; underwater: ${underwaterCount}`,
+  );
   for (const w of warnings) console.warn(`  warning: ${w}`);
+  if (!process.argv.includes("--allow-warnings") && (collisions > 0 || allVariantCollisions > 0 || underwaterCount > 0)) {
+    throw new Error(
+      `${cfg.id} failed layout audit (collisions=${collisions}, allVariantCollisions=${allVariantCollisions}, underwater=${underwaterCount})`,
+    );
+  }
 }
 
 async function main(): Promise<void> {
-  const only = process.argv[2];
+  const only = process.argv.slice(2).find((a) => !a.startsWith("--"));
   const dir = path.join(ROOT, "maps");
   const files = (await readdir(dir)).filter((f) => f.endsWith(".map.json")).sort();
   for (const f of files) {

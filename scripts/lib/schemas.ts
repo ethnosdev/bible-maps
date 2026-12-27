@@ -92,7 +92,6 @@ export const Theme = z
     rivers: Stroke.extend({ tributaryWidth: z.number().optional() }),
     regions: z.object({
       fills: z.array(z.string()).min(1),
-      patterns: z.array(z.enum(["none", "dots", "hatch45", "hatch135", "cross"])).optional(),
       opacity: z.number(),
       stroke: z.string().nullable(),
       strokeWidth: z.number(),

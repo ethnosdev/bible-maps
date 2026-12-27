@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/painting.dart';
 import 'package:flutter_bible_maps/flutter_bible_maps.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +51,9 @@ void main() {
     ]);
     expect(splitTwoLines('Jerusalem'), ['Jerusalem']);
     expect(splitTwoLines('Cana (Kafr Kanna)?'), ['Cana', '(Kafr Kanna)?']);
+    expect(splitTwoLines('Cana (?)'), ['Cana (?)']);
+    expect(splitTwoLines('قانا (؟)'), ['قانا (؟)']);
+    expect(splitTwoLines('Emmaus (Nicopolis)?'), ['Emmaus', '(Nicopolis)?']);
   });
 
   test('uncertainTag localizes Arabic question mark and avoids double parentheses', () {
@@ -212,5 +218,58 @@ void main() {
     expect(theme.frameStroke, const Color(0xFF9C927D));
     expect(theme.frameStrokeWidth, 1.0);
     expect(theme.frameInset, 6.0);
+  });
+
+  test('BibleMapPainter paints real nt-palestine bundle in LTR and RTL all-variants mode', () {
+    final bundle = BibleMapBundle.fromJsonString(
+      File('../../dist/bundles/nt-palestine.bundle.json').readAsStringSync(),
+    );
+    final en = BibleMapTranslations.fromJsonString(
+      File('../../i18n/en.json').readAsStringSync(),
+    );
+    final ar = BibleMapTranslations.fromJsonString(
+      File('../../i18n/ar.json').readAsStringSync(),
+    );
+    final light = BibleMapTheme.fromJsonString(
+      File('../../themes/app-light.json').readAsStringSync(),
+    );
+    final printBw = BibleMapTheme.fromJsonString(
+      File('../../themes/print-bw.json').readAsStringSync(),
+    );
+
+    final compiled = CompiledBibleMap(bundle);
+
+    void smokePaint(
+      BibleMapTranslations tr,
+      BibleMapTheme theme,
+      Map<String, String> variants,
+    ) {
+      final textCache = BibleMapTextCache.build(
+        bundle: bundle,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        showUncertain: true,
+        strictCertainty: false,
+        variants: variants,
+      );
+      final painter = BibleMapPainter(
+        compiled: compiled,
+        textCache: textCache,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        visibleLayers: bundle.defaultVisibleLayers,
+        variants: variants,
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      painter.paint(canvas, bundle.viewport);
+      final picture = recorder.endRecording();
+      picture.dispose();
+    }
+
+    smokePaint(en, light, bundle.defaultVariants);
+    smokePaint(ar, printBw, const {'cana': 'all', 'emmaus': 'all'});
   });
 }

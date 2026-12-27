@@ -6,7 +6,7 @@ See [PROJECT_SPEC.md](PROJECT_SPEC.md) for the full design and phased plan, and 
 
 ## Status
 
-Phase 1 complete: **`nt-palestine` (Palestine in the Time of Jesus)** vertical slice with Wikidata-verified places, 4 themes × 4 languages (`en`, `es`, `he`, `ar`), SVG/PNG/PDF exports, interactive web demo, and Flutter widget package.
+Phase 1 complete: **`nt-palestine` (Judea and Galilee in the Time of Jesus)** vertical slice with Wikidata-verified places, 4 themes × 4 languages (`en`, `es`, `he`, `ar`), SVG/PNG/PDF exports, interactive web demo, and Flutter widget package.
 
 ## Commands
 
@@ -20,6 +20,7 @@ npm run dev              # start the interactive static web demo
 npm run build:web        # build the static web demo into web-demo/dist/
 npm run validate         # Zod schemas, CC0 allowlist, provenance and size budgets
 npm run typecheck        # TypeScript check
+npm test                 # run TypeScript unit tests (node:test)
 ```
 
 ## Layout

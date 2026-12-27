@@ -20,6 +20,11 @@ export interface RenderOptions {
 const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const r1 = (n: number): string => {
+  const s = (Math.round(n * 10) / 10).toFixed(1);
+  return s.endsWith(".0") ? s.slice(0, -2) : s;
+};
+
 const isUncertain = (c?: Confidence): boolean => c === "disputed" || c === "traditional";
 
 /** Parse an SVG M/L polyline string into vertex arrays (one per subpath). */
@@ -41,7 +46,7 @@ function parsePolylineSubpaths(d: string): [number, number][][] {
 }
 
 /** Build 1-3 evenly spaced V-shaped chevron arrowheads along a polyline (pure SVG paths, no <marker>). */
-function routeArrows(
+export function routeArrows(
   d: string,
   direction: "forward" | "backward" | "both",
   stroke: string,
@@ -95,8 +100,8 @@ function routeArrows(
 }
 
 /** Avoid ugly double parentheses like "Emmaus (Nicopolis) (?)", localized for Arabic. */
-const qMark = (lang: string): string => (lang === "ar" ? "؟" : "?");
-const uncertainTag = (name: string, lang = "en"): string => {
+export const qMark = (lang: string): string => (lang === "ar" ? "؟" : "?");
+export const uncertainTag = (name: string, lang = "en"): string => {
   const q = qMark(lang);
   return name.endsWith(")") ? `${name}${q}` : `${name} (${q})`;
 };
@@ -107,7 +112,13 @@ export function splitTwoLines(raw: string): [string] | [string, string] {
   if (!text.includes(" ")) return [text];
   const parenIdx = text.indexOf(" (");
   if (parenIdx > 0) {
-    return [text.slice(0, parenIdx).trim(), text.slice(parenIdx + 1).trim()];
+    const tail = text.slice(parenIdx + 1).trim();
+    if (tail === "(?)" || tail === "(؟)") {
+      const head = text.slice(0, parenIdx).trim();
+      if (!head.includes(" ")) return [text];
+    } else {
+      return [text.slice(0, parenIdx).trim(), tail];
+    }
   }
   const mid = text.length / 2;
   let bestIdx = -1;
@@ -148,19 +159,12 @@ function makeNames(bundle: Bundle, tr: I18n, fallback?: I18n): Names {
 }
 
 /** Physical anchor ("left" | "center" | "right") -> SVG text-anchor (direction-aware). */
-function svgAnchor(anchor: LabelPos["anchor"], rtl: boolean): "start" | "middle" | "end" {
+export function svgAnchor(anchor: LabelPos["anchor"], rtl: boolean): "start" | "middle" | "end" {
   if (anchor === "center") return "middle";
   if (!rtl) return anchor === "left" ? "start" : "end";
   // Inside <svg direction="rtl">, "start" aligns right and "end" aligns left.
   return anchor === "left" ? "end" : "start";
 }
-
-const PATTERNS: Record<string, string> = {
-  dots: `<pattern id="pat-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="0.9" fill="#000"/></pattern>`,
-  hatch45: `<pattern id="pat-hatch45" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1,8 L8,-1 M-1,1 L1,-1 M6,8 L8,6" stroke="#000" stroke-width="0.7"/></pattern>`,
-  hatch135: `<pattern id="pat-hatch135" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1,-1 L8,8 M-1,6 L1,8 M6,-1 L8,1" stroke="#000" stroke-width="0.7"/></pattern>`,
-  cross: `<pattern id="pat-cross" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0,3.5 L7,3.5 M3.5,0 L3.5,7" stroke="#000" stroke-width="0.6"/></pattern>`,
-};
 
 export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOptions = {}, fallback?: I18n): string {
   const { width: W, height: H } = bundle.viewport;
@@ -171,7 +175,6 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
   const visible = opts.visibleLayers ?? new Set(bundle.layers.filter((l) => l.defaultVisible).map((l) => l.id));
   const ty = bundle.typography;
   const fontFamily = esc(theme.fontFamily);
-  const usedPatterns = new Set<string>();
 
   const variantOk = (group?: string, variant?: string): boolean => {
     if (!group) return true;
@@ -211,8 +214,6 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" lang="${esc(tr._meta.lang)}" font-family="${fontFamily}"${rtl ? ' direction="rtl"' : ""}>`,
   );
   out.push(`<title>${esc(tr.maps[bundle.id]?.title ?? bundle.id)}</title>`);
-  const defsIndex = out.length;
-  out.push("");
 
   for (const layer of bundle.layers) {
     if (!visible.has(layer.id)) continue;
@@ -235,11 +236,6 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           rows.push(
             `<path data-id="${esc(f.id)}" d="${f.d}" fill="${r.fills[idx]}" fill-opacity="${r.opacity}" stroke="${stroke}" stroke-width="${r.strokeWidth}"${r.strokeDash ? ` stroke-dasharray="${r.strokeDash}"` : ""} stroke-linejoin="round"/>`,
           );
-          const pat = r.patterns?.[idx];
-          if (pat && pat !== "none") {
-            usedPatterns.add(pat);
-            rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="url(#pat-${pat})" fill-opacity="0.35" stroke="none"/>`);
-          }
         } else {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
         }
@@ -291,7 +287,16 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           );
         } else {
           rows.push(
-            text(label, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" font-style="italic"${haloAttrs(theme.waterLabel.fill)}`, f.label.rotation, f.label.twoLine),
+            text(
+              label,
+              f.label.x,
+              f.label.y,
+              f.label.anchor,
+              size,
+              ` data-id="${esc(f.id)}"${rtl ? "" : ' font-style="italic"'}${haloAttrs(theme.waterLabel.fill)}`,
+              f.label.rotation,
+              f.label.twoLine,
+            ),
           );
         }
       }
@@ -314,12 +319,12 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         if (f.category === "mountain") {
           const mt = theme.mountain;
           const h = r * 1.5;
-          shape = `<path d="M${f.x},${f.y - h} L${f.x + h},${f.y + r * 0.8} L${f.x - h},${f.y + r * 0.8} Z" fill="${hollow ? m.hollowFill : mt.fill}" stroke="${hollow ? m.hollowStroke : mt.stroke}" stroke-width="${hollow ? 1.8 : 1.2}" stroke-linejoin="round"/>`;
+          shape = `<path d="M${r1(f.x)},${r1(f.y - h)} L${r1(f.x + h)},${r1(f.y + r * 0.8)} L${r1(f.x - h)},${r1(f.y + r * 0.8)} Z" fill="${hollow ? m.hollowFill : mt.fill}" stroke="${hollow ? m.hollowStroke : mt.stroke}" stroke-width="${hollow ? 1.8 : 1.2}" stroke-linejoin="round"/>`;
         } else if (f.category === "site") {
           const h = r * 1.15;
-          shape = `<path d="M${f.x},${f.y - h} L${f.x + h},${f.y} L${f.x},${f.y + h} L${f.x - h},${f.y} Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+          shape = `<path d="M${r1(f.x)},${r1(f.y - h)} L${r1(f.x + h)},${r1(f.y)} L${r1(f.x)},${r1(f.y + h)} L${r1(f.x - h)},${r1(f.y)} Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         } else {
-          shape = `<circle cx="${f.x}" cy="${f.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+          shape = `<circle cx="${r1(f.x)}" cy="${r1(f.y)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         }
         markers.push(`<g data-id="${esc(f.id)}">${shape}</g>`);
         const useShort = Boolean(f.group && (opts.variants?.[f.group] ?? bundle.variants[f.group]?.default) !== "all");
@@ -333,7 +338,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
             f.label.y,
             f.label.anchor,
             size,
-            ` data-id="${esc(f.id)}"${f.importance === 1 ? ' font-weight="700"' : ""}${hollow ? ' font-style="italic"' : ""}${haloAttrs(theme.label.fill)}`,
+            ` data-id="${esc(f.id)}"${f.importance === 1 ? ' font-weight="700"' : ""}${hollow && !rtl ? ' font-style="italic"' : ""}${haloAttrs(theme.label.fill)}`,
             f.label.rotation,
             f.label.twoLine,
           ),
@@ -380,11 +385,16 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         key: "legend_site",
         sym: (cx, cy) => {
           const h = ty.marker["3"] * 1.15;
-          return `<path d="M${cx},${cy - h} L${cx + h},${cy} L${cx},${cy + h} L${cx - h},${cy} Z" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
+          return `<path d="M${r1(cx)},${r1(cy - h)} L${r1(cx + h)},${r1(cy)} L${r1(cx)},${r1(cy + h)} L${r1(cx - h)},${r1(cy)} Z" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
         },
       },
       { key: "legend_mountain", sym: (cx, cy) => `<path d="M${cx},${cy - 7} L${cx + 7},${cy + 4} L${cx - 7},${cy + 4} Z" fill="${theme.mountain.fill}" stroke="${theme.mountain.stroke}" stroke-width="1.2" stroke-linejoin="round"/>` },
       { key: "legend_uncertain", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["2"]}" fill="${theme.marker.hollowFill}" stroke="${theme.marker.hollowStroke}" stroke-width="1.8"/>` },
+      {
+        key: "legend_river",
+        sym: (cx, cy) =>
+          `<path d="M${cx - 14},${cy} Q${cx - 5},${cy - 3} ${cx},${cy} T${cx + 14},${cy}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${theme.rivers.strokeWidth}" stroke-linecap="round"/>`,
+      },
       { key: "legend_road", sym: (cx, cy) => `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${theme.roads.dash ? ` stroke-dasharray="${theme.roads.dash}"` : ""}/>` },
       { key: "legend_road_uncertain", sym: (cx, cy) => `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round" stroke-dasharray="${theme.roads.uncertainDash}"/>` },
     ];
@@ -397,7 +407,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     const lgAnchor: LabelPos["anchor"] = rtl ? "right" : "left";
     rows.push(text(names.ui("legend_title"), titleX, lg.y + 24, lgAnchor, 14, ` font-weight="700" fill="${ui.text}"`));
     items.forEach((it, i) => {
-      const cy = lg.y + 50 + i * 21;
+      const cy = lg.y + 46 + i * 20;
       rows.push(it.sym(symX, cy));
       rows.push(text(names.ui(it.key), txtX, cy + 4, lgAnchor, 12, ` fill="${ui.text}"`));
     });
@@ -412,9 +422,6 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     return rows;
   }
 
-  out[defsIndex] = usedPatterns.size
-    ? `<defs>${[...usedPatterns].map((p) => PATTERNS[p]).join("")}</defs>`
-    : "";
   out.push("</svg>");
   return out.filter(Boolean).join("\n");
 }

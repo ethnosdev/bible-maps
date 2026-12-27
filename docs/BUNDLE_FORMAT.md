@@ -59,6 +59,8 @@ type Confidence = "high" | "moderate" | "disputed" | "traditional";
 
 When `strictCertainty` is enabled, features with `"disputed"` or `"traditional"` confidence are rendered with hollow/dashed styling and uncertain label tags (`name?` if `name` already ends with `)`, otherwise `name (?)`). Uncertainty punctuation is localized: Arabic (`lang === "ar"`) uses `؟` (`U+061F`); all other languages use `?`.
 
+Italic styling on uncertain places and water labels applies to LTR scripts only; RTL scripts (`dir === "rtl"`, e.g. Arabic and Hebrew) render upright to avoid synthesized faux-oblique slanting.
+
 ## Localized Name Entries (`NameEntry`)
 
 Entries in `i18n/*.json` (`places` and `regions`) may be a plain string or an object:
@@ -110,7 +112,10 @@ Optional rotation angle in **degrees clockwise** around `(x, y)` (e.g., `-86` ro
 When `twoLine === true`, both TypeScript and Dart renderers MUST split text using the identical algorithm:
 
 1. Trim `raw`. If it contains no space (`" "`), return `[text]`.
-2. If `text` contains `" ("` (a space immediately before an opening parenthesis, with non-empty text before it), split at that space so parenthetical qualifiers stay intact on line 2 (e.g., `"Cana (Kafr Kanna)?"` -> `["Cana", "(Kafr Kanna)?"]`).
+2. If `text` contains `" ("` (a space immediately before an opening parenthesis, with non-empty text before it):
+   - Let `tail = text.slice(parenIdx + 1).trim()` and `head = text.slice(0, parenIdx).trim()`.
+   - If `tail` is `"(?)"` or `"(؟)"` (a bare uncertainty marker): if `head` contains no space, return `[text]` (keep single-word uncertain names like `"Cana (?)"` or `"قانا (؟)"` on one line); otherwise fall through to step 3.
+   - For any other parenthetical qualifier, split at `parenIdx` so the qualifier stays intact on line 2 (e.g., `"Cana (Kafr Kanna)?"` -> `["Cana", "(Kafr Kanna)?"]`).
 3. Otherwise, split at the space index closest to `text.length / 2`.
 4. Compute `lineHeight = fontSize * 1.15`.
 5. Place line 1 baseline at `y - lineHeight * 0.45` and line 2 baseline at `y + lineHeight * 0.55`.

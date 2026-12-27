@@ -122,13 +122,18 @@ async function main(): Promise<void> {
       await page.setContent(wrap(svg, dir, lang, pageWIn, pageHIn, fontCss), { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
 
-      const expectedFamily = themeId.startsWith("print-") ? "Noto Serif" : "Noto Sans";
-      const loaded = await page.evaluate(
-        (fam) => document.fonts.check(`16px "${fam}"`),
-        expectedFamily,
-      );
-      if (!loaded) {
-        throw new Error(`Expected embedded font "${expectedFamily}" failed to load for ${mapId}/${themeId}.${lang}`);
+      const isPrint = themeId.startsWith("print-");
+      const expectedChecks: [string, string][] = [[isPrint ? "Noto Serif" : "Noto Sans", "A"]];
+      if (lang === "he") expectedChecks.push([isPrint ? "Noto Serif Hebrew" : "Noto Sans Hebrew", "א"]);
+      if (lang === "ar") expectedChecks.push([isPrint ? "Noto Naskh Arabic" : "Noto Sans Arabic", "م"]);
+      for (const [fam, sample] of expectedChecks) {
+        const loaded = await page.evaluate(
+          ([name, text]) => document.fonts.check(`16px "${name}"`, text),
+          [fam, sample] as const,
+        );
+        if (!loaded) {
+          throw new Error(`Expected embedded font "${fam}" failed to load for ${mapId}/${themeId}.${lang}`);
+        }
       }
 
       const base = `${themeId}.${lang}`;

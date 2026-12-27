@@ -1,3 +1,23 @@
+import "@fontsource/noto-sans/400.css";
+import "@fontsource/noto-sans/600.css";
+import "@fontsource/noto-sans/700.css";
+import "@fontsource/noto-sans/400-italic.css";
+import "@fontsource/noto-sans-hebrew/400.css";
+import "@fontsource/noto-sans-hebrew/600.css";
+import "@fontsource/noto-sans-hebrew/700.css";
+import "@fontsource/noto-sans-arabic/400.css";
+import "@fontsource/noto-sans-arabic/600.css";
+import "@fontsource/noto-sans-arabic/700.css";
+import "@fontsource/noto-serif/400.css";
+import "@fontsource/noto-serif/600.css";
+import "@fontsource/noto-serif/700.css";
+import "@fontsource/noto-serif/400-italic.css";
+import "@fontsource/noto-serif-hebrew/400.css";
+import "@fontsource/noto-serif-hebrew/600.css";
+import "@fontsource/noto-serif-hebrew/700.css";
+import "@fontsource/noto-naskh-arabic/400.css";
+import "@fontsource/noto-naskh-arabic/600.css";
+import "@fontsource/noto-naskh-arabic/700.css";
 import { renderSvg } from "../../scripts/lib/render.js";
 import type { Bundle, I18n, Theme } from "../../scripts/lib/schemas.js";
 
@@ -212,9 +232,71 @@ function exportSvg(): void {
   downloadBlob(blob, `${currentMapId}.${currentThemeId}.${currentLang}.svg`);
 }
 
+const fontCssCache = new Map<string, string>();
+
+async function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("FileReader failed"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function buildEmbeddedFontCss(theme: Theme, lang: string): Promise<string> {
+  const key = `${theme.print ? "serif" : "sans"}:${lang}`;
+  const cached = fontCssCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const wanted = new Set<string>([theme.print ? "Noto Serif" : "Noto Sans"]);
+  if (lang === "he") wanted.add(theme.print ? "Noto Serif Hebrew" : "Noto Sans Hebrew");
+  if (lang === "ar") wanted.add(theme.print ? "Noto Naskh Arabic" : "Noto Sans Arabic");
+
+  const rules: string[] = [];
+  const urlDataCache = new Map<string, string>();
+  const urlRe = /url\((['"]?)([^'")]+)\1\)/g;
+
+  for (const sheet of Array.from(document.styleSheets)) {
+    let cssRules: CSSRuleList;
+    try {
+      cssRules = sheet.cssRules;
+    } catch {
+      continue;
+    }
+    for (const rule of Array.from(cssRules)) {
+      if (!(rule instanceof CSSFontFaceRule)) continue;
+      const fam = rule.style.getPropertyValue("font-family").replace(/['"]/g, "").trim();
+      if (!wanted.has(fam)) continue;
+      let text = rule.cssText;
+      const matches = [...text.matchAll(urlRe)];
+      for (const m of matches) {
+        const rawUrl = m[2]!;
+        if (rawUrl.startsWith("data:")) continue;
+        const absUrl = new URL(rawUrl, sheet.href ?? window.location.href).href;
+        if (!urlDataCache.has(absUrl)) {
+          const res = await fetch(absUrl);
+          if (!res.ok) continue;
+          urlDataCache.set(absUrl, await blobToDataUrl(await res.blob()));
+        }
+        const dataUrl = urlDataCache.get(absUrl);
+        if (dataUrl) text = text.replace(rawUrl, dataUrl);
+      }
+      rules.push(text);
+    }
+  }
+  const combined = rules.join("\n");
+  fontCssCache.set(key, combined);
+  return combined;
+}
+
 async function exportPng(): Promise<void> {
   const bundle = cache.bundles.get(currentMapId)!;
-  const svg = currentSvg();
+  const theme = cache.themes.get(currentThemeId)!;
+  const rawSvg = currentSvg();
+  const fontCss = await buildEmbeddedFontCss(theme, currentLang);
+  const svg = fontCss
+    ? rawSvg.replace(/(<svg[^>]*>)/, `$1<style>${fontCss}</style>`)
+    : rawSvg;
   const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(svgBlob);
   try {

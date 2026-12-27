@@ -20,7 +20,8 @@
     "dev": "npm run sync:assets && vite",
     "build:web": "npm run sync:assets && vite build",
     "preview:web": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test scripts/**/*.test.ts"
   },
   "dependencies": {
     "d3-geo": "^3.1.2",

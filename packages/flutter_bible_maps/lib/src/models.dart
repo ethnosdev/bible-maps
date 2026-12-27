@@ -44,10 +44,13 @@ List<String> splitTwoLines(String raw) {
   if (!text.contains(' ')) return [text];
   final parenIdx = text.indexOf(' (');
   if (parenIdx > 0) {
-    return [
-      text.substring(0, parenIdx).trim(),
-      text.substring(parenIdx + 1).trim(),
-    ];
+    final tail = text.substring(parenIdx + 1).trim();
+    if (tail == '(?)' || tail == '(؟)') {
+      final head = text.substring(0, parenIdx).trim();
+      if (!head.contains(' ')) return [text];
+    } else {
+      return [text.substring(0, parenIdx).trim(), tail];
+    }
   }
   final mid = text.length / 2;
   var bestIdx = -1;
@@ -608,7 +611,6 @@ class BibleMapTheme {
     required this.riverStrokeWidth,
     this.riverTributaryWidth,
     required this.regionFills,
-    required this.regionPatterns,
     required this.regionOpacity,
     required this.regionStroke,
     required this.regionStrokeWidth,
@@ -659,7 +661,6 @@ class BibleMapTheme {
   final double riverStrokeWidth;
   final double? riverTributaryWidth;
   final List<Color> regionFills;
-  final List<String> regionPatterns;
   final double regionOpacity;
   final Color? regionStroke;
   final double regionStrokeWidth;
@@ -727,10 +728,6 @@ class BibleMapTheme {
       regionFills: (regions['fills'] as List<dynamic>)
           .map((e) => _parseHexColor(e as String))
           .toList(growable: false),
-      regionPatterns: (regions['patterns'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList(growable: false) ??
-          const [],
       regionOpacity: (regions['opacity'] as num).toDouble(),
       regionStroke: regions['stroke'] == null
           ? null
