@@ -57,7 +57,23 @@ This document describes the compiled JSON contract produced by `scripts/build-bu
 type Confidence = "high" | "moderate" | "disputed" | "traditional";
 ```
 
-When `strictCertainty` is enabled, features with `"disputed"` or `"traditional"` confidence are rendered with hollow/dashed styling and uncertain label tags (`name?` if `name` already ends with `)`, otherwise `name (?)`).
+When `strictCertainty` is enabled, features with `"disputed"` or `"traditional"` confidence are rendered with hollow/dashed styling and uncertain label tags (`name?` if `name` already ends with `)`, otherwise `name (?)`). Uncertainty punctuation is localized: Arabic (`lang === "ar"`) uses `؟` (`U+061F`); all other languages use `?`.
+
+## Localized Name Entries (`NameEntry`)
+
+Entries in `i18n/*.json` (`places` and `regions`) may be a plain string or an object:
+
+```jsonc
+{
+  "default": "Cana (Kafr Kanna)",
+  "short": "Cana",
+  "eras": { "ot": "..." }
+}
+```
+
+- `default`: Full display name (used when `"all"` variants are shown or when `short` is omitted).
+- `short` (optional): Concise default label used for variant places when a single variant is active.
+- `eras` (optional): Era-specific overrides keyed by `bundle.era`.
 
 ---
 
@@ -93,12 +109,11 @@ Optional rotation angle in **degrees clockwise** around `(x, y)` (e.g., `-86` ro
 
 When `twoLine === true`, both TypeScript and Dart renderers MUST split text using the identical algorithm:
 
-1. Trim leading and trailing whitespace. If the string contains no space (`" "`), return `[text]`.
-2. Find all space indices in `text`.
-3. Pick `bestIdx` minimizing `Math.abs(idx - text.length / 2)`.
-4. Return `[text.slice(0, bestIdx).trim(), text.slice(bestIdx + 1).trim()]`.
-5. Compute `lineHeight = fontSize * 1.15`.
-6. Place line 1 baseline at `y - lineHeight * 0.45` and line 2 baseline at `y + lineHeight * 0.55`.
+1. Trim `raw`. If it contains no space (`" "`), return `[text]`.
+2. If `text` contains `" ("` (a space immediately before an opening parenthesis, with non-empty text before it), split at that space so parenthetical qualifiers stay intact on line 2 (e.g., `"Cana (Kafr Kanna)?"` -> `["Cana", "(Kafr Kanna)?"]`).
+3. Otherwise, split at the space index closest to `text.length / 2`.
+4. Compute `lineHeight = fontSize * 1.15`.
+5. Place line 1 baseline at `y - lineHeight * 0.45` and line 2 baseline at `y + lineHeight * 0.55`.
 
 ---
 
@@ -142,7 +157,8 @@ Fills the entire viewport rectangle with `theme.background`.
       "confidence": "moderate",
       "group": "journey_1",
       "variant": "standard",
-      "direction": "forward"
+      "direction": "forward",
+      "riverClass": "major"
     }
   ]
 }
@@ -152,6 +168,7 @@ Fills the entire viewport rectangle with `theme.background`.
 - `group` (optional): Variant group ID (for filtering) and/or route color key in `theme.routeColors`.
 - `variant` (optional): Variant option within `group`.
 - `direction` (optional): `"forward" | "backward" | "both"`. Renders 1–3 evenly spaced V-shaped chevron arrowheads as pure path geometry along the polyline (no SVG `<marker>`).
+- `riverClass` (optional): `"major" | "tributary"`. Selects stroke width on the `rivers` layer (`theme.rivers.tributaryWidth` for tributaries, defaulting to `theme.rivers.strokeWidth * 0.65`).
 
 ### 4. `point`
 ```jsonc

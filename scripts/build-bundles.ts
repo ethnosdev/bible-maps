@@ -169,6 +169,59 @@ function smoothLine(pts: Pos[], pinned: Set<number>): Pos[] {
   return out;
 }
 
+function cleanAndSmoothRing(ring: Pos[]): Pos[] {
+  if (ring.length < 5) return ring;
+  const open = ring.slice(0, -1);
+  // 1) Drop tiny sub-0.008 deg digitization zig-zag glitches.
+  const dedup: Pos[] = [open[0]!];
+  for (let i = 1; i < open.length; i++) {
+    const p = open[i]!;
+    const prev = dedup[dedup.length - 1]!;
+    if (Math.hypot(p[0] - prev[0], p[1] - prev[1]) >= 0.008) dedup.push(p);
+  }
+  if (dedup.length < 4) return ring;
+  // 2) One light Chaikin pass (0.2/0.8) on short coastline segments (< 0.25 deg)
+  //    leaving long outer clip-box edges untouched.
+  const out: Pos[] = [];
+  const n = dedup.length;
+  for (let i = 0; i < n; i++) {
+    const prev = dedup[(i - 1 + n) % n]!;
+    const cur = dedup[i]!;
+    const next = dedup[(i + 1) % n]!;
+    const dPrev = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+    const dNext = Math.hypot(next[0] - cur[0], next[1] - cur[1]);
+    if (dPrev < 0.25 && dNext < 0.25) {
+      out.push([0.2 * prev[0] + 0.8 * cur[0], 0.2 * prev[1] + 0.8 * cur[1]]);
+      out.push([0.8 * cur[0] + 0.2 * next[0], 0.8 * cur[1] + 0.2 * next[1]]);
+    } else {
+      out.push(cur);
+    }
+  }
+  out.push(out[0]!);
+  return out;
+}
+
+function smoothLandFc(fc: Fc): Fc {
+  return {
+    type: "FeatureCollection",
+    features: fc.features.map((f) => {
+      if (f.geometry.type === "Polygon") {
+        return { ...f, geometry: { type: "Polygon", coordinates: (f.geometry.coordinates as Pos[][]).map(cleanAndSmoothRing) } };
+      }
+      if (f.geometry.type === "MultiPolygon") {
+        return {
+          ...f,
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: (f.geometry.coordinates as Pos[][][]).map((poly) => poly.map(cleanAndSmoothRing)),
+          },
+        };
+      }
+      return f;
+    }),
+  };
+}
+
 /* ------------------------------ point masks ----------------------------- */
 
 class Mask {
@@ -201,7 +254,11 @@ const ASCENT = 0.78;
 const DESCENT = 0.24;
 const CHAR_W = 0.6; // conservative average advance (em) across Latin, Hebrew, Arabic
 
-const uncertainTag = (name: string): string => (name.endsWith(")") ? `${name}?` : `${name} (?)`);
+const qMark = (lang: string): string => (lang === "ar" ? "؟" : "?");
+const uncertainTag = (name: string, lang = "en"): string => {
+  const q = qMark(lang);
+  return name.endsWith(")") ? `${name}${q}` : `${name} (${q})`;
+};
 
 function textWidth(texts: string[], fs: number, letterSpacing = 0, twoLine = false): number {
   if (!twoLine) {
@@ -236,13 +293,29 @@ async function loadI18n(): Promise<Map<string, I18n>> {
   return out;
 }
 
-function namesFor(i18n: Map<string, I18n>, ns: "places" | "regions", id: string, era: string): string[] {
+interface PlacedBox {
+  id: string;
+  box: Box;
+}
+
+function namesFor(
+  i18n: Map<string, I18n>,
+  ns: "places" | "regions",
+  id: string,
+  era: string,
+  useShort = false,
+  confidence: Confidence = "high",
+): string[] {
+  const uncertain = confidence === "disputed" || confidence === "traditional";
   const names = new Set<string>();
   for (const t of i18n.values()) {
-    const n = resolveName(t[ns][id], era);
-    if (n) names.add(n);
+    const raw = resolveName(t[ns][id], era, useShort);
+    if (raw) names.add(uncertain ? uncertainTag(raw, t._meta.lang) : raw);
   }
-  if (names.size === 0) names.add(id.replace(/_/g, " "));
+  if (names.size === 0) {
+    const fallback = id.replace(/_/g, " ");
+    names.add(uncertain ? uncertainTag(fallback, "en") : fallback);
+  }
   return [...names];
 }
 
@@ -304,9 +377,10 @@ async function buildMap(cfgPath: string): Promise<void> {
   // Pass 1: simplified land + lakes (needed for region clipping and label masks).
   const landLayer = cfg.layers.find((l) => l.id === "land");
   const lakeLayer = cfg.layers.find((l) => l.id === "water");
-  const landFc = landLayer?.source
+  let landFc = landLayer?.source
     ? await clipSimplify(await loadSource(landLayer.source), clipBox, cfg.simplification.coastline_percent, { polygons: true })
     : { type: "FeatureCollection" as const, features: [] };
+  if (cfg.simplification.smooth_coastline) landFc = smoothLandFc(landFc);
   const lakeFc = lakeLayer?.source
     ? await clipSimplify(await loadSource(lakeLayer.source), clipBox, cfg.simplification.lakes_percent, { polygons: true })
     : { type: "FeatureCollection" as const, features: [] };
@@ -362,10 +436,9 @@ async function buildMap(cfgPath: string): Promise<void> {
     { x0: fur.scaleBar.x - 8, y0: fur.scaleBar.y - 26, x1: fur.scaleBar.x + 260, y1: fur.scaleBar.y + 36 },
     { x0: fur.legend.x, y0: fur.legend.y, x1: fur.legend.x + fur.legend.width, y1: fur.legend.y + fur.legend.height },
   ];
-  const placedBoxes: Box[] = [];
+  const placedBoxes: PlacedBox[] = [];
   const labelOf = new Map<string, LabelPos>();
   const warnings: string[] = [];
-  const applyUncertainty = (n: string, c: Confidence) => (c === "disputed" || c === "traditional" ? uncertainTag(n) : n);
 
   // Determine which variant points are active under defaultVariants so inactive variants
   // do not push active labels around during collision placement.
@@ -439,6 +512,7 @@ async function buildMap(cfgPath: string): Promise<void> {
 
   // 1) Region + water labels: searched on a small grid around their anchor point, avoiding
   //    markers, map furniture, roads and each other. `labelOverrides` bypass the search.
+  let collisions = 0;
   const fixedLabels = items
     .filter((i) => i.layerType === "label")
     .sort((a, b) => (a.f.properties.category === "water_label" ? -1 : 1) - (b.f.properties.category === "water_label" ? -1 : 1));
@@ -446,9 +520,9 @@ async function buildMap(cfgPath: string): Promise<void> {
     const id = it.f.properties.id as string;
     const isRegion = it.f.properties.category === "region_label";
     const fs = isRegion ? cfg.typography.region : cfg.typography.water;
-    const ls = isRegion ? 3 : 0;
+    const ls = isRegion ? 3.5 : 0;
     const ns = isRegion ? "regions" : "places";
-    const names = namesFor(i18n, ns, id, cfg.era).map((n) => applyUncertainty(n, it.confidence));
+    const names = namesFor(i18n, ns, id, cfg.era, false, isRegion ? "high" : it.confidence);
     const ov = cfg.labelOverrides[id];
     const twoLine = ov?.twoLine ?? false;
     const w = textWidth(names, fs, ls, twoLine);
@@ -473,7 +547,7 @@ async function buildMap(cfgPath: string): Promise<void> {
           let score = dist * (isRegion ? 1.2 : 0.8);
           score += markerHits(box) * 1000;
           for (const fb of fixedBoxes) if (overlaps(box, fb, 2)) score += 1000;
-          for (const pb of placedBoxes) if (overlaps(box, pb, 4)) score += 1000;
+          for (const pb of placedBoxes) if (overlaps(box, pb.box, 4)) score += 1000;
           if (outside(box)) score += 5000;
           score += roadHits(box) * (isRegion ? 60 : 30);
           const wf = waterFraction(box);
@@ -490,10 +564,28 @@ async function buildMap(cfgPath: string): Promise<void> {
     if (ov?.rotation !== undefined) lp.rotation = ov.rotation;
     if (ov?.twoLine) lp.twoLine = ov.twoLine;
     labelOf.set(`${it.layerId}:${id}`, lp);
-    placedBoxes.push(chosen.box);
-    if (outside(chosen.box)) warnings.push(`fixed label ${id} outside viewport`);
-    for (const fb of fixedBoxes) if (overlaps(chosen.box, fb, 0)) warnings.push(`fixed label ${id} overlaps map furniture`);
-    if (markerHits(chosen.box) > 0) warnings.push(`fixed label ${id} overlaps a marker`);
+    if (outside(chosen.box)) warnings.push(`${ov ? "override" : "fixed"} label ${id} outside viewport`);
+    for (const fb of fixedBoxes) if (overlaps(chosen.box, fb, 0)) warnings.push(`${ov ? "override" : "fixed"} label ${id} overlaps map furniture`);
+    for (const pb of placedBoxes) {
+      if (overlaps(chosen.box, pb.box, 0)) {
+        collisions++;
+        warnings.push(`${ov ? "override" : "fixed"} label ${id} overlaps ${pb.id}`);
+      }
+    }
+    if (markerHits(chosen.box) > 0) {
+      collisions++;
+      warnings.push(`${ov ? "override" : "fixed"} label ${id} overlaps a marker`);
+    }
+    placedBoxes.push({ id, box: chosen.box });
+  }
+
+  // Sanity check: no settlement should sit inside water.
+  for (const it of pointItems) {
+    const id = it.f.properties.id as string;
+    const cat = it.f.properties.category as string;
+    if (["city", "town", "site"].includes(cat) && isWater(it.x, it.y)) {
+      warnings.push(`point ${id} falls inside water`);
+    }
   }
 
   // 3) Place labels, active points first (most important first), then inactive variants.
@@ -503,13 +595,13 @@ async function buildMap(cfgPath: string): Promise<void> {
       a.importance - b.importance ||
       (a.f.properties.id < b.f.properties.id ? -1 : 1),
   );
-  let collisions = 0;
   for (const it of order) {
     const id = it.f.properties.id as string;
     const active = isDefaultActive(it);
     const fs = cfg.typography.place[String(it.importance) as "1" | "2" | "3"];
     const r = cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + 1.5;
-    const names = namesFor(i18n, "places", id, cfg.era).map((n) => applyUncertainty(n, it.confidence));
+    const useShort = Boolean(it.f.properties.alternate_group) && active;
+    const names = namesFor(i18n, "places", id, cfg.era, useShort, it.confidence);
     const ov = cfg.labelOverrides[id];
     const twoLine = ov?.twoLine ?? false;
     const w = textWidth(names, fs, 0, twoLine);
@@ -518,11 +610,28 @@ async function buildMap(cfgPath: string): Promise<void> {
       const anchor: Anchor = ov.anchor ?? "left";
       const x = it.x + ov.dx;
       const y = it.y + ov.dy;
+      const box = boxFor(x, y, w, fs, anchor, twoLine);
       const lp: LabelPos = { x: num1(x), y: num1(y), anchor };
       if (ov.rotation !== undefined) lp.rotation = ov.rotation;
       if (ov.twoLine) lp.twoLine = ov.twoLine;
       labelOf.set(`${it.layerId}:${id}`, lp);
-      if (active) placedBoxes.push(boxFor(x, y, w, fs, anchor, twoLine));
+      if (active) {
+        if (outside(box)) warnings.push(`override label ${id} outside viewport`);
+        for (const fb of fixedBoxes) {
+          if (overlaps(box, fb, 0)) warnings.push(`override label ${id} overlaps map furniture`);
+        }
+        for (const pb of placedBoxes) {
+          if (overlaps(box, pb.box, 0)) {
+            collisions++;
+            warnings.push(`override label ${id} overlaps ${pb.id}`);
+          }
+        }
+        if (markerHits(box, it) > 0) {
+          collisions++;
+          warnings.push(`override label ${id} overlaps a marker`);
+        }
+        placedBoxes.push({ id, box });
+      }
       continue;
     }
     const cands: { anchor: Anchor; x: number; y: number }[] = [
@@ -539,7 +648,7 @@ async function buildMap(cfgPath: string): Promise<void> {
     cands.forEach((c, idx) => {
       const box = boxFor(c.x, c.y, w, fs, c.anchor);
       let hits = 0;
-      for (const o of placedBoxes) if (overlaps(box, o)) hits++;
+      for (const o of placedBoxes) if (overlaps(box, o.box)) hits++;
       for (const o of fixedBoxes) if (overlaps(box, o)) hits++;
       hits += markerHits(box, it);
       if (outside(box)) hits += 3;
@@ -552,7 +661,7 @@ async function buildMap(cfgPath: string): Promise<void> {
       warnings.push(`label ${id} has ${chosen.hits} collision(s)`);
     }
     labelOf.set(`${it.layerId}:${id}`, { x: num1(chosen.c.x), y: num1(chosen.c.y), anchor: chosen.c.anchor });
-    if (active) placedBoxes.push(chosen.box);
+    if (active) placedBoxes.push({ id, box: chosen.box });
   }
 
   /* assemble layers */
@@ -608,6 +717,7 @@ async function buildMap(cfgPath: string): Promise<void> {
           if (grp) base.group = grp;
           if (f.properties?.variant) base.variant = f.properties.variant;
           if (f.properties?.direction) base.direction = f.properties.direction;
+          if (f.properties?.river_class) base.riverClass = f.properties.river_class;
         }
         features.push(base);
       });

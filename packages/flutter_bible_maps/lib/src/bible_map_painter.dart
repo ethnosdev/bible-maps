@@ -136,10 +136,17 @@ class BibleMapTextCache {
           final isRegion = f.style == 'region';
           final rawName = f.ns == 'regions'
               ? translations.regionName(f.id, bundle.era, fallbackTranslations)
-              : translations.placeName(f.id, bundle.era, fallbackTranslations);
-          final text = (!isRegion && f.confidence.isUncertain)
-              ? uncertainTag(rawName)
+              : translations.placeName(
+                  f.id,
+                  bundle.era,
+                  fallback: fallbackTranslations,
+                );
+          var text = (!isRegion && f.confidence.isUncertain)
+              ? uncertainTag(rawName, translations.lang)
               : rawName;
+          if (isRegion && theme.regionLabelUppercase && !rtl) {
+            text = text.toUpperCase();
+          }
           entries['label:${layer.id}:${f.id}'] = isRegion
               ? layout(
                   text,
@@ -163,19 +170,25 @@ class BibleMapTextCache {
         for (final f in layer.points) {
           final hollow = f.confidence.isUncertain;
           if (!showUncertain && hollow) continue;
+          String? sel;
           if (f.group != null) {
-            final sel = variants[f.group] ??
+            sel = variants[f.group] ??
                 bundle.variants[f.group]?.defaultOption ??
                 'all';
             if (sel != 'all' && sel != f.variant) continue;
           }
-          var text =
-              translations.placeName(f.id, bundle.era, fallbackTranslations);
+          final useShort = f.group != null && sel != 'all';
+          var text = translations.placeName(
+            f.id,
+            bundle.era,
+            fallback: fallbackTranslations,
+            useShort: useShort,
+          );
           if (hollow) {
-            text = uncertainTag(text);
+            text = uncertainTag(text, translations.lang);
           } else if (strictCertainty &&
               f.confidence == BibleMapConfidence.moderate) {
-            text = '$text ?';
+            text = '$text ${uncertainQuestionMark(translations.lang)}';
           }
           entries['point:${layer.id}:${f.id}'] = layout(
             text,
@@ -400,11 +413,14 @@ class BibleMapPainter extends CustomPainter {
       if (path == null) continue;
 
       if (layer.id == 'rivers') {
+        final rw = f.riverClass == 'tributary'
+            ? (theme.riverTributaryWidth ?? theme.riverStrokeWidth * 0.65)
+            : theme.riverStrokeWidth;
         canvas.drawPath(
           path,
           Paint()
             ..color = theme.riverStroke
-            ..strokeWidth = theme.riverStrokeWidth
+            ..strokeWidth = rw
             ..strokeCap = StrokeCap.round
             ..strokeJoin = StrokeJoin.round
             ..style = PaintingStyle.stroke,
@@ -836,6 +852,20 @@ class BibleMapPainter extends CustomPainter {
           BibleMapLabelPos(x: txtX, y: cy + 4, anchor: anchor),
         );
       }
+    }
+
+    // Neatline map frame
+    final frameStroke = theme.frameStroke;
+    if (frameStroke != null) {
+      final vp = bundle.viewport;
+      final inset = theme.frameInset;
+      canvas.drawRect(
+        Rect.fromLTWH(inset, inset, vp.width - inset * 2, vp.height - inset * 2),
+        Paint()
+          ..color = frameStroke
+          ..strokeWidth = theme.frameStrokeWidth
+          ..style = PaintingStyle.stroke,
+      );
     }
   }
 

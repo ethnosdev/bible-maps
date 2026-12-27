@@ -6,10 +6,10 @@
   "background": "#b9d7ea",
   "land": { "fill": "#fcf9ee", "stroke": "#6f6753", "strokeWidth": 1 },
   "lakes": { "fill": "#b9d7ea", "stroke": "#2d76a6", "strokeWidth": 1.0 },
-  "rivers": { "stroke": "#2d76a6", "strokeWidth": 1.9 },
+  "rivers": { "stroke": "#2d76a6", "strokeWidth": 1.9, "tributaryWidth": 1.15 },
   "regions": {
-    "fills": ["#e39a7c", "#f0c673", "#b5d27b", "#86c4b8", "#98aede", "#c797d6", "#ec9fb6", "#cdbf78", "#8ec2e0", "#d8b48c"],
-    "opacity": 0.45,
+    "fills": ["#e0a486", "#f2cf7e", "#b8cf8e", "#d4c4a8", "#c4afd4", "#dfa8bc", "#eab896", "#ded288", "#b2c9b4", "#e2d1b3"],
+    "opacity": 0.48,
     "stroke": null,
     "strokeWidth": 0,
     "strokeDash": ""
@@ -27,7 +27,8 @@
   "marker": { "fill": "#000000", "stroke": "#ffffff", "strokeWidth": 1.2, "hollowFill": "#ffffff", "hollowStroke": "#000000" },
   "mountain": { "fill": "#7a5c34", "stroke": "#2e2210" },
   "label": { "fill": "#000000", "halo": "#ffffff", "haloWidth": 3.2 },
-  "regionLabel": { "fill": "#3d3626", "opacity": 0.85, "letterSpacing": 3 },
+  "regionLabel": { "fill": "#3d3626", "opacity": 0.78, "letterSpacing": 3.5, "uppercase": true },
   "waterLabel": { "fill": "#1f5f8a" },
-  "ui": { "text": "#000000", "panel": "#ffffff", "panelStroke": "#6f6753", "panelOpacity": 0.9 }
+  "ui": { "text": "#000000", "panel": "#ffffff", "panelStroke": "#6f6753", "panelOpacity": 0.9 },
+  "frame": { "stroke": "#5c5340", "strokeWidth": 1.5, "inset": 8 }
 }

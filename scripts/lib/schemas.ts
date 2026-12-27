@@ -44,6 +44,7 @@ export const MapConfig = z
       rivers_percent: z.number().min(1).max(100),
       lakes_percent: z.number().min(1).max(100),
       borders_percent: z.number().min(1).max(100),
+      smooth_coastline: z.boolean().optional(),
     }),
     typography: z.object({
       place: z.object({ "1": z.number(), "2": z.number(), "3": z.number() }),
@@ -88,7 +89,7 @@ export const Theme = z
     background: z.string(),
     land: Stroke.extend({ fill: z.string() }),
     lakes: Stroke.extend({ fill: z.string() }),
-    rivers: Stroke,
+    rivers: Stroke.extend({ tributaryWidth: z.number().optional() }),
     regions: z.object({
       fills: z.array(z.string()).min(1),
       patterns: z.array(z.enum(["none", "dots", "hatch45", "hatch135", "cross"])).optional(),
@@ -109,9 +110,21 @@ export const Theme = z
     }),
     mountain: z.object({ fill: z.string(), stroke: z.string() }),
     label: z.object({ fill: z.string(), halo: z.string(), haloWidth: z.number() }),
-    regionLabel: z.object({ fill: z.string(), opacity: z.number(), letterSpacing: z.number() }),
+    regionLabel: z.object({
+      fill: z.string(),
+      opacity: z.number(),
+      letterSpacing: z.number(),
+      uppercase: z.boolean().optional(),
+    }),
     waterLabel: z.object({ fill: z.string() }),
     ui: z.object({ text: z.string(), panel: z.string(), panelStroke: z.string(), panelOpacity: z.number() }),
+    frame: z
+      .object({
+        stroke: z.string(),
+        strokeWidth: z.number(),
+        inset: z.number(),
+      })
+      .optional(),
   })
   .strict();
 export type Theme = z.infer<typeof Theme>;
@@ -120,7 +133,11 @@ export type Theme = z.infer<typeof Theme>;
 
 const NameEntry = z.union([
   z.string(),
-  z.object({ default: z.string(), eras: z.record(z.string(), z.string()).optional() }).strict(),
+  z.object({
+    default: z.string(),
+    short: z.string().optional(),
+    eras: z.record(z.string(), z.string()).optional(),
+  }).strict(),
 ]);
 export type NameEntry = z.infer<typeof NameEntry>;
 
@@ -141,10 +158,11 @@ export const I18n = z
   .strict();
 export type I18n = z.infer<typeof I18n>;
 
-/** Resolve a display name, honoring era-specific overrides. */
-export function resolveName(entry: NameEntry | undefined, era?: string): string | undefined {
+/** Resolve a display name, honoring era-specific overrides and optional short form. */
+export function resolveName(entry: NameEntry | undefined, era?: string, useShort = false): string | undefined {
   if (entry === undefined) return undefined;
   if (typeof entry === "string") return entry;
+  if (useShort && entry.short) return entry.short;
   return (era && entry.eras?.[era]) || entry.default;
 }
 
@@ -175,6 +193,7 @@ const LineFeature = z.object({
   group: z.string().optional(),
   variant: z.string().optional(),
   direction: z.enum(["forward", "backward", "both"]).optional(),
+  riverClass: z.enum(["major", "tributary"]).optional(),
 });
 const PointFeature = z.object({
   id: z.string(),

@@ -191,36 +191,16 @@ async function main(): Promise<void> {
 
     if (ds.out === "lakes-ancient.geojson") {
       features = features.filter(
-        (f) => f.properties?.id !== "lake_dead_sea" && f.properties?.id !== "lake_dead_sea_2",
+        (f) =>
+          f.properties?.id !== "lake_dead_sea" &&
+          f.properties?.id !== "lake_dead_sea_2" &&
+          f.properties?.id !== "lake_sea_of_galilee",
       );
       features.push(...hydroLakes);
     }
 
     if (ds.out === "rivers-10m.geojson") {
-      features = features.map((f) => {
-        if (f.properties?.id !== "river_jordan") return f;
-        const geom = f.geometry as { type: string; coordinates: unknown };
-        const lines: number[][][] =
-          geom.type === "MultiLineString"
-            ? (geom.coordinates as number[][][])
-            : geom.type === "LineString"
-              ? [geom.coordinates as number[][]]
-              : [];
-        const lower = lines.filter((seg) => {
-          const lats = seg.map((pt) => pt[1]!).filter((v) => Number.isFinite(v));
-          if (lats.length === 0) return false;
-          const minLat = Math.min(...lats);
-          const maxLat = Math.max(...lats);
-          // Keep ONLY the lower Jordan segment spanning ~31.76°N to ~32.73°N
-          // (dropping the northern Syria spur above 32.85°N and the southern canal below 31.70°N).
-          return minLat >= 31.70 && maxLat <= 32.85;
-        });
-        const newGeom =
-          lower.length === 1
-            ? { type: "LineString", coordinates: lower[0] }
-            : { type: "MultiLineString", coordinates: lower };
-        return { ...f, geometry: newGeom };
-      });
+      features = features.filter((f) => f.properties?.id !== "river_jordan");
       features.push(...hydroRivers);
     }
 

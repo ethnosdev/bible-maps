@@ -137,7 +137,7 @@ class _MapViewerPageState extends State<MapViewerPage> {
     if (bundle == null || tr == null) return;
 
     setState(() => _selectedPlaceId = placeId);
-    final name = tr.placeName(placeId, bundle.era, en);
+    final name = tr.placeName(placeId, bundle.era, fallback: en);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('$name ($placeId)'),

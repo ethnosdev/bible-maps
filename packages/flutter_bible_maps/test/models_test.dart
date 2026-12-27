@@ -39,7 +39,7 @@ void main() {
     expect(BibleMapConfidence.fromJson(null), BibleMapConfidence.high);
   });
 
-  test('splitTwoLines splits near string midpoint', () {
+  test('splitTwoLines splits near string midpoint and keeps parenthetical qualifiers intact', () {
     expect(splitTwoLines('Dead Sea'), ['Dead', 'Sea']);
     expect(splitTwoLines('Sea of Galilee'), ['Sea of', 'Galilee']);
     expect(splitTwoLines('Bethany beyond the Jordan'), [
@@ -47,6 +47,34 @@ void main() {
       'the Jordan',
     ]);
     expect(splitTwoLines('Jerusalem'), ['Jerusalem']);
+    expect(splitTwoLines('Cana (Kafr Kanna)?'), ['Cana', '(Kafr Kanna)?']);
+  });
+
+  test('uncertainTag localizes Arabic question mark and avoids double parentheses', () {
+    expect(uncertainTag('قانا', 'ar'), 'قانا (؟)');
+    expect(uncertainTag('Cana (Kafr Kanna)', 'en'), 'Cana (Kafr Kanna)?');
+    expect(uncertainTag('Cana', 'en'), 'Cana (?)');
+  });
+
+  test('BibleMapTranslations.placeName honors useShort flag', () {
+    final tr = BibleMapTranslations.fromJson({
+      '_meta': {'lang': 'en', 'dir': 'ltr', 'name': 'English'},
+      'maps': <String, dynamic>{},
+      'places': {
+        'cana_kafr_kanna': {
+          'default': 'Cana (Kafr Kanna)',
+          'short': 'Cana',
+        },
+      },
+      'regions': <String, dynamic>{},
+      'ui': <String, dynamic>{},
+    });
+
+    expect(tr.placeName('cana_kafr_kanna', 'nt-palestine', useShort: true), 'Cana');
+    expect(
+      tr.placeName('cana_kafr_kanna', 'nt-palestine', useShort: false),
+      'Cana (Kafr Kanna)',
+    );
   });
 
   test('parses BibleMapBundle defaults, physical anchors, rotation, twoLine, and route metadata', () {
@@ -92,6 +120,7 @@ void main() {
               'group': 'journey_1',
               'variant': 'standard',
               'direction': 'forward',
+              'riverClass': 'tributary',
             },
           ],
         },
@@ -126,6 +155,7 @@ void main() {
     expect(route.group, 'journey_1');
     expect(route.variant, 'standard');
     expect(route.direction, 'forward');
+    expect(route.riverClass, 'tributary');
 
     final jerusalem = bundle.layers.last.points.single;
     expect(jerusalem.id, 'jerusalem');
@@ -143,7 +173,7 @@ void main() {
       'background': '#cde2ee',
       'land': {'fill': '#f7f2e7', 'stroke': '#b8ae98', 'strokeWidth': 0.8},
       'lakes': {'fill': '#cde2ee', 'stroke': '#7aa8c4', 'strokeWidth': 0.9},
-      'rivers': {'stroke': '#649ec2', 'strokeWidth': 1.8},
+      'rivers': {'stroke': '#649ec2', 'strokeWidth': 1.8, 'tributaryWidth': 1.1},
       'regions': {
         'fills': ['#e9b9a3'],
         'opacity': 0.42,
@@ -165,9 +195,10 @@ void main() {
       },
       'mountain': {'fill': '#8a6f4d', 'stroke': '#4d3c27'},
       'label': {'fill': '#222222', 'halo': '#fffdf6', 'haloWidth': 3},
-      'regionLabel': {'fill': '#5a5140', 'opacity': 0.8, 'letterSpacing': 3},
+      'regionLabel': {'fill': '#5a5140', 'opacity': 0.8, 'letterSpacing': 3, 'uppercase': true},
       'waterLabel': {'fill': '#3f7ea3'},
       'ui': {'text': '#222222', 'panel': '#ffffff', 'panelStroke': '#b8ae98', 'panelOpacity': 0.85},
+      'frame': {'stroke': '#9c927d', 'strokeWidth': 1, 'inset': 6},
     });
 
     expect(theme.regionStroke, isNull);
@@ -176,5 +207,10 @@ void main() {
     expect(theme.roadDash, isEmpty);
     expect(theme.roadUncertainDash, [5.0, 3.5]);
     expect(theme.modernBorderDash, [1.0, 3.0, 6.0, 3.0]);
+    expect(theme.riverTributaryWidth, 1.1);
+    expect(theme.regionLabelUppercase, isTrue);
+    expect(theme.frameStroke, const Color(0xFF9C927D));
+    expect(theme.frameStrokeWidth, 1.0);
+    expect(theme.frameInset, 6.0);
   });
 }

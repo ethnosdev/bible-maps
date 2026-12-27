@@ -26,7 +26,8 @@
     "coastline_percent": 100,
     "rivers_percent": 100,
     "lakes_percent": 100,
-    "borders_percent": 50
+    "borders_percent": 50,
+    "smooth_coastline": true
   },
   "typography": {
     "place": {
@@ -69,15 +70,15 @@
       "defaultVisible": true
     },
     {
-      "id": "water",
-      "type": "polygon",
-      "source": "physical/lakes-ancient.geojson",
-      "defaultVisible": true
-    },
-    {
       "id": "rivers",
       "type": "line",
       "source": "physical/rivers-10m.geojson",
+      "defaultVisible": true
+    },
+    {
+      "id": "water",
+      "type": "polygon",
+      "source": "physical/lakes-ancient.geojson",
       "defaultVisible": true
     },
     {
@@ -151,52 +152,41 @@
     "cana": "kafr_kanna"
   },
   "labelOverrides": {
-    "jordan_river": { "anchor": "center", "dx": -14, "dy": 0, "rotation": -86 },
+    "jordan_river": { "anchor": "center", "dx": -14, "dy": 4, "rotation": -86 },
     "dead_sea": { "anchor": "center", "dx": 0, "dy": 0, "twoLine": true },
-    "sea_of_galilee": { "anchor": "left", "dx": 14, "dy": 0, "twoLine": true },
-    "bethany_beyond_jordan": { "anchor": "left", "dx": 8, "dy": 2, "twoLine": true },
+    "sea_of_galilee": { "anchor": "left", "dx": 10, "dy": -4, "twoLine": true },
+    "galilee": { "anchor": "center", "dx": -36, "dy": -24 },
+    "samaria": { "anchor": "center", "dx": -64, "dy": 18 },
+    "judea": { "anchor": "center", "dx": -80, "dy": 28 },
+    "syria": { "anchor": "center", "dx": -32, "dy": -4 },
+    "damascus": { "anchor": "right", "dx": -10, "dy": 4 },
+    "tyre": { "anchor": "right", "dx": -8, "dy": 4 },
+    "joppa": { "anchor": "right", "dx": -9, "dy": 4 },
+    "caesarea": { "anchor": "right", "dx": -10, "dy": 4 },
+    "chorazin": { "anchor": "center", "dx": -4, "dy": -9 },
+    "capernaum": { "anchor": "right", "dx": -9, "dy": -1 },
+    "magdala": { "anchor": "right", "dx": -8, "dy": 6 },
+    "tiberias": { "anchor": "right", "dx": -8, "dy": 1 },
+    "hippos": { "anchor": "left", "dx": 8, "dy": 6 },
+    "cana_kafr_kanna": { "anchor": "left", "dx": 8, "dy": 4 },
+    "sepphoris": { "anchor": "right", "dx": -8, "dy": 3 },
+    "nazareth": { "anchor": "right", "dx": -9, "dy": 5 },
+    "mount_tabor": { "anchor": "left", "dx": 8, "dy": -2 },
+    "scythopolis": { "anchor": "right", "dx": -9, "dy": 4 },
+    "sebaste": { "anchor": "right", "dx": -8, "dy": -2 },
+    "sychar": { "anchor": "left", "dx": 8, "dy": -2 },
+    "mount_gerizim": { "anchor": "left", "dx": 8, "dy": 10 },
+    "jericho": { "anchor": "right", "dx": -8, "dy": -6 },
+    "bethany_beyond_jordan": { "anchor": "left", "dx": 8, "dy": 8, "twoLine": true },
+    "emmaus_nicopolis": { "anchor": "right", "dx": -8, "dy": 4 },
     "jerusalem": { "anchor": "right", "dx": -9, "dy": 4 },
     "bethlehem": { "anchor": "right", "dx": -9, "dy": 6 },
-    "bethany": { "anchor": "left", "dx": 8, "dy": 2 },
-    "tiberias": { "anchor": "left", "dx": 8, "dy": 1 },
-    "capernaum": { "anchor": "right", "dx": -8, "dy": 4 },
-    "chorazin": { "anchor": "right", "dx": -8, "dy": -4 },
-    "magdala": { "anchor": "right", "dx": -7, "dy": -2 },
-    "cana_kafr_kanna": { "anchor": "center", "dx": 4, "dy": -16, "twoLine": true },
-    "sepphoris": { "anchor": "right", "dx": -8, "dy": 4 },
-    "nazareth": { "anchor": "right", "dx": -9, "dy": 4 },
-    "mount_tabor": { "anchor": "left", "dx": 10, "dy": 4 },
-    "sychar": { "anchor": "left", "dx": 8, "dy": -2 },
-    "mount_gerizim": { "anchor": "right", "dx": -9, "dy": 6 },
-    "tyre": { "anchor": "right", "dx": -8, "dy": 4 },
-    "hippos": { "anchor": "left", "dx": 8, "dy": 14 },
-    "judea": { "anchor": "center", "dx": -78, "dy": 28 }
+    "bethany": { "anchor": "left", "dx": 8, "dy": 2 }
   },
   "furniture": {
-    "title": {
-      "x": 28,
-      "y": 44
-    },
-    "northArrow": {
-      "x": 946,
-      "y": 76
-    },
-    "scaleBar": {
-      "x": 28,
-      "y": 1196,
-      "kmChoices": [
-        10,
-        20,
-        25,
-        50,
-        100
-      ]
-    },
-    "legend": {
-      "x": 708,
-      "y": 1026,
-      "width": 272,
-      "height": 196
-    }
+    "title": { "x": 32, "y": 48 },
+    "northArrow": { "x": 942, "y": 80 },
+    "scaleBar": { "x": 32, "y": 1188, "kmChoices": [10, 20, 25, 50, 100] },
+    "legend": { "x": 702, "y": 1016, "width": 272, "height": 196 }
   }
 }

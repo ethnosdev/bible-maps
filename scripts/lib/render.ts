@@ -94,13 +94,21 @@ function routeArrows(
   return out;
 }
 
-/** Avoid ugly double parentheses like "Emmaus (Nicopolis) (?)". */
-const uncertainTag = (name: string): string => (name.endsWith(")") ? `${name}?` : `${name} (?)`);
+/** Avoid ugly double parentheses like "Emmaus (Nicopolis) (?)", localized for Arabic. */
+const qMark = (lang: string): string => (lang === "ar" ? "؟" : "?");
+const uncertainTag = (name: string, lang = "en"): string => {
+  const q = qMark(lang);
+  return name.endsWith(")") ? `${name}${q}` : `${name} (${q})`;
+};
 
 /** Exact 2-line wrap rule shared with Flutter (docs/BUNDLE_FORMAT.md). */
 export function splitTwoLines(raw: string): [string] | [string, string] {
   const text = raw.trim();
   if (!text.includes(" ")) return [text];
+  const parenIdx = text.indexOf(" (");
+  if (parenIdx > 0) {
+    return [text.slice(0, parenIdx).trim(), text.slice(parenIdx + 1).trim()];
+  }
   const mid = text.length / 2;
   let bestIdx = -1;
   let bestDist = Infinity;
@@ -118,20 +126,22 @@ export function splitTwoLines(raw: string): [string] | [string, string] {
 }
 
 interface Names {
-  places(id: string): string;
+  places(id: string, useShort?: boolean): string;
   regions(id: string): string;
   ui(key: string): string;
 }
 
 function makeNames(bundle: Bundle, tr: I18n, fallback?: I18n): Names {
-  const get = (t: I18n | undefined, ns: "places" | "regions", id: string): string | undefined => {
+  const get = (t: I18n | undefined, ns: "places" | "regions", id: string, useShort = false): string | undefined => {
     const e = t?.[ns][id];
     if (e === undefined) return undefined;
     if (typeof e === "string") return e;
+    if (useShort && e.short) return e.short;
     return e.eras?.[bundle.era] ?? e.default;
   };
   return {
-    places: (id) => get(tr, "places", id) ?? get(fallback, "places", id) ?? id,
+    places: (id, useShort = false) =>
+      get(tr, "places", id, useShort) ?? get(fallback, "places", id, useShort) ?? id,
     regions: (id) => get(tr, "regions", id) ?? get(fallback, "regions", id) ?? id,
     ui: (k) => tr.ui[k] ?? fallback?.ui[k] ?? k,
   };
@@ -241,7 +251,11 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         if (!variantOk(f.group, f.variant)) continue;
         if (!showUncertain && isUncertain(f.confidence)) continue;
         if (layer.id === "rivers") {
-          rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${theme.rivers.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`);
+          const rw =
+            f.riverClass === "tributary"
+              ? (theme.rivers.tributaryWidth ?? theme.rivers.strokeWidth * 0.65)
+              : theme.rivers.strokeWidth;
+          rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${rw}" stroke-linecap="round" stroke-linejoin="round"/>`);
         } else if (layer.id === "modern_borders") {
           const b = theme.modernBorders;
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${b.stroke}" stroke-width="${b.strokeWidth}" stroke-dasharray="${b.dash}" stroke-linejoin="round"/>`);
@@ -267,12 +281,13 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       for (const f of layer.features) {
         const isRegion = f.style === "region";
         const name = f.ns === "regions" ? names.regions(f.id) : names.places(f.id);
-        const label = isUncertain(f.confidence) && !isRegion ? uncertainTag(name) : name;
+        const label = isUncertain(f.confidence) && !isRegion ? uncertainTag(name, tr._meta.lang) : name;
         const size = isRegion ? ty.region : ty.water;
         if (isRegion) {
           const ls = rtl ? 0 : theme.regionLabel.letterSpacing; // letter-spacing breaks Arabic joining
+          const regionText = theme.regionLabel.uppercase && !rtl ? label.toLocaleUpperCase(tr._meta.lang) : label;
           rows.push(
-            text(label, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" fill="${theme.regionLabel.fill}" fill-opacity="${theme.regionLabel.opacity}" font-weight="600" letter-spacing="${ls}"`, f.label.rotation, f.label.twoLine),
+            text(regionText, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" fill="${theme.regionLabel.fill}" fill-opacity="${theme.regionLabel.opacity}" font-weight="600" letter-spacing="${ls}"`, f.label.rotation, f.label.twoLine),
           );
         } else {
           rows.push(
@@ -307,9 +322,10 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           shape = `<circle cx="${f.x}" cy="${f.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         }
         markers.push(`<g data-id="${esc(f.id)}">${shape}</g>`);
-        let label = names.places(f.id);
-        if (hollow) label = uncertainTag(label);
-        else if (opts.strictCertainty && f.confidence === "moderate") label += " ?";
+        const useShort = Boolean(f.group && (opts.variants?.[f.group] ?? bundle.variants[f.group]?.default) !== "all");
+        let label = names.places(f.id, useShort);
+        if (hollow) label = uncertainTag(label, tr._meta.lang);
+        else if (opts.strictCertainty && f.confidence === "moderate") label += ` ${qMark(tr._meta.lang)}`;
         labels.push(
           text(
             label,
@@ -385,7 +401,14 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       rows.push(it.sym(symX, cy));
       rows.push(text(names.ui(it.key), txtX, cy + 4, lgAnchor, 12, ` fill="${ui.text}"`));
     });
-    rows.push(`</g>`, `</g>`);
+    rows.push(`</g>`);
+    if (theme.frame) {
+      const { stroke, strokeWidth, inset } = theme.frame;
+      rows.push(
+        `<rect id="map-frame" x="${inset}" y="${inset}" width="${W - inset * 2}" height="${H - inset * 2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"/>`,
+      );
+    }
+    rows.push(`</g>`);
     return rows;
   }
 

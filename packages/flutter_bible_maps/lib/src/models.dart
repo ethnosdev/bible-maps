@@ -42,6 +42,13 @@ enum BibleMapAnchor {
 List<String> splitTwoLines(String raw) {
   final text = raw.trim();
   if (!text.contains(' ')) return [text];
+  final parenIdx = text.indexOf(' (');
+  if (parenIdx > 0) {
+    return [
+      text.substring(0, parenIdx).trim(),
+      text.substring(parenIdx + 1).trim(),
+    ];
+  }
   final mid = text.length / 2;
   var bestIdx = -1;
   var bestDist = double.infinity;
@@ -61,8 +68,14 @@ List<String> splitTwoLines(String raw) {
   ];
 }
 
+/// Localized uncertainty question mark (`؟` for Arabic, `?` otherwise).
+String uncertainQuestionMark(String lang) => lang == 'ar' ? '؟' : '?';
+
 /// Avoid ugly double parentheses like `"Emmaus (Nicopolis) (?)"`.
-String uncertainTag(String name) => name.endsWith(')') ? '$name?' : '$name (?)';
+String uncertainTag(String name, [String lang = 'en']) {
+  final q = uncertainQuestionMark(lang);
+  return name.endsWith(')') ? '$name$q' : '$name ($q)';
+}
 
 class BibleMapLabelPos {
   const BibleMapLabelPos({
@@ -121,6 +134,7 @@ class BibleMapLineFeature {
     this.group,
     this.variant,
     this.direction,
+    this.riverClass,
   });
 
   final String id;
@@ -129,6 +143,7 @@ class BibleMapLineFeature {
   final String? group;
   final String? variant;
   final String? direction;
+  final String? riverClass;
 
   factory BibleMapLineFeature.fromJson(Map<String, dynamic> json) {
     return BibleMapLineFeature(
@@ -138,6 +153,7 @@ class BibleMapLineFeature {
       group: json['group'] as String?,
       variant: json['variant'] as String?,
       direction: json['direction'] as String?,
+      riverClass: json['riverClass'] as String?,
     );
   }
 }
@@ -499,16 +515,24 @@ class BibleMapTranslations {
   String uiLabel(String key, [BibleMapTranslations? fallback]) =>
       ui[key] ?? fallback?.ui[key] ?? key;
 
-  String placeName(String id, String era, [BibleMapTranslations? fallback]) =>
-      _resolve(places[id], era) ?? _resolve(fallback?.places[id], era) ?? id;
+  String placeName(
+    String id,
+    String era, {
+    BibleMapTranslations? fallback,
+    bool useShort = false,
+  }) =>
+      _resolve(places[id], era, useShort: useShort) ??
+      _resolve(fallback?.places[id], era, useShort: useShort) ??
+      id;
 
   String regionName(String id, String era, [BibleMapTranslations? fallback]) =>
       _resolve(regions[id], era) ?? _resolve(fallback?.regions[id], era) ?? id;
 
-  static String? _resolve(dynamic entry, String era) {
+  static String? _resolve(dynamic entry, String era, {bool useShort = false}) {
     if (entry == null) return null;
     if (entry is String) return entry;
     if (entry is Map<String, dynamic>) {
+      if (useShort && entry['short'] is String) return entry['short'] as String;
       final eras = entry['eras'] as Map<String, dynamic>?;
       final override = eras?[era];
       if (override is String) return override;
@@ -582,6 +606,7 @@ class BibleMapTheme {
     required this.lakeStrokeWidth,
     required this.riverStroke,
     required this.riverStrokeWidth,
+    this.riverTributaryWidth,
     required this.regionFills,
     required this.regionPatterns,
     required this.regionOpacity,
@@ -609,11 +634,15 @@ class BibleMapTheme {
     required this.regionLabelFill,
     required this.regionLabelOpacity,
     required this.regionLabelLetterSpacing,
+    this.regionLabelUppercase = false,
     required this.waterLabelFill,
     required this.uiText,
     required this.uiPanel,
     required this.uiPanelStroke,
     required this.uiPanelOpacity,
+    this.frameStroke,
+    this.frameStrokeWidth = 1.0,
+    this.frameInset = 0.0,
   });
 
   final String id;
@@ -628,6 +657,7 @@ class BibleMapTheme {
   final double lakeStrokeWidth;
   final Color riverStroke;
   final double riverStrokeWidth;
+  final double? riverTributaryWidth;
   final List<Color> regionFills;
   final List<String> regionPatterns;
   final double regionOpacity;
@@ -655,11 +685,15 @@ class BibleMapTheme {
   final Color regionLabelFill;
   final double regionLabelOpacity;
   final double regionLabelLetterSpacing;
+  final bool regionLabelUppercase;
   final Color waterLabelFill;
   final Color uiText;
   final Color uiPanel;
   final Color uiPanelStroke;
   final double uiPanelOpacity;
+  final Color? frameStroke;
+  final double frameStrokeWidth;
+  final double frameInset;
 
   factory BibleMapTheme.fromJson(Map<String, dynamic> json) {
     final land = json['land'] as Map<String, dynamic>;
@@ -674,6 +708,7 @@ class BibleMapTheme {
     final regionLabel = json['regionLabel'] as Map<String, dynamic>;
     final waterLabel = json['waterLabel'] as Map<String, dynamic>;
     final ui = json['ui'] as Map<String, dynamic>;
+    final frame = json['frame'] as Map<String, dynamic>?;
 
     return BibleMapTheme(
       id: json['id'] as String,
@@ -688,6 +723,7 @@ class BibleMapTheme {
       lakeStrokeWidth: (lakes['strokeWidth'] as num).toDouble(),
       riverStroke: _parseHexColor(rivers['stroke'] as String),
       riverStrokeWidth: (rivers['strokeWidth'] as num).toDouble(),
+      riverTributaryWidth: (rivers['tributaryWidth'] as num?)?.toDouble(),
       regionFills: (regions['fills'] as List<dynamic>)
           .map((e) => _parseHexColor(e as String))
           .toList(growable: false),
@@ -723,11 +759,17 @@ class BibleMapTheme {
       regionLabelFill: _parseHexColor(regionLabel['fill'] as String),
       regionLabelOpacity: (regionLabel['opacity'] as num).toDouble(),
       regionLabelLetterSpacing: (regionLabel['letterSpacing'] as num).toDouble(),
+      regionLabelUppercase: (regionLabel['uppercase'] as bool?) ?? false,
       waterLabelFill: _parseHexColor(waterLabel['fill'] as String),
       uiText: _parseHexColor(ui['text'] as String),
       uiPanel: _parseHexColor(ui['panel'] as String),
       uiPanelStroke: _parseHexColor(ui['panelStroke'] as String),
       uiPanelOpacity: (ui['panelOpacity'] as num).toDouble(),
+      frameStroke: frame == null
+          ? null
+          : _parseHexColor(frame['stroke'] as String),
+      frameStrokeWidth: (frame?['strokeWidth'] as num?)?.toDouble() ?? 1.0,
+      frameInset: (frame?['inset'] as num?)?.toDouble() ?? 0.0,
     );
   }
 
