@@ -1,0 +1,58 @@
+[
+  {
+    "output": "data/physical/land-10m.geojson",
+    "naturalEarthFile": "ne_10m_land.geojson",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_land.geojson",
+    "version": "v5.1.2",
+    "sha256": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416",
+    "license": "Public Domain (Natural Earth)",
+    "bbox": [
+      10,
+      22,
+      55,
+      46
+    ]
+  },
+  {
+    "output": "data/physical/rivers-10m.geojson",
+    "naturalEarthFile": "ne_10m_rivers_lake_centerlines.geojson",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_rivers_lake_centerlines.geojson",
+    "version": "v5.1.2",
+    "sha256": "bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a",
+    "license": "Public Domain (Natural Earth)",
+    "bbox": [
+      10,
+      22,
+      55,
+      46
+    ]
+  },
+  {
+    "output": "data/physical/lakes-ancient.geojson",
+    "naturalEarthFile": "ne_10m_lakes.geojson",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_lakes.geojson",
+    "version": "v5.1.2",
+    "sha256": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9",
+    "license": "Public Domain (Natural Earth)",
+    "bbox": [
+      10,
+      22,
+      55,
+      46
+    ]
+  },
+  {
+    "output": "data/physical/modern-borders.geojson",
+    "naturalEarthFile": "ne_10m_admin_0_countries.geojson",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson",
+    "version": "v5.1.2",
+    "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
+    "license": "Public Domain (Natural Earth)",
+    "bbox": [
+      10,
+      22,
+      55,
+      46
+    ]
+  }
+]
