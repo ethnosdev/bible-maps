@@ -95,7 +95,7 @@ async function walk(dir: string, ext: string): Promise<string[]> {
 const rel = (p: string): string => path.relative(ROOT, p);
 
 async function checkRequiredFiles(): Promise<void> {
-  for (const f of ["LICENSE", "SOURCES.md", "README.md", "package.json"]) {
+  for (const f of ["LICENSE", "SOURCES.md", "README.md", "package.json", "docs/BUNDLE_FORMAT.md"]) {
     if (!existsSync(path.join(ROOT, f))) fail(`Missing required file: ${f}`);
   }
   const license = existsSync(path.join(ROOT, "LICENSE"))
@@ -132,6 +132,8 @@ async function checkGeoJson(): Promise<void> {
   }
 }
 
+const PHYSICAL_ALLOWLIST = new Set(["levant-ancient-hydro.geojson"]);
+
 async function checkProvenance(): Promise<void> {
   const provFile = path.join(ROOT, "data", "physical", "provenance.json");
   if (!existsSync(provFile)) {
@@ -146,10 +148,90 @@ async function checkProvenance(): Promise<void> {
   const sources = existsSync(path.join(ROOT, "SOURCES.md"))
     ? await readFile(path.join(ROOT, "SOURCES.md"), "utf8")
     : "";
+  const trackedOutputs = new Set<string>();
   for (const entry of parsed.data) {
+    trackedOutputs.add(path.resolve(ROOT, entry.output));
     if (!existsSync(path.join(ROOT, entry.output))) fail(`Provenance lists missing file ${entry.output}`);
     if (!sources.includes(entry.url)) fail(`SOURCES.md does not document ${entry.url}`);
     if (!sources.includes(entry.sha256)) fail(`SOURCES.md does not list SHA-256 for ${entry.naturalEarthFile}`);
+  }
+
+  // Bidirectional check: every .geojson under data/physical/ must be in provenance.json or allowlisted & documented.
+  for (const file of await walk(path.join(ROOT, "data", "physical"), ".geojson")) {
+    const base = path.basename(file);
+    if (trackedOutputs.has(path.resolve(file))) continue;
+    if (!PHYSICAL_ALLOWLIST.has(base)) {
+      fail(`${rel(file)}: undocumented file under data/physical/ (not in provenance.json or allowlist)`);
+      continue;
+    }
+    if (!sources.includes(base)) {
+      fail(`SOURCES.md does not document allowlisted physical file ${base}`);
+    }
+  }
+}
+
+async function checkMapRefsAndI18n(): Promise<void> {
+  const placesFile = path.join(ROOT, "data", "places.geojson");
+  const placesFc = existsSync(placesFile)
+    ? (JSON.parse(await readFile(placesFile, "utf8")) as {
+        features: { properties: { id: string; category?: string; eras?: string[] } }[];
+      })
+    : { features: [] };
+  const placeIds = new Set(placesFc.features.map((f) => f.properties.id));
+
+  // Load all i18n files with en.json as reference.
+  const i18nDir = path.join(ROOT, "i18n");
+  const i18nFiles = await walk(i18nDir, ".json");
+  const i18nMap = new Map<string, I18n>();
+  for (const file of i18nFiles) {
+    const parsed = I18n.safeParse(JSON.parse(await readFile(file, "utf8")));
+    if (parsed.success) i18nMap.set(path.basename(file), parsed.data);
+  }
+  const en = i18nMap.get("en.json");
+  if (!en) {
+    fail("Missing or invalid i18n/en.json reference file");
+  } else {
+    const sections = ["maps", "places", "regions", "ui"] as const;
+    for (const [fname, tr] of i18nMap) {
+      if (fname === "en.json") continue;
+      for (const sec of sections) {
+        for (const k of Object.keys(en[sec])) {
+          if (!(k in tr[sec])) fail(`i18n/${fname}: missing key "${sec}.${k}" (present in en.json)`);
+        }
+      }
+    }
+  }
+
+  // Check every map config's layer sources, labelOverrides, and era place/region coverage in en.json.
+  for (const file of await walk(path.join(ROOT, "maps"), ".map.json")) {
+    const parsed = MapConfig.safeParse(JSON.parse(await readFile(file, "utf8")));
+    if (!parsed.success) continue;
+    const cfg = parsed.data;
+    for (const layer of cfg.layers) {
+      if (layer.source && !existsSync(path.join(ROOT, "data", layer.source))) {
+        fail(`${rel(file)}: layer "${layer.id}" references missing source data/${layer.source}`);
+      }
+    }
+    for (const key of Object.keys(cfg.labelOverrides)) {
+      if (!placeIds.has(key)) {
+        fail(`${rel(file)}: labelOverrides key "${key}" does not exist in data/places.geojson`);
+      }
+    }
+    if (en) {
+      for (const f of placesFc.features) {
+        if (!f.properties.eras?.includes(cfg.era)) continue;
+        const id = f.properties.id;
+        const isRegion = f.properties.category === "region_label";
+        if (isRegion) {
+          if (!(id in en.regions)) fail(`i18n/en.json: missing region "${id}" used by ${cfg.id}`);
+        } else {
+          if (!(id in en.places)) fail(`i18n/en.json: missing place "${id}" used by ${cfg.id}`);
+        }
+      }
+      if (!(cfg.id in en.maps)) {
+        fail(`i18n/en.json: missing maps.${cfg.id} title`);
+      }
+    }
   }
 }
 
@@ -191,6 +273,7 @@ async function main(): Promise<void> {
   await checkJsonDir(path.join(ROOT, "i18n"), ".json", I18n);
   await checkJsonDir(path.join(ROOT, "dist", "bundles"), ".bundle.json", Bundle);
   await checkProvenance();
+  await checkMapRefsAndI18n();
   await checkBudgets();
 
   for (const w of warnings) console.warn(`warning: ${w}`);

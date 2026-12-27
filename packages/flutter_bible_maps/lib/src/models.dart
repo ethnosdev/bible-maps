@@ -25,35 +25,67 @@ enum BibleMapConfidence {
 
 /// Physical horizontal text alignment relative to the label anchor point.
 enum BibleMapAnchor {
-  start,
-  middle,
-  end;
+  left,
+  center,
+  right;
 
   static BibleMapAnchor fromJson(String value) {
     return switch (value) {
-      'middle' => BibleMapAnchor.middle,
-      'end' => BibleMapAnchor.end,
-      _ => BibleMapAnchor.start,
+      'center' => BibleMapAnchor.center,
+      'right' => BibleMapAnchor.right,
+      _ => BibleMapAnchor.left,
     };
   }
 }
+
+/// Exact 2-line wrap rule shared with TypeScript (`docs/BUNDLE_FORMAT.md`).
+List<String> splitTwoLines(String raw) {
+  final text = raw.trim();
+  if (!text.contains(' ')) return [text];
+  final mid = text.length / 2;
+  var bestIdx = -1;
+  var bestDist = double.infinity;
+  for (var i = 0; i < text.length; i++) {
+    if (text[i] == ' ') {
+      final dist = (i - mid).abs();
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+  }
+  if (bestIdx == -1) return [text];
+  return [
+    text.substring(0, bestIdx).trim(),
+    text.substring(bestIdx + 1).trim(),
+  ];
+}
+
+/// Avoid ugly double parentheses like `"Emmaus (Nicopolis) (?)"`.
+String uncertainTag(String name) => name.endsWith(')') ? '$name?' : '$name (?)';
 
 class BibleMapLabelPos {
   const BibleMapLabelPos({
     required this.x,
     required this.y,
     required this.anchor,
+    this.rotation,
+    this.twoLine = false,
   });
 
   final double x;
   final double y;
   final BibleMapAnchor anchor;
+  final double? rotation;
+  final bool twoLine;
 
   factory BibleMapLabelPos.fromJson(Map<String, dynamic> json) {
     return BibleMapLabelPos(
       x: (json['x'] as num).toDouble(),
       y: (json['y'] as num).toDouble(),
       anchor: BibleMapAnchor.fromJson(json['anchor'] as String),
+      rotation: (json['rotation'] as num?)?.toDouble(),
+      twoLine: (json['twoLine'] as bool?) ?? false,
     );
   }
 }
@@ -87,12 +119,16 @@ class BibleMapLineFeature {
     required this.d,
     required this.confidence,
     this.group,
+    this.variant,
+    this.direction,
   });
 
   final String id;
   final String d;
   final BibleMapConfidence confidence;
   final String? group;
+  final String? variant;
+  final String? direction;
 
   factory BibleMapLineFeature.fromJson(Map<String, dynamic> json) {
     return BibleMapLineFeature(
@@ -100,6 +136,8 @@ class BibleMapLineFeature {
       d: json['d'] as String,
       confidence: BibleMapConfidence.fromJson(json['confidence'] as String?),
       group: json['group'] as String?,
+      variant: json['variant'] as String?,
+      direction: json['direction'] as String?,
     );
   }
 }
@@ -550,6 +588,7 @@ class BibleMapTheme {
     required this.regionStroke,
     required this.regionStrokeWidth,
     required this.regionStrokeDash,
+    this.routeColors = const {},
     required this.modernBorderStroke,
     required this.modernBorderStrokeWidth,
     required this.modernBorderDash,
@@ -592,9 +631,10 @@ class BibleMapTheme {
   final List<Color> regionFills;
   final List<String> regionPatterns;
   final double regionOpacity;
-  final Color regionStroke;
+  final Color? regionStroke;
   final double regionStrokeWidth;
   final List<double> regionStrokeDash;
+  final Map<String, Color> routeColors;
   final Color modernBorderStroke;
   final double modernBorderStrokeWidth;
   final List<double> modernBorderDash;
@@ -656,9 +696,13 @@ class BibleMapTheme {
               .toList(growable: false) ??
           const [],
       regionOpacity: (regions['opacity'] as num).toDouble(),
-      regionStroke: _parseHexColor(regions['stroke'] as String),
+      regionStroke: regions['stroke'] == null
+          ? null
+          : _parseHexColor(regions['stroke'] as String),
       regionStrokeWidth: (regions['strokeWidth'] as num).toDouble(),
       regionStrokeDash: _parseDash(regions['strokeDash'] as String?),
+      routeColors: ((json['routeColors'] as Map<String, dynamic>?) ?? const {})
+          .map((k, v) => MapEntry(k, _parseHexColor(v as String))),
       modernBorderStroke: _parseHexColor(borders['stroke'] as String),
       modernBorderStrokeWidth: (borders['strokeWidth'] as num).toDouble(),
       modernBorderDash: _parseDash(borders['dash'] as String?),

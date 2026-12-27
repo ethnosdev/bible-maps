@@ -1,69 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" width="1000" height="1250" lang="es" font-family="'Noto Sans', 'Noto Sans Hebrew', 'Noto Sans Arabic', 'Helvetica Neue', Arial, sans-serif">
-<title>Palestina en tiempos de Jesús</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" width="1000" height="1250" lang="es" font-family="'Noto Sans', 'Noto Sans Hebrew', 'Noto Sans Arabic', sans-serif">
+<title>Judea y Galilea en tiempos de Jesús</title>
 <g id="layer-water_bg">
 <rect width="1000" height="1250" fill="#cde2ee"/>
 </g>
 <g id="layer-land">
-<path data-id="land_0" d="M-103.6,1088.3L-107.8,1352.4L1107.8,1352.4L1084.7,-108.6L651.9,-104.3L650.6,-99.3L642.6,-98.4L636,-84.3L635.6,-78.2L630.6,-66.5L623.4,-61.9L615.2,-62.5L609.5,-60.6L603.5,-64.2L595.2,-63.6L593.4,-60.4L597.8,-48.1L597.2,-27.8L595.8,-19.5L582.2,14L582.5,19L576.7,22.8L572.6,39.8L556.3,83.5L551.7,101.1L542.6,110.7L524.6,124.6L526.1,129.8L517.5,144.5L515.2,166.9L508.6,185.1L503.4,192.9L495.9,198.4L503.2,209L501.7,221.4L491.2,244.1L488.8,244.1L481.8,256.5L474.1,259.7L465,272.7L467.4,281.2L462.4,286.7L463.8,293.9L462.4,301.8L457.6,315.3L455.2,340.6L453,346.8L457.4,348.9L458,354L452.1,373.7L439.8,386.9L431.3,386.5L419.8,380.7L414.6,383.6L411.8,392L409.8,429.2L401.7,463.1L398.3,493.3L396.3,497.3L372.7,613.6L344,702.5L339.1,705L339.1,713.6L327.9,750.2L321.2,760.6L291.3,827.4L288.9,830.6L257.2,884.7L248.4,895.8L244.6,904.9L231.9,923L205.1,950.4L198,963.1L181.3,975.4L174,988.2L158,1002.3L153,1008.8L90.1,1048.7L21.3,1075.2L-52.4,1093.4L-64.2,1094.1L-72.2,1091.5Z" fill="#f7f2e7" stroke="#b8ae98" stroke-width="0.8" stroke-linejoin="round"/>
+<path data-id="land_0" d="M-103.6,1088.3L-107.8,1352.4L1107.8,1352.4L1084.7,-108.6L651.9,-104.3L652,-101L650.6,-99.3L644.8,-99.2L642.6,-98.4L640.1,-94.2L636,-84.3L633,-80.8L635.2,-80.6L635.7,-79.9L635.6,-78.2L633.8,-74.8L630.6,-66.5L628.4,-63.7L623.4,-61.9L620.1,-62.1L615.2,-62.5L611.9,-60.6L609.5,-60.6L607.4,-62.5L603.5,-64.2L598.9,-64.9L595.2,-63.6L593.4,-60.4L594.5,-56.9L596.7,-53L597.8,-48.1L597.7,-45L597.2,-27.8L595.8,-19.5L582.2,14L582.5,19L576.7,22.8L572.6,39.8L567.3,44.5L569.4,47.4L556.3,83.5L555.6,88.9L551.7,101.1L542.6,110.7L524.6,124.6L526.1,129.8L523.8,135L517.5,144.5L516.2,150.3L516,161.5L515.2,166.9L508.6,185.1L503.4,192.9L495.9,198.4L503.2,209L501.7,221.4L491.2,244.1L489.9,241.4L488.8,240.9L486.7,241.3L488.8,244.1L486.4,247.6L484.3,252.3L481.8,256.5L474.1,259.7L470.3,263.4L467.2,268L465,272.7L465.3,274L465.3,275L465.8,275.5L467.4,275.3L467,277.1L467,277.8L466.7,278L465,278.4L467.4,281.2L465.8,282.5L463.9,285.1L462.4,286.7L463.8,293.9L462.4,301.8L457.6,315.3L455.2,340.6L453,346.8L457.4,348.9L458,354L456.5,359.2L453.6,370.2L452.1,373.7L439.8,386.9L436.7,387.5L431.3,386.5L424.3,381.8L419.8,380.7L414.6,383.6L411.8,392L409.8,429.2L401.7,463.1L402.3,469.2L400.5,474.8L398.3,493.3L396.3,497.3L385.3,551.5L372.7,613.6L344,702.5L339.1,705L338.9,707L339.3,711.6L339.1,713.6L327.9,750.2L321.2,760.6L311.5,782.4L291.3,827.4L288.9,830.6L257.2,884.7L248.4,895.8L245.5,902.9L244.6,904.9L231.9,923L205.1,950.4L198,963.1L181.3,975.4L174,988.2L158,1002.3L153,1008.8L145,1013.9L144.3,1014.3L90.1,1048.7L21.3,1075.2L-52.4,1093.4L-64.2,1094.1L-72.2,1091.5L-72.3,1094.4L-79.2,1091.3Z" fill="#f7f2e7" stroke="#b8ae98" stroke-width="0.8" stroke-linejoin="round"/>
 </g>
 <g id="layer-regions">
-<path data-id="phoenicia" d="M638.4,23.5L576.4,23.7L572.6,39.8L556.3,83.5L551.7,101.1L542.6,110.7L524.6,124.6L526.1,129.8L517.5,144.5L515.2,166.9L508.6,185.1L503.4,192.9L495.9,198.4L503.2,209L501.7,221.4L491.2,244.1L488.8,244.1L481.8,256.5L474.1,259.7L465,272.7L467.4,281.2L462.4,286.7L463.8,293.9L463,298.2L500,298.2L569.7,281.5L611.3,231.5L638.8,127.5Z" fill="#e9b9a3" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="galilee" d="M463,298.2L462.4,301.8L457.6,315.3L455.2,340.6L453,346.8L457.4,348.9L458,354L452.1,373.7L439.8,386.9L431.3,386.5L419.8,380.7L414.6,383.6L411.8,392L409.8,429.2L401.7,463.1L398.3,493.3L396.3,497.3L395.4,501.7L429.9,501.8L500,501.9L563.1,501.8L633.1,501.6L639.9,431L639.6,364.4L639.3,264.7L611.3,231.5L569.7,281.5L500,298.2Z" fill="#f3d79f" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="gaulanitis" d="M639.6,364.4L953.8,362L950.9,125L638.8,127.5L611.3,231.5L639.3,264.7Z" fill="#c9dba4" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="syria" d="M638.4,23.5L638.8,127.5L950.9,125L1020.3,124.1L1018.9,20.2Z" fill="#a9d1c9" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="samaria" d="M429.9,501.8L429.5,730.4L535.3,730.5L598.6,709.6L626.9,730.3L626.6,647.1L612.4,580.7L563.2,572.5L563.1,501.8L500,501.9Z" fill="#b8c6e5" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="judea" d="M395.4,501.7L372.7,613.6L344,702.5L339.1,705L339.1,713.6L327.9,750.2L321.2,760.6L291.3,827.4L288.9,830.6L257.2,884.7L248.4,895.8L244.6,904.9L231.9,923L205.1,950.4L198,963.1L181.3,975.4L174,988.2L158,1002.3L153,1008.8L90.1,1048.7L73.3,1055.2L72.6,1123L286.3,1124.8L287.5,917L577.9,917.5L627.2,825.9L626.9,730.3L598.6,709.6L535.3,730.5L429.5,730.4L429.9,501.8Z" fill="#d9bbe2" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="idumea" d="M577.9,917.5L287.5,917L286.3,1124.8L589,1125.3Z" fill="#f0c2d0" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="perea" d="M633.3,543.2L630.9,580.6L626.6,647.1L626.9,730.3L634.3,834.2L624.1,950.6L712.7,950.2L718.9,792.2L718.2,667.5L686,563.8Z" fill="#d9d0a2" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="decapolis" d="M563.1,501.8L563.2,572.5L612.4,580.7L630.9,580.6L633.4,580.6L633.3,543.2L686,563.8L718.2,667.5L718.9,792.2L959,790.1L953.8,362L639.6,364.4L639.9,431L633.1,501.6Z" fill="#bcd8ea" fill-opacity="0.5" stroke="none" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
-<path data-id="nabatea" d="M72.6,1123L70,1351.7L1037.5,1350.3L1029.6,789.1L959,790.1L718.9,792.2L712.7,950.2L624.1,950.6L589,1125.3L286.3,1124.8Z" fill="#e1caaf" fill-opacity="0.5" stroke="#9c927c" stroke-width="1" stroke-dasharray="7 4" stroke-linejoin="round"/>
+<path data-id="phoenicia" d="M642.6,-98.4L640.1,-94.2L636,-84.3L633,-80.8L635.2,-80.6L635.7,-79.9L635.6,-78.2L633.8,-74.8L630.6,-66.5L628.4,-63.7L623.4,-61.9L620.1,-62.1L615.2,-62.5L611.9,-60.6L609.5,-60.6L607.4,-62.5L603.5,-64.2L598.9,-64.9L595.2,-63.6L593.4,-60.4L594.5,-56.9L596.7,-53L597.8,-48.1L597.7,-45L597.2,-27.8L595.8,-19.5L582.2,14L582.5,19L576.7,22.8L572.6,39.8L567.3,44.5L569.4,47.4L556.3,83.5L555.6,88.9L551.7,101.1L542.6,110.7L524.6,124.6L526.1,129.8L523.8,135L517.5,144.5L516.2,150.3L516,161.5L515.2,166.9L508.6,185.1L503.4,192.9L495.9,198.4L503.2,209L501.7,221.4L491.2,244.1L489.9,241.4L488.8,240.9L486.7,241.3L488.8,244.1L486.4,247.6L484.3,252.3L481.8,256.5L474.1,259.7L470.3,263.4L467.2,268L465,272.7L465.3,274L465.3,275L465.8,275.5L467.4,275.3L467,277.1L467,277.8L466.7,278L465,278.4L467.4,281.2L465.8,282.5L463.9,285.1L462.4,286.7L463.8,293.9L462.4,301.8L457.6,315.3L455.2,340.6L453,346.8L457.4,348.9L458,354L456.5,359.2L453.6,370.2L452.1,373.7L439.8,386.9L436.7,387.5L431.3,386.5L424.3,381.8L419.8,380.7L414.6,383.6L411.8,392L411,406.2L437.1,406.2L458.1,385.5L479,377.2L486.1,323.1L513.9,281.6L576.6,256.5L618.2,214.9L631.9,140Z" fill="#e9b9a3" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="galilee" d="M618.2,214.9L576.6,256.5L513.9,281.6L486.1,323.1L479,377.2L458.1,385.5L437.1,406.2L472,456.1L514,489.4L559.6,497.7L594.6,485.1L627.8,466.3L632.9,431L639.6,356.1L644.8,335.3L642.9,293.8L642.8,277.1L642.7,256.4Z" fill="#f3d79f" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="gaulanitis" d="M618.2,214.9L642.7,256.4L642.8,277.1L642.9,293.8L644.8,335.3L639.6,356.1L653.8,401.8L692.3,430.7L751.7,413.7L842.5,404.7L1092.7,394.3L1089.7,205.5L917.1,204.4L830,180.3L770.8,151.7L701.2,131.4L632,164.9Z" fill="#c9dba4" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="syria" d="M1089.7,205.5L1084.7,-108.6L651.9,-104.3L652,-101L650.6,-99.3L644.8,-99.2L642.6,-98.4L631.9,140L632,164.9L701.2,131.4L770.8,151.7L830,180.3L917.1,204.4Z" fill="#a9d1c9" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="samaria" d="M514,489.4L472,497.7L454.4,522.6L440.3,564.2L433.2,626.5L443.7,680.6L478.9,709.7L528.2,726.3L577.5,722.1L626.1,713.7L627.4,677.1L626.4,584.8L594.7,555.8L584.1,526.7L559.6,497.7Z" fill="#b8c6e5" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="judea" d="M411,406.2L409.8,429.2L401.7,463.1L402.3,469.2L400.5,474.8L398.3,493.3L396.3,497.3L385.3,551.5L372.7,613.6L344,702.5L339.1,705L338.9,707L339.3,711.6L339.1,713.6L327.9,750.2L321.2,760.6L311.5,782.4L291.3,827.4L288.9,830.6L257.2,884.7L248.4,895.8L245.5,902.9L244.6,904.9L231.9,923L205.1,950.4L198,963.1L181.3,975.4L174.8,986.8L198.3,987L273,966.8L329.8,942.1L379.5,921.5L436.3,900.9L485.8,896.8L535.4,900.9L577.9,896.7L626.9,828L625.2,751.1L626.1,713.7L577.5,722.1L528.2,726.3L478.9,709.7L443.7,680.6L433.2,626.5L440.3,564.2L454.4,522.6L472,497.7L514,489.4L472,456.1L437.1,406.2Z" fill="#d9bbe2" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="idumea" d="M198.3,987L197.9,1036.9L268.8,1070.7L343.4,1087.7L435.9,1104.6L517.8,1112.9L592.6,1104.5L606.4,951.5L626.9,828L577.9,896.7L535.4,900.9L485.8,896.8L436.3,900.9L379.5,921.5L329.8,942.1L273,966.8Z" fill="#f0c2d0" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="perea" d="M626.3,559.9L626.4,584.8L627.4,677.1L626.1,713.7L625.2,751.1L626.9,828L606.4,951.5L631.9,951.4L684.4,954.5L698.2,887.9L704.8,788.1L704.2,688.4L693.3,613.6L665,568Z" fill="#d9d0a2" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="decapolis" d="M653.8,401.8L632.9,431L627.8,466.3L594.6,485.1L559.6,497.7L584.1,526.7L594.7,555.8L626.3,559.9L665,568L693.3,613.6L704.2,688.4L704.8,788.1L754.2,787.8L835.5,795.5L1098.9,792.3L1092.7,394.3L842.5,404.7L751.7,413.7L692.3,430.7Z" fill="#bcd8ea" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path data-id="nabatea" d="M174.8,986.8L174,988.2L158,1002.3L153,1008.8L145,1013.9L144.3,1014.3L90.1,1048.7L21.3,1075.2L-52.4,1093.4L-64.2,1094.1L-72.2,1091.5L-72.3,1094.4L-79.2,1091.3L-103.6,1088.3L-107.8,1352.4L1107.8,1352.4L1098.9,792.3L835.5,795.5L754.2,787.8L704.8,788.1L698.2,887.9L684.4,954.5L631.9,951.4L606.4,951.5L592.6,1104.5L517.8,1112.9L435.9,1104.6L343.4,1087.7L268.8,1070.7L197.9,1036.9L198.3,987Z" fill="#e1caaf" fill-opacity="0.42" stroke="none" stroke-width="0" stroke-linejoin="round"/>
 </g>
 <g id="layer-water">
-<path data-id="lake_sea_of_galilee" d="M653.5,376.9L653.9,370.6L652.8,366.5L650.2,363.3L644.3,357.8L636.7,357L623.9,364.3L613,376.2L610.8,389.1L612.2,391.7L618,400.5L622.1,410.4L624.2,411.8L628.1,415.6L629.2,423.7L631.8,430.9L639.7,431.9L651.8,417.5L651.9,414.3L651.6,412L652,410.3L654.1,409.2L652.2,405.1L652,400.1L654,389L652.7,384.2L652.7,380.8Z" fill="#cde2ee" stroke="#8db2c8" stroke-width="0.8" stroke-linejoin="round"/>
-<path data-id="lake_dead_sea" d="M626.9,827.8L624.2,827.8L608.5,831.8L597.8,842.4L590,857.1L583.3,873.5L575.3,886.6L573.6,890.5L573.5,895.8L575.9,906L576.1,910.7L573.7,918.1L570.3,924.8L568.3,932.4L571.2,949.8L568.7,965L571.6,981.8L573.1,1002.7L576.3,1010.3L586,1012.2L603.4,993.5L610.2,993.2L610.9,998.7L607,1013.8L607.9,1018.7L611.1,1019.3L615,1017.1L620.8,1011.6L623.4,1008L623.4,1005.2L622.6,1002.2L622.3,998.8L631.9,951.3L630.6,939.4L625.6,922.2L633.9,854.4L637.2,842.3L636.6,833Z" fill="#cde2ee" stroke="#8db2c8" stroke-width="0.8" stroke-linejoin="round"/>
-<path data-id="lake_dead_sea_2" d="M610.6,1063.1L598,1058.5L592.9,1055L578.7,1041.5L572.9,1048L571.3,1050.3L560.4,1048.3L556.4,1058.7L558.2,1073.2L567,1087.2L568.7,1099.3L571.4,1104.2L576.9,1107.1L592.3,1109.8L598.4,1110.2L601.6,1109.3L610.5,1102.9L613.1,1100.2L612.7,1097.6L611.1,1095.1L610.2,1091.2L608.8,1089.8L608.1,1088.2L609.3,1085.9L616.5,1078L617.8,1075.5L616.1,1067.5Z" fill="#cde2ee" stroke="#8db2c8" stroke-width="0.8" stroke-linejoin="round"/>
+<path data-id="lake_sea_of_galilee" d="M653.5,376.9L653.9,370.6L652.8,366.5L650.2,363.3L644.3,357.8L636.7,357L623.9,364.3L613,376.2L610.8,389.1L612.2,391.7L618,400.5L622.1,410.4L624.2,411.8L628.1,415.6L629.2,423.7L631.8,430.9L639.7,431.9L651.8,417.5L651.9,414.3L651.6,412L652,410.3L654.1,409.2L652.2,405.1L652,400.1L654,389L652.7,384.2L652.7,380.8Z" fill="#cde2ee" stroke="#7aa8c4" stroke-width="0.9" stroke-linejoin="round"/>
+<path data-id="lake_dead_sea" d="M626.9,827.8L624.2,827.8L608.5,831.8L597.8,842.4L590,857.1L583.3,873.5L575.3,886.6L573.6,890.5L573.5,895.8L575.9,906L576.1,910.7L573.7,918.1L570.3,924.8L568.3,932.4L571.2,949.8L568.7,965L571.6,981.8L573.1,1002.7L571.4,1019.3L568.2,1034.7L560.4,1048.3L556.4,1058.7L558.2,1073.2L567,1087.2L568.7,1099.3L571.4,1104.2L576.9,1107.1L592.3,1109.8L598.4,1110.2L601.6,1109.3L610.5,1102.9L613.1,1100.2L616.5,1078L617.8,1075.5L616.1,1067.5L610.6,1063.1L598,1058.5L589.6,1049.6L584.9,1033L586,1012.2L603.4,993.5L610.2,993.2L610.9,998.7L607,1013.8L607.9,1018.7L611.1,1019.3L615,1017.1L620.8,1011.6L623.4,1008L622.3,998.8L631.9,951.3L630.6,939.4L625.6,922.2L633.9,854.4L637.2,842.3L636.6,833Z" fill="#cde2ee" stroke="#7aa8c4" stroke-width="0.9" stroke-linejoin="round"/>
+<path data-id="lake_hula" d="M640,276.3L638,286.3L640.4,294.6L645,295.4L648.4,287.1L647,279.6Z" fill="#cde2ee" stroke="#7aa8c4" stroke-width="0.9" stroke-linejoin="round"/>
 </g>
 <g id="layer-rivers">
-<path data-id="river_jordan" d="M729.9,66.2L720.8,74L713.5,84.4L709.2,101.6L706.3,104.2L700.8,106.4L694.6,116L684.1,120.4L679.1,125.5L665.4,143.5L661.4,152.8L652.4,184.9L650.5,202.4L648.9,208.7L638,232.5L636.9,239.2L633.9,316.3L638.9,346.1L639.2,356.3M631.8,430.9L628.3,434.7L628.1,439L626.1,442.4L625.3,447.1L627.8,457.5L626,463.8L627.9,474.5L629.8,481.4L630.9,492.1L633,497.2L629.5,498.7L627,509L626.5,514.4L629.7,519.8L633,523.3L633.1,525.8L627.8,529L625.9,534.7L630.5,537.2L630.5,540.3L625.9,542.9L628.1,545.8L623.3,548.9L623.3,554.3L625.5,556.5L624.3,559.3L621,560L622.5,564.6L625.1,567.7L627.6,573.4L623.4,574.4L625.3,581.3L625.1,593.8L628.3,599.9L626.7,604.8L626.6,612.7L628,620.6L630.8,625.5L627.8,627.6L626.2,631.4L630.8,631.4L624.8,657.7L626.3,665.7L621.8,669.1L623.7,674L617.8,684.2L617.6,689L621.4,694.1L615.5,699L613.6,706.2L614.2,725.4L618.2,735.1L619.8,748.7L621.8,753.2L620,758.5L615.3,760.4L614.3,763.8L623.1,797.1L619.3,802.2L619.3,805.3L626.9,827.8M579.3,1011.1L578.8,1020.1L573.8,1028.8L569.4,1038.9L571.3,1050.3" fill="none" stroke="#8db2c8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="river_jordan" d="M631.8,430.9L628.3,434.7L627.6,437.1L628.1,439L630.1,440.5L626.1,442.4L625.3,447.1L626.4,452.7L627.8,457.5L628,459.1L627.7,460.2L627.8,460.6L626,463.8L625.9,467.2L627.3,470.2L630.2,472L630.2,474.5L627.9,474.5L627.9,477.6L629.8,481.4L630.9,492.1L633,497.2L631.5,499.5L631,499.7L630.8,498.7L630.3,497.2L629.5,498.7L628,503.2L625.8,500.3L627,509L628,511.7L623.2,511.7L623.2,514.5L625,514.3L626.5,514.4L629,518.1L629.7,519.8L633,523.3L633.1,525.8L629.9,526.8L627.8,529L626.5,531.8L625.9,534.7L627.2,535.6L628,536.3L628.9,536.9L630.5,537.2L630.5,540.3L628.3,541.9L625.9,542.9L628.1,545.8L623.3,548.9L624.1,549.6L624.8,549.5L625.4,549.7L626,551.7L623.3,551.7L623.3,554.3L625.5,556.5L625.9,558.1L624.3,559.3L621,560L622.5,564.6L623.3,565.9L625.1,567.7L626.5,570.3L627.6,573.4L628.2,577.2L626,577.2L626,574.4L623.4,574.4L623.4,577.2L625.3,581.3L625.1,593.8L628.3,599.9L626.7,604.8L626.6,612.7L628,620.6L630.8,625.5L629,626.4L627.8,627.6L626.8,629.1L626.2,631.4L630.8,631.4L624.8,657.7L626.3,662.6L626.3,665.7L623.5,667.2L621.8,669.1L621.8,671.4L623.7,674L617.8,684.2L617.6,689L621.4,694.1L615.5,699L613.6,706.2L614.2,725.4L618.2,735.1L618.9,739.5L619.2,745.2L619.8,748.7L621.8,753.2L621.6,756.6L620,758.5L617.5,759.2L615.3,760.4L614.3,763.8L623.1,797.1L619.3,802.2L619.3,805.3L626.9,827.8" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="river_jordan_upper" d="M661.7,212.6L651.3,235.5L644.5,256.3L642.8,277.1L642.2,295L647.1,316.6L644.8,337.4L640.3,357" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="river_yarmuk" d="M856.7,425.4L797.2,421.7L737.8,426.3L692.4,439L664.4,447.5L627.8,466.3" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="river_jabbok" d="M788.7,679.5L756.9,663.1L718.1,646.7L675.9,655.3L627.4,677.1" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="river_arnon" d="M801.5,970.4L741.2,958.4L684.4,954.5L631.9,951.4" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="river_kishon" d="M531.5,493.6L503.5,460.3L479,431.2L454.6,406.2L438.9,391.7" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="layer-roads">
-<path data-id="via_maris_coastal" d="M240.2,937L273.6,871.2L307.1,816L339,786.7L342.2,707.7L410.9,684.7" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-id="via_maris_galilee" d="M410.9,684.7L436.8,585L494.7,487.3L535,464.5L544.1,452.5L569.9,418.7L604.8,389.5L630.9,364.1L639.4,293.8L671.8,211.3L760.3,147.6L873.3,99.3" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-id="coastal_road_north" d="M342.2,707.7L377,605.6L392,522.5L402,472.7L430.1,397.9L453.9,347.2L465.2,285.7L498.6,202.2L558.6,83.2" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-id="ridge_route" d="M354.6,1041.2L446.8,979.9L464.6,924.6L500.7,853.5L512.4,822.8L507.1,759.6L521.1,709.7L530.9,637.4L497.9,615.8L507,564.2L535.1,539.3L545.5,501.9L553.2,467.3L544.1,452.5L536.4,439.9" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-id="jordan_valley_road" d="M586.1,784L588.1,726.2L577.4,647.3L591.3,584.9L605.9,521.3L612,460.1L615.7,400.7L622.2,377L630.9,364.1" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-id="jerusalem_jericho_road" d="M512.4,822.8L522.3,825.7L538.9,813.6L560,801.1L586.1,784" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-id="jerusalem_joppa_road" d="M512.4,822.8L471.8,792.8L429.4,763.7L392.8,750.3L342.2,707.7" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-id="decapolis_road" d="M873.3,99.3L778.6,272.2L692.1,389.2L669,458.3L646.3,546.5L703.7,584.5L742.8,613.3L750.8,748.8" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
-<path data-id="jericho_perea_road" d="M586.1,784L624,798L659,813.3L676.8,854.8L654.8,909.3" fill="none" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="via_maris_coastal" d="M237.6,934.3L275.8,868.8L305.8,814L335.3,778.6L342.6,708.5L405.1,686.7" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="via_maris_galilee" d="M405.1,686.7L419.6,632.2L431.1,596.4L444.3,561.1L461.8,529.4L483.5,501.4L504.3,475.2L534.2,438.6L566.2,420.5L584.5,406.3L607.4,381.5L630.9,364L639.9,317.6L650.1,279.5L671.7,211.7L738.2,166.8L789.9,138.7L878.5,99.6" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="coastal_road_north" d="M342.6,708.5L371,634.4L383.4,587.8L392.1,522.1L408.7,481.9L421.3,451.9L435.3,418.7L446.6,387.9L459.5,345.5L471.6,297.5L481.7,262.2L500,204L560.9,81.7" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="ridge_route" d="M353.1,1041.1L404.7,1001.4L432.5,972L464.1,923.8L502.2,853.4L512.1,823.3L511,778.6L513.7,749.2L519.8,720.1L524.9,688.5L530.9,637.4L498.2,615.6L507.5,577.1L515.8,557L526.3,542.4L534.6,526.8L540.7,510.2L546,493.2L552.5,467.2L534.2,438.6" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="jordan_valley_road" d="M592.9,790.2L593.3,742.2L591.2,706.5L586.7,667L587,630.6L592.2,597.4L597.3,566.6L604.8,524.1L608.9,476.1L611.1,445.6L613.5,402.1L607.4,381.5L630.9,364" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="jerusalem_jericho_road" d="M512.1,823.3L521.7,825.5L537.2,818.1L548.6,812.6L560.9,806.3L573.6,799.9L592.9,790.2" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="jerusalem_joppa_road" d="M512.1,823.3L477.7,797L425.7,797.2L394.2,751.1L342.6,708.5" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-id="decapolis_road" d="M878.5,99.6L808.7,222.8L764.8,295.2L723.3,357.8L693.8,406.2L667.2,457.7L646.2,543.2L686.7,574.2L710.9,592.5L743,616.5L758.6,750.4" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3.5"/>
+<path data-id="jericho_perea_road" d="M592.9,790.2L623.7,798L650.2,812.6L662.6,827.8L669.7,848.6L667.5,871.7L650.2,910" fill="none" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="layer-region_labels">
 <text x="534.9" y="341.5" text-anchor="middle" font-size="17" data-id="galilee" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Galilea</text>
-<text x="469" y="656.5" text-anchor="middle" font-size="17" data-id="samaria" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Samaria</text>
-<text x="447" y="819.5" text-anchor="middle" font-size="17" data-id="judea" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Judea</text>
-<text x="446.7" y="1035.4" text-anchor="middle" font-size="17" data-id="idumea" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Idumea</text>
-<text x="676.1" y="694.5" text-anchor="middle" font-size="17" data-id="perea" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Perea</text>
-<text x="745.3" y="515" text-anchor="middle" font-size="17" data-id="decapolis" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Decápolis</text>
-<text x="573.4" y="186.8" text-anchor="middle" font-size="17" data-id="phoenicia" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Fenicia</text>
+<text x="469" y="640.5" text-anchor="middle" font-size="17" data-id="samaria" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Samaria</text>
+<text x="369" y="847.5" text-anchor="middle" font-size="17" data-id="judea" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Judea</text>
+<text x="446.7" y="1027.4" text-anchor="middle" font-size="17" data-id="idumea" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Idumea</text>
+<text x="676.1" y="678.5" text-anchor="middle" font-size="17" data-id="perea" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Perea</text>
+<text x="745.3" y="507" text-anchor="middle" font-size="17" data-id="decapolis" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Decápolis</text>
+<text x="573.4" y="194.8" text-anchor="middle" font-size="17" data-id="phoenicia" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Fenicia</text>
 <text x="761.1" y="265.8" text-anchor="middle" font-size="17" data-id="gaulanitis" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Gaulanítide</text>
-<text x="766.6" y="1039.3" text-anchor="middle" font-size="17" data-id="nabatea" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Nabatea</text>
+<text x="766.6" y="1015.3" text-anchor="middle" font-size="17" data-id="nabatea" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Nabatea</text>
 <text x="794.5" y="82.6" text-anchor="middle" font-size="17" data-id="syria" fill="#5a5140" fill-opacity="0.8" font-weight="600" letter-spacing="3">Siria</text>
 </g>
 <g id="layer-water_labels">
-<text x="686.6" y="385.8" text-anchor="middle" font-size="13.5" data-id="sea_of_galilee" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mar de Galilea</text>
-<text x="595.2" y="938.9" text-anchor="middle" font-size="13.5" data-id="dead_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mar Muerto</text>
+<text x="688.6" y="385.1" text-anchor="start" font-size="13.5" data-id="sea_of_galilee" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="688.6" y="378.1">Mar de</tspan><tspan x="688.6" y="393.6">Galilea</tspan></text>
+<text x="599.2" y="938.2" text-anchor="middle" font-size="13.5" data-id="dead_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="599.2" y="931.2">Mar</tspan><tspan x="599.2" y="946.7">Muerto</tspan></text>
 <text x="162.2" y="605" text-anchor="middle" font-size="13.5" data-id="mediterranean_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mar Mediterráneo</text>
-<text x="616" y="701.8" text-anchor="end" font-size="13.5" data-id="jordan_river" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Río Jordán</text>
+<text x="611" y="701.8" text-anchor="middle" font-size="13.5" transform="rotate(-86 611 701.8)" data-id="jordan_river" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Río Jordán</text>
 </g>
 <g id="layer-minor_places">
 <g data-id="chorazin"><circle cx="627" cy="351.4" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
-<g data-id="magdala"><circle cx="607.4" cy="381.5" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="nain"><circle cx="552.5" cy="467.2" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="antipatris"><circle cx="405.1" cy="686.7" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="jamnia"><circle cx="335.3" cy="778.6" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="azotus"><circle cx="305.8" cy="814" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="ashkelon"><circle cx="275.8" cy="868.8" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="beersheba"><circle cx="353.1" cy="1041.1" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
+<g data-id="masada"><path d="M554.7,1011.55 L558.1500000000001,1015 L554.7,1018.45 L551.25,1015 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="herodium"><path d="M514.6,865.9499999999999 L518.0500000000001,869.4 L514.6,872.85 L511.15000000000003,869.4 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="machaerus"><path d="M650.2,906.55 L653.6500000000001,910 L650.2,913.45 L646.75,910 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="qumran"><path d="M591.9,834.25 L595.35,837.7 L591.9,841.1500000000001 L588.4499999999999,837.7 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
@@ -71,27 +76,27 @@
 <g data-id="bethany_beyond_jordan"><path d="M623.7,794.55 L627.1500000000001,798 L623.7,801.45 L620.25,798 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="pella"><circle cx="646.2" cy="543.2" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="hippos"><circle cx="660.6" cy="406.4" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
-<g data-id="emmaus_qubeibeh"><circle cx="477.7" cy="797" r="3" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/></g>
+<g data-id="emmaus_nicopolis"><circle cx="425.7" cy="797.2" r="3" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/></g>
 <g data-id="mount_carmel"><path d="M445.1,417.1 L449.6,424 L440.6,424 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/></g>
 <g data-id="mount_gerizim"><path d="M525.6,643.1 L530.1,650 L521.1,650 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/></g>
-<text x="620.8" y="347.3" text-anchor="end" font-size="11.5" data-id="chorazin" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Corazín</text>
-<text x="599.9" y="385.5" text-anchor="end" font-size="11.5" data-id="magdala" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Magdala</text>
+<text x="619" y="347.4" text-anchor="end" font-size="11.5" data-id="chorazin" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Corazín</text>
 <text x="560" y="471.2" text-anchor="start" font-size="11.5" data-id="nain" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Naín</text>
 <text x="412.6" y="690.8" text-anchor="start" font-size="11.5" data-id="antipatris" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Antípatris</text>
 <text x="342.8" y="782.7" text-anchor="start" font-size="11.5" data-id="jamnia" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jamnia</text>
-<text x="311.9" y="826.2" text-anchor="start" font-size="11.5" data-id="azotus" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Azoto</text>
+<text x="313.3" y="818.1" text-anchor="start" font-size="11.5" data-id="azotus" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Azoto</text>
 <text x="283.3" y="872.8" text-anchor="start" font-size="11.5" data-id="ashkelon" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Ascalón</text>
-<text x="345.6" y="1045.1" text-anchor="end" font-size="11.5" data-id="beersheba" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Beerseba</text>
+<text x="360.6" y="1045.1" text-anchor="start" font-size="11.5" data-id="beersheba" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Beerseba</text>
+<text x="547.2" y="1019" text-anchor="end" font-size="11.5" data-id="masada" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Masada</text>
 <text x="522.1" y="873.4" text-anchor="start" font-size="11.5" data-id="herodium" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Herodión</text>
 <text x="657.7" y="914" text-anchor="start" font-size="11.5" data-id="machaerus" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Maqueronte</text>
 <text x="584.4" y="841.7" text-anchor="end" font-size="11.5" data-id="qumran" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Qumrán</text>
-<text x="535.4" y="764.9" text-anchor="middle" font-size="11.5" data-id="ephraim" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Efraín</text>
-<text x="631.2" y="802" text-anchor="start" font-size="11.5" data-id="bethany_beyond_jordan" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Betania al otro lado del Jordán</text>
+<text x="542.9" y="753.5" text-anchor="start" font-size="11.5" data-id="ephraim" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Efraín</text>
+<text x="631.7" y="800" text-anchor="start" font-size="11.5" data-id="bethany_beyond_jordan" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="631.7" y="794">Betania al otro</tspan><tspan x="631.7" y="807.3">lado del Jordán</tspan></text>
 <text x="653.7" y="547.2" text-anchor="start" font-size="11.5" data-id="pella" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Pela</text>
-<text x="660.6" y="421.9" text-anchor="middle" font-size="11.5" data-id="hippos" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Hipos</text>
-<text x="470.2" y="801.1" text-anchor="end" font-size="11.5" data-id="emmaus_qubeibeh" font-style="italic" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Emaús (Qubeibeh) (?)</text>
-<text x="437.6" y="425.6" text-anchor="end" font-size="11.5" data-id="mount_carmel" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Monte Carmelo</text>
-<text x="531.8" y="659.7" text-anchor="start" font-size="11.5" data-id="mount_gerizim" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Monte Gerizim</text>
+<text x="668.6" y="420.4" text-anchor="start" font-size="11.5" data-id="hippos" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Hipos</text>
+<text x="431.8" y="793.1" text-anchor="start" font-size="11.5" data-id="emmaus_nicopolis" font-style="italic" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Emaús (Nicópolis)?</text>
+<text x="439" y="433.7" text-anchor="end" font-size="11.5" data-id="mount_carmel" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Monte Carmelo</text>
+<text x="516.6" y="653.6" text-anchor="end" font-size="11.5" data-id="mount_gerizim" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Monte Gerizim</text>
 </g>
 <g id="layer-major_places">
 <g data-id="jerusalem"><circle cx="512.1" cy="823.3" r="5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
@@ -103,16 +108,16 @@
 <g data-id="caesarea_philippi"><circle cx="671.7" cy="211.7" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="tiberias"><circle cx="613.5" cy="402.1" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="sepphoris"><circle cx="529.3" cy="417" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
-<g data-id="cana"><circle cx="552.4" cy="418.7" r="4" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/></g>
+<g data-id="cana_kafr_kanna"><circle cx="550.5" cy="420" r="4" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/></g>
 <g data-id="bethany"><circle cx="521.7" cy="825.5" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="bethsaida"><circle cx="650.2" cy="351.9" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
+<g data-id="magdala"><circle cx="607.4" cy="381.5" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="sebaste"><circle cx="498.2" cy="615.6" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="sychar"><circle cx="530.9" cy="637.4" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="joppa"><circle cx="342.6" cy="708.5" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="lydda"><circle cx="394.2" cy="751.1" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="gaza"><circle cx="237.6" cy="934.3" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="hebron"><circle cx="464.1" cy="923.8" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
-<g data-id="masada"><path d="M554.7,1010.4 L559.3000000000001,1015 L554.7,1019.6 L550.1,1015 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="gadara"><circle cx="667.2" cy="457.7" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="gerasa"><circle cx="743" cy="616.5" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="philadelphia"><circle cx="758.6" cy="750.4" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
@@ -121,56 +126,58 @@
 <g data-id="tyre"><circle cx="500" cy="204" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="sidon"><circle cx="560.9" cy="81.7" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="ptolemais"><circle cx="459.5" cy="345.5" r="4" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
-<g data-id="mount_tabor"><path d="M567.5,439.2 L573.5,448.4 L561.5,448.4 Z" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8" stroke-linejoin="round"/></g>
-<g data-id="mount_hermon"><path d="M725.6,141.8 L731.6,151 L719.6,151 Z" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8" stroke-linejoin="round"/></g>
-<text x="504.5" y="839.6" text-anchor="end" font-size="15" data-id="jerusalem" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jerusalén</text>
-<text x="492.7" y="858.6" text-anchor="end" font-size="15" data-id="bethlehem" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Belén</text>
-<text x="524.7" y="443.9" text-anchor="end" font-size="15" data-id="nazareth" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Nazaret</text>
-<text x="621.4" y="369.3" text-anchor="end" font-size="15" data-id="capernaum" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Capernaúm</text>
+<g data-id="mount_tabor"><path d="M567.5,439.2 L573.5,448.4 L561.5,448.4 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/></g>
+<g data-id="mount_hermon"><path d="M725.6,141.8 L731.6,151 L719.6,151 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/></g>
+<text x="503.1" y="827.3" text-anchor="end" font-size="15" data-id="jerusalem" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jerusalén</text>
+<text x="493.2" y="859.4" text-anchor="end" font-size="15" data-id="bethlehem" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Belén</text>
+<text x="525.2" y="442.6" text-anchor="end" font-size="15" data-id="nazareth" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Nazaret</text>
+<text x="622.9" y="368" text-anchor="end" font-size="15" data-id="capernaum" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Capernaúm</text>
 <text x="599.7" y="785.3" text-anchor="start" font-size="13" data-id="jericho" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jericó</text>
 <text x="399.7" y="516.5" text-anchor="start" font-size="15" data-id="caesarea" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Cesarea</text>
 <text x="663.2" y="216.2" text-anchor="end" font-size="13" data-id="caesarea_philippi" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Cesarea de Filipo</text>
-<text x="620.5" y="406.1" text-anchor="start" font-size="13" data-id="tiberias" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Tiberíades</text>
-<text x="520.8" y="421.6" text-anchor="end" font-size="13" data-id="sepphoris" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Séforis</text>
-<text x="552.4" y="409.7" text-anchor="middle" font-size="13" data-id="cana" font-style="italic" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Caná (?)</text>
-<text x="528.5" y="820.7" text-anchor="start" font-size="13" data-id="bethany" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Betania</text>
-<text x="658.7" y="356.5" text-anchor="start" font-size="13" data-id="bethsaida" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Betsaida</text>
+<text x="621.5" y="403.1" text-anchor="start" font-size="13" data-id="tiberias" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Tiberíades</text>
+<text x="521.3" y="421" text-anchor="end" font-size="13" data-id="sepphoris" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Séforis</text>
+<text x="554.5" y="404" text-anchor="middle" font-size="13" data-id="cana_kafr_kanna" font-style="italic" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="554.5" y="397.3">Caná (Kafr</tspan><tspan x="554.5" y="412.2">Kanna)?</tspan></text>
+<text x="529.7" y="827.5" text-anchor="start" font-size="13" data-id="bethany" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Betania</text>
+<text x="657.1" y="347.1" text-anchor="start" font-size="13" data-id="bethsaida" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Betsaida</text>
+<text x="600.4" y="379.5" text-anchor="end" font-size="13" data-id="magdala" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Magdala</text>
 <text x="489.7" y="620.2" text-anchor="end" font-size="13" data-id="sebaste" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Sebaste</text>
-<text x="539.4" y="641.9" text-anchor="start" font-size="13" data-id="sychar" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Sicar</text>
-<text x="351.1" y="713" text-anchor="start" font-size="13" data-id="joppa" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jope</text>
-<text x="385.7" y="755.7" text-anchor="end" font-size="13" data-id="lydda" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Lida</text>
+<text x="538.9" y="635.4" text-anchor="start" font-size="13" data-id="sychar" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Sicar</text>
+<text x="349.4" y="703.6" text-anchor="start" font-size="13" data-id="joppa" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jope</text>
+<text x="402.7" y="755.7" text-anchor="start" font-size="13" data-id="lydda" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Lida</text>
 <text x="246.1" y="938.9" text-anchor="start" font-size="13" data-id="gaza" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Gaza</text>
 <text x="472.6" y="928.3" text-anchor="start" font-size="13" data-id="hebron" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Hebrón</text>
-<text x="547.8" y="1010.1" text-anchor="end" font-size="13" data-id="masada" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Masada</text>
 <text x="675.7" y="462.2" text-anchor="start" font-size="13" data-id="gadara" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Gádara</text>
 <text x="751.5" y="621.1" text-anchor="start" font-size="13" data-id="gerasa" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Gerasa</text>
 <text x="767.1" y="754.9" text-anchor="start" font-size="13" data-id="philadelphia" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Filadelfia</text>
-<text x="596.3" y="528.7" text-anchor="end" font-size="13" data-id="scythopolis" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Escitópolis</text>
-<text x="886" y="115.8" text-anchor="start" font-size="15" data-id="damascus" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Damasco</text>
-<text x="500" y="221.6" text-anchor="middle" font-size="13" data-id="tyre" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Tiro</text>
+<text x="613.3" y="528.7" text-anchor="start" font-size="13" data-id="scythopolis" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Escitópolis</text>
+<text x="878.5" y="90.1" text-anchor="middle" font-size="15" data-id="damascus" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Damasco</text>
+<text x="492" y="208" text-anchor="end" font-size="13" data-id="tyre" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Tiro</text>
 <text x="569.4" y="86.3" text-anchor="start" font-size="13" data-id="sidon" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Sidón</text>
 <text x="466.3" y="359.5" text-anchor="start" font-size="13" data-id="ptolemais" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Tolemaida</text>
-<text x="576.5" y="450.2" text-anchor="start" font-size="13" data-id="mount_tabor" font-style="italic" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Monte Tabor (?)</text>
-<text x="717.1" y="152.4" text-anchor="end" font-size="13" data-id="mount_hermon" font-style="italic" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Monte Hermón (?)</text>
+<text x="577.5" y="449.2" text-anchor="start" font-size="13" data-id="mount_tabor" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Monte Tabor</text>
+<text x="717.1" y="152.4" text-anchor="end" font-size="13" data-id="mount_hermon" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Monte Hermón</text>
 </g>
 <g id="layer-furniture">
-<text x="28" y="44" text-anchor="start" font-size="24" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Palestina en tiempos de Jesús</text>
-<g id="north-arrow"><path d="M945,32 L955,74 L945,66 L935,74 Z" fill="#222222" stroke="#fffdf6" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/><text x="945" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">N</text></g>
+<text x="28" y="44" text-anchor="start" font-size="24" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Judea y Galilea en tiempos de Jesús</text>
+<g id="north-arrow"><path d="M946,48 L956,90 L946,82 L936,90 Z" fill="#222222" stroke="#fffdf6" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/><text x="946" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">N</text></g>
 <g id="scale-bar"><path d="M28,1191 L28,1196 L214.9,1196 L214.9,1191 M121.45,1193 L121.45,1196" fill="none" stroke="#222222" stroke-width="1.6" stroke-linejoin="miter"/><text x="28" y="1210" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="214.9" y="1210" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">50 km</text><path d="M28,1221 L28,1226 L178.4,1226 L178.4,1221 M103.2,1223 L103.2,1226" fill="none" stroke="#222222" stroke-width="1.6" stroke-linejoin="miter"/><text x="28" y="1240" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="178.4" y="1240" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">25 mi</text></g>
-<g id="legend"><rect x="748" y="1048" width="232" height="174" rx="6" fill="#ffffff" fill-opacity="0.85" stroke="#b8ae98" stroke-width="1"/>
-<text x="762" y="1072" text-anchor="start" font-size="14" font-weight="700" fill="#222222">Leyenda</text>
-<circle cx="774" cy="1098" r="5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
-<text x="800" y="1102" text-anchor="start" font-size="12" fill="#222222">Ciudad principal</text>
-<circle cx="774" cy="1119" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
-<text x="800" y="1123" text-anchor="start" font-size="12" fill="#222222">Población o sitio</text>
-<path d="M774,1133 L781,1144 L767,1144 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/>
-<text x="800" y="1144" text-anchor="start" font-size="12" fill="#222222">Monte</text>
-<circle cx="774" cy="1161" r="4" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/>
-<text x="800" y="1165" text-anchor="start" font-size="12" fill="#222222">Ubicación incierta o tradicional</text>
-<path d="M760,1182 L788,1182" stroke="#a35a28" stroke-width="2" stroke-linecap="round"/>
-<text x="800" y="1186" text-anchor="start" font-size="12" fill="#222222">Camino antiguo</text>
-<path d="M760,1203 L788,1203" stroke="#a35a28" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/>
-<text x="800" y="1207" text-anchor="start" font-size="12" fill="#222222">Ruta incierta</text>
+<g id="legend"><rect x="708" y="1026" width="272" height="196" rx="6" fill="#ffffff" fill-opacity="0.85" stroke="#b8ae98" stroke-width="1"/>
+<text x="722" y="1050" text-anchor="start" font-size="14" font-weight="700" fill="#222222">Leyenda</text>
+<circle cx="734" cy="1076" r="5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="760" y="1080" text-anchor="start" font-size="12" fill="#222222">Ciudad principal</text>
+<circle cx="734" cy="1097" r="3" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="760" y="1101" text-anchor="start" font-size="12" fill="#222222">Población</text>
+<path d="M734,1114.55 L737.45,1118 L734,1121.45 L730.55,1118 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="760" y="1122" text-anchor="start" font-size="12" fill="#222222">Fortaleza o sitio</text>
+<path d="M734,1132 L741,1143 L727,1143 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="760" y="1143" text-anchor="start" font-size="12" fill="#222222">Monte</text>
+<circle cx="734" cy="1160" r="4" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/>
+<text x="760" y="1164" text-anchor="start" font-size="12" fill="#222222">Ubicación incierta o tradicional</text>
+<path d="M720,1181 L748,1181" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round"/>
+<text x="760" y="1185" text-anchor="start" font-size="12" fill="#222222">Camino antiguo</text>
+<path d="M720,1202 L748,1202" stroke="#9c6239" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="5 3.5"/>
+<text x="760" y="1206" text-anchor="start" font-size="12" fill="#222222">Ruta incierta</text>
 </g>
 </g>
 </svg>

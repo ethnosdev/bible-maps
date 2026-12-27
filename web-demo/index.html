@@ -10,8 +10,8 @@
     <div id="app" class="app">
       <aside id="sidebar" class="sidebar" aria-label="Map controls">
         <header class="sidebar-header">
-          <h1>Bible Maps <span class="badge">CC0</span></h1>
-          <p class="subtitle">Public domain vector cartography</p>
+          <h1><span data-ui="app_title">Bible Maps</span> <span class="badge">CC0</span></h1>
+          <p class="subtitle" data-ui="app_subtitle">Public domain vector cartography</p>
         </header>
 
         <section class="control-group">
@@ -38,7 +38,7 @@
           </label>
           <label class="checkbox-row">
             <input type="checkbox" id="strict-toggle" />
-            <span>Strict certainty (?)</span>
+            <span data-ui="strict_certainty">Strict certainty (?)</span>
           </label>
           <div id="variant-list" class="variant-list"></div>
         </section>
@@ -68,7 +68,7 @@
             <button id="zoom-out" type="button" class="tool-btn" aria-label="Zoom out">−</button>
             <span id="zoom-level" class="zoom-level">100%</span>
             <button id="zoom-in" type="button" class="tool-btn" aria-label="Zoom in">+</button>
-            <button id="zoom-reset" type="button" class="tool-btn" aria-label="Reset view">Reset</button>
+            <button id="zoom-reset" type="button" class="tool-btn" aria-label="Reset view" data-ui="zoom_reset">Reset</button>
           </div>
         </div>
 

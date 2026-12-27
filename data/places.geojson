@@ -204,12 +204,12 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          35.35,
-          32.75
+          35.3444,
+          32.7469
         ]
       },
       "properties": {
-        "id": "cana",
+        "id": "cana_kafr_kanna",
         "wikidata_qid": "Q2633158",
         "category": "town",
         "importance": 2,
@@ -218,7 +218,33 @@
         ],
         "confidence": "traditional",
         "source": "wikidata-cc0",
-        "notes": "Traditional site is Kafr Kanna; Khirbet Qana (about 32.85, 35.30) is a leading alternative."
+        "alternate_group": "cana",
+        "variant": "kafr_kanna",
+        "notes": "Traditional site of Cana (Kafr Kanna)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3022,
+          32.8225
+        ]
+      },
+      "properties": {
+        "id": "cana_khirbet_qana",
+        "wikidata_qid": "Q2908660",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "disputed",
+        "source": "wikidata-cc0",
+        "alternate_group": "cana",
+        "variant": "khirbet_qana",
+        "notes": "Leading scholarly alternative for Cana (Khirbet Qana)."
       }
     },
     {
@@ -300,7 +326,7 @@
         "id": "magdala",
         "wikidata_qid": "Q4880851",
         "category": "town",
-        "importance": 3,
+        "importance": 2,
         "eras": [
           "nt-palestine"
         ],
@@ -586,7 +612,7 @@
         "id": "masada",
         "wikidata_qid": "Q186312",
         "category": "site",
-        "importance": 2,
+        "importance": 3,
         "eras": [
           "nt-palestine"
         ],
@@ -1014,10 +1040,8 @@
         "eras": [
           "nt-palestine"
         ],
-        "confidence": "traditional",
+        "confidence": "high",
         "source": "wikidata-cc0",
-        "alternate_group": "transfiguration",
-        "variant": "tabor",
         "notes": "Traditional Mount of Transfiguration."
       }
     },
@@ -1038,10 +1062,8 @@
         "eras": [
           "nt-palestine"
         ],
-        "confidence": "disputed",
+        "confidence": "high",
         "source": "wikidata-cc0",
-        "alternate_group": "transfiguration",
-        "variant": "hermon",
         "notes": "Alternative proposal for the Mount of Transfiguration (Mark 9:2)."
       }
     },

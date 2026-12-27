@@ -1,0 +1,214 @@
+# Bundle Format Specification (`dist/bundles/<id>.bundle.json`)
+
+This document describes the compiled JSON contract produced by `scripts/build-bundles.ts` and validated by `Bundle` in [`scripts/lib/schemas.ts`](../scripts/lib/schemas.ts). It is consumed by the SVG renderer (`scripts/lib/render.ts`), the web demo (`web-demo/`), and the Flutter package (`packages/flutter_bible_maps/`).
+
+---
+
+## Root Object
+
+```jsonc
+{
+  "id": "nt-palestine",
+  "era": "nt-palestine",
+  "viewport": { "width": 1000, "height": 1250 },
+  "bounds": { "west": 33.8, "east": 36.6, "south": 30.8, "north": 33.7 },
+  "scaleMetersPerUnit": 274.12,
+  "typography": {
+    "place": { "1": 15, "2": 13, "3": 11.5 },
+    "region": 17,
+    "water": 13.5,
+    "marker": { "1": 5, "2": 4, "3": 3 }
+  },
+  "variants": {
+    "emmaus": { "options": ["nicopolis", "qubeibeh", "motza"], "default": "nicopolis" }
+  },
+  "furniture": {
+    "title": { "x": 28, "y": 44 },
+    "northArrow": { "x": 946, "y": 76 },
+    "scaleBar": {
+      "x": 28,
+      "y": 1196,
+      "km": { "value": 50, "length": 182.4 },
+      "mi": { "value": 25, "length": 146.8 }
+    },
+    "legend": { "x": 748, "y": 1026, "width": 232, "height": 196 }
+  },
+  "layers": [ /* ... */ ]
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Map identifier matching `maps/<id>.map.json`. |
+| `era` | `string` | Era key used to resolve era-specific names in `i18n/*.json`. |
+| `viewport` | `{ width: number, height: number }` | SVG/Canvas coordinate space dimensions (origin top-left). |
+| `bounds` | `{ west, east, south, north }` | Geographic bounding box (WGS84 degrees). |
+| `scaleMetersPerUnit` | `number` | Ground distance in meters represented by 1 viewport unit at the map center. |
+| `typography` | `object` | Font sizes by place importance (`1`, `2`, `3`), `region`, `water`, and marker radii (`1`, `2`, `3`). |
+| `variants` | `Record<string, { options: string[], default: string }>` | Alternate-hypothesis groups referenced by point or line features. |
+| `furniture` | `object` | Precomputed positions and lengths for title, north arrow, scale bar, and legend box. |
+| `layers` | `Layer[]` | Ordered stack of layers rendered back-to-front. |
+
+---
+
+## Confidence Values
+
+```ts
+type Confidence = "high" | "moderate" | "disputed" | "traditional";
+```
+
+When `strictCertainty` is enabled, features with `"disputed"` or `"traditional"` confidence are rendered with hollow/dashed styling and uncertain label tags (`name?` if `name` already ends with `)`, otherwise `name (?)`).
+
+---
+
+## Label Positioning (`LabelPos`)
+
+```jsonc
+{
+  "x": 512.4,
+  "y": 640.2,
+  "anchor": "left",
+  "rotation": -86,
+  "twoLine": true
+}
+```
+
+### Physical `Anchor` Semantics
+
+`anchor` uses **physical screen coordinates**, independent of text direction (`ltr` or `rtl`):
+
+| Value | Meaning | SVG `text-anchor` (LTR) | SVG `text-anchor` (RTL) |
+| --- | --- | --- | --- |
+| `"left"` | Left edge of text starts at `x`. | `"start"` | `"end"` |
+| `"center"` | Text is horizontally centered on `x`. | `"middle"` | `"middle"` |
+| `"right"` | Right edge of text ends at `x`. | `"end"` | `"start"` |
+
+Using physical coordinates avoids mental inversion when rendering Arabic and Hebrew labels.
+
+### `rotation` (optional)
+
+Optional rotation angle in **degrees clockwise** around `(x, y)` (e.g., `-86` rotates text nearly vertically upward along the Jordan River). Omitted or `0` means horizontal text.
+
+### `twoLine` (optional) and Exact `splitTwoLines` Rule
+
+When `twoLine === true`, both TypeScript and Dart renderers MUST split text using the identical algorithm:
+
+1. Trim leading and trailing whitespace. If the string contains no space (`" "`), return `[text]`.
+2. Find all space indices in `text`.
+3. Pick `bestIdx` minimizing `Math.abs(idx - text.length / 2)`.
+4. Return `[text.slice(0, bestIdx).trim(), text.slice(bestIdx + 1).trim()]`.
+5. Compute `lineHeight = fontSize * 1.15`.
+6. Place line 1 baseline at `y - lineHeight * 0.45` and line 2 baseline at `y + lineHeight * 0.55`.
+
+---
+
+## Layer Kinds
+
+Every layer has `id: string`, `kind`, and `defaultVisible: boolean`.
+
+### 1. `background`
+```jsonc
+{ "id": "water_bg", "kind": "background", "defaultVisible": true }
+```
+Fills the entire viewport rectangle with `theme.background`.
+
+### 2. `polygon`
+```jsonc
+{
+  "id": "regions",
+  "kind": "polygon",
+  "defaultVisible": true,
+  "future": false,
+  "features": [
+    { "id": "judea", "d": "M...", "confidence": "high", "fillIndex": 5 }
+  ]
+}
+```
+- `d`: SVG path data string in viewport coordinates.
+- `fillIndex` (optional): Index into `theme.regions.fills` (modulo length).
+- `confidence` (optional): Controls border visibility/styling (e.g. `"disputed"` omits region stroke).
+- `future` (optional): Marks placeholder layers (e.g. terrain).
+
+### 3. `line`
+```jsonc
+{
+  "id": "routes",
+  "kind": "line",
+  "defaultVisible": true,
+  "features": [
+    {
+      "id": "paul_1_land",
+      "d": "M...",
+      "confidence": "moderate",
+      "group": "journey_1",
+      "variant": "standard",
+      "direction": "forward"
+    }
+  ]
+}
+```
+- `d`: SVG path data string (`M`/`L` polylines in viewport coordinates).
+- `confidence` (optional): `"disputed"` or `"traditional"` uses `theme.roads.uncertainDash`.
+- `group` (optional): Variant group ID (for filtering) and/or route color key in `theme.routeColors`.
+- `variant` (optional): Variant option within `group`.
+- `direction` (optional): `"forward" | "backward" | "both"`. Renders 1–3 evenly spaced V-shaped chevron arrowheads as pure path geometry along the polyline (no SVG `<marker>`).
+
+### 4. `point`
+```jsonc
+{
+  "id": "major_places",
+  "kind": "point",
+  "defaultVisible": true,
+  "features": [
+    {
+      "id": "jerusalem",
+      "x": 500.1,
+      "y": 720.4,
+      "category": "city",
+      "importance": 1,
+      "confidence": "high",
+      "group": "emmaus",
+      "variant": "nicopolis",
+      "label": { "x": 491.1, "y": 724.4, "anchor": "right" }
+    }
+  ]
+}
+```
+- `category`: `"city" | "town" | "site" | "mountain"`.
+- `importance`: `1` (major), `2` (secondary), `3` (minor).
+- `group` / `variant` (optional): Controls visibility under active `variants`.
+- `label`: `LabelPos`.
+
+### 5. `label`
+```jsonc
+{
+  "id": "region_labels",
+  "kind": "label",
+  "defaultVisible": true,
+  "features": [
+    {
+      "id": "judea",
+      "x": 480.0,
+      "y": 760.0,
+      "style": "region",
+      "ns": "regions",
+      "confidence": "high",
+      "label": { "x": 446.0, "y": 754.0, "anchor": "center" }
+    }
+  ]
+}
+```
+- `style`: `"region" | "water"`.
+- `ns`: i18n namespace (`"places"` or `"regions"`).
+- `label`: `LabelPos`.
+
+---
+
+## Variant Filtering
+
+Both **point** and **line** features obey the same visibility predicate given active selections `variants: Record<string, string>`:
+
+- If a feature has no `group` or no `variant`, it is always shown.
+- Look up `selected = variants[group] ?? bundle.variants[group]?.default`.
+- If `selected === "all"`, show the feature.
+- Otherwise, show the feature only if `feature.variant === selected`.

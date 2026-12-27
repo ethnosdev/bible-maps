@@ -255,7 +255,7 @@ class _MapViewerPageState extends State<MapViewerPage> {
               SwitchListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Strict certainty (?)'),
+                title: Text(tr.uiLabel('strict_certainty', en)),
                 value: _strictCertainty,
                 onChanged: (v) => setState(() => _strictCertainty = v),
               ),

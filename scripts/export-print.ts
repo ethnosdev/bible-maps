@@ -2,32 +2,86 @@
  * Exports dist/svg/<map>/<theme>.<lang>.svg to 300-DPI PNG and vector PDF using headless Chromium
  * (HarfBuzz shaping => correct Hebrew/Arabic). Output: dist/png/<map>/..., dist/pdf/<map>/...
  *
- * Page size is 8 x 10 in (the viewport aspect ratio is 4:5), so a 2400 x 3000 px PNG is 300 DPI.
+ * Page dimensions are derived dynamically from each SVG's viewBox (long side = 10 in).
+ * Open-licensed Noto fonts from node_modules/@fontsource/* are embedded as @font-face data URIs
+ * so exports are deterministic across OSes and never fall back to proprietary system fonts.
  *
  * Usage: npm run export:print [-- --map <id> --theme <id> --lang <code> --format png|pdf]
  */
+import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PAGE_W_IN = 8;
-const PAGE_H_IN = 10;
+const LONG_SIDE_IN = 10;
 const DPI = 300;
+
+const FONT_PACKAGES = [
+  "noto-sans",
+  "noto-sans-hebrew",
+  "noto-sans-arabic",
+  "noto-serif",
+  "noto-serif-hebrew",
+  "noto-naskh-arabic",
+] as const;
+
+const WEIGHT_CSS = [
+  "400.css",
+  "600.css",
+  "700.css",
+  "400-italic.css",
+  "600-italic.css",
+  "700-italic.css",
+] as const;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 
-function wrap(svg: string, dir: string, lang: string): string {
+/** Build a single <style> block of @font-face rules with base64-inlined .woff2 files from @fontsource. */
+async function buildFontFaceCss(): Promise<string> {
+  const chunks: string[] = [];
+  for (const pkg of FONT_PACKAGES) {
+    const pkgDir = path.join(ROOT, "node_modules", "@fontsource", pkg);
+    if (!existsSync(pkgDir)) {
+      throw new Error(`Missing devDependency @fontsource/${pkg}. Run npm install.`);
+    }
+    for (const cssFile of WEIGHT_CSS) {
+      const fullCss = path.join(pkgDir, cssFile);
+      if (!existsSync(fullCss)) continue;
+      let css = await readFile(fullCss, "utf8");
+      const urlRe = /url\(\.\/files\/([^)]+\.woff2)\)\s*format\(['"]?woff2['"]?\)/g;
+      const replacements = new Map<string, string>();
+      for (const m of css.matchAll(urlRe)) {
+        const fname = m[1]!;
+        if (replacements.has(fname)) continue;
+        const buf = await readFile(path.join(pkgDir, "files", fname));
+        replacements.set(fname, `data:font/woff2;base64,${buf.toString("base64")}`);
+      }
+      css = css.replace(urlRe, (_full, fname: string) => `url(${replacements.get(fname)}) format('woff2')`);
+      chunks.push(css);
+    }
+  }
+  return chunks.join("\n");
+}
+
+function parseViewBox(svg: string): { w: number; h: number } {
+  const m = svg.match(/viewBox="[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)"/);
+  if (!m) return { w: 1000, h: 1250 };
+  return { w: Number(m[1]), h: Number(m[2]) };
+}
+
+function wrap(svg: string, dir: string, lang: string, pageWIn: number, pageHIn: number, fontCss: string): string {
   return `<!doctype html>
 <html lang="${lang}" dir="${dir}"><head><meta charset="utf-8">
 <style>
-  @page { size: ${PAGE_W_IN}in ${PAGE_H_IN}in; margin: 0; }
+${fontCss}
+  @page { size: ${pageWIn}in ${pageHIn}in; margin: 0; }
   html, body { margin: 0; padding: 0; background: #fff; }
-  svg { display: block; width: ${PAGE_W_IN}in; height: ${PAGE_H_IN}in; }
+  svg { display: block; width: ${pageWIn}in; height: ${pageHIn}in; }
 </style></head><body>${svg}</body></html>`;
 }
 
@@ -37,11 +91,11 @@ async function main(): Promise<void> {
   const langFilter = arg("lang");
   const formatFilter = arg("format");
 
+  const fontCss = await buildFontFaceCss();
   const svgRoot = path.join(ROOT, "dist", "svg");
   const browser = await chromium.launch();
-  const px = { w: PAGE_W_IN * 96, h: PAGE_H_IN * 96 }; // CSS px at 96 dpi
   const context = await browser.newContext({
-    viewport: { width: px.w, height: px.h },
+    viewport: { width: 960, height: 960 },
     deviceScaleFactor: DPI / 96,
   });
   const page = await context.newPage();
@@ -58,19 +112,44 @@ async function main(): Promise<void> {
       if (themeFilter && themeId !== themeFilter) continue;
       if (langFilter && lang !== langFilter) continue;
       const svg = await readFile(path.join(svgRoot, mapId, file), "utf8");
+      const { w: W, h: H } = parseViewBox(svg);
+      const pageWIn = W >= H ? LONG_SIDE_IN : Number(((W / H) * LONG_SIDE_IN).toFixed(4));
+      const pageHIn = H > W ? LONG_SIDE_IN : Number(((H / W) * LONG_SIDE_IN).toFixed(4));
+      const px = { w: Math.round(pageWIn * 96), h: Math.round(pageHIn * 96) };
+      await page.setViewportSize({ width: px.w, height: px.h });
+
       const dir = /direction="rtl"/.test(svg) ? "rtl" : "ltr";
-      await page.setContent(wrap(svg, dir, lang), { waitUntil: "load" });
+      await page.setContent(wrap(svg, dir, lang, pageWIn, pageHIn, fontCss), { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
+
+      const expectedFamily = themeId.startsWith("print-") ? "Noto Serif" : "Noto Sans";
+      const loaded = await page.evaluate(
+        (fam) => document.fonts.check(`16px "${fam}"`),
+        expectedFamily,
+      );
+      if (!loaded) {
+        throw new Error(`Expected embedded font "${expectedFamily}" failed to load for ${mapId}/${themeId}.${lang}`);
+      }
+
       const base = `${themeId}.${lang}`;
       if (!formatFilter || formatFilter === "png") {
-        await page.screenshot({ path: path.join(pngDir, `${base}.png`), type: "png", clip: { x: 0, y: 0, width: px.w, height: px.h } });
+        await page.screenshot({
+          path: path.join(pngDir, `${base}.png`),
+          type: "png",
+          clip: { x: 0, y: 0, width: px.w, height: px.h },
+        });
       }
       if (!formatFilter || formatFilter === "pdf") {
-        const pdf = await page.pdf({ width: `${PAGE_W_IN}in`, height: `${PAGE_H_IN}in`, printBackground: true, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
+        const pdf = await page.pdf({
+          width: `${pageWIn}in`,
+          height: `${pageHIn}in`,
+          printBackground: true,
+          margin: { top: "0", right: "0", bottom: "0", left: "0" },
+        });
         await writeFile(path.join(pdfDir, `${base}.pdf`), pdf);
       }
       count++;
-      console.log(`exported ${mapId}/${base}`);
+      console.log(`exported ${mapId}/${base} (${pageWIn}x${pageHIn}in)`);
     }
   }
   await browser.close();

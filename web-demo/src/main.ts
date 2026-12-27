@@ -292,33 +292,97 @@ function wireInteractions(): void {
     "wheel",
     (e) => {
       e.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      const cx = e.clientX - (rect.left + rect.width / 2);
+      const cy = e.clientY - (rect.top + rect.height / 2);
       const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-      zoomBy(factor);
+      const nextScale = Math.min(10, Math.max(0.5, scale * factor));
+      const ratio = nextScale / scale;
+      panX = cx - (cx - panX) * ratio;
+      panY = cy - (cy - panY) * ratio;
+      scale = nextScale;
+      applyTransform();
     },
     { passive: false },
   );
 
+  const pointers = new Map<number, { x: number; y: number }>();
   let dragging = false;
+  let pinching = false;
   let moved = false;
   let startX = 0;
   let startY = 0;
   let origX = 0;
   let origY = 0;
+  let prevPinchDist = 0;
+  let prevPinchMidX = 0;
+  let prevPinchMidY = 0;
+
+  const pinchMetrics = () => {
+    const [a, b] = Array.from(pointers.values());
+    if (!a || !b) return null;
+    return {
+      dist: Math.hypot(b.x - a.x, b.y - a.y),
+      midX: (a.x + b.x) / 2,
+      midY: (a.y + b.y) / 2,
+    };
+  };
 
   stage.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    dragging = true;
-    moved = false;
-    startX = e.clientX;
-    startY = e.clientY;
-    origX = panX;
-    origY = panY;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     stage.setPointerCapture(e.pointerId);
-    stage.classList.add("dragging");
+
+    if (pointers.size === 2) {
+      pinching = true;
+      dragging = false;
+      moved = true;
+      const m = pinchMetrics();
+      if (m) {
+        prevPinchDist = m.dist;
+        prevPinchMidX = m.midX;
+        prevPinchMidY = m.midY;
+      }
+      stage.classList.remove("dragging");
+      return;
+    }
+
+    if (pointers.size === 1) {
+      dragging = true;
+      pinching = false;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      origX = panX;
+      origY = panY;
+      stage.classList.add("dragging");
+    }
   });
 
   stage.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 2) {
+      const m = pinchMetrics();
+      if (m && prevPinchDist > 0) {
+        const rect = stage.getBoundingClientRect();
+        const cx = m.midX - (rect.left + rect.width / 2);
+        const cy = m.midY - (rect.top + rect.height / 2);
+        const nextScale = Math.min(10, Math.max(0.5, scale * (m.dist / prevPinchDist)));
+        const ratio = nextScale / scale;
+        panX = cx - (cx - panX) * ratio + (m.midX - prevPinchMidX);
+        panY = cy - (cy - panY) * ratio + (m.midY - prevPinchMidY);
+        scale = nextScale;
+        prevPinchDist = m.dist;
+        prevPinchMidX = m.midX;
+        prevPinchMidY = m.midY;
+        applyTransform();
+      }
+      return;
+    }
+
+    if (!dragging || pinching) return;
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
     if (Math.hypot(dx, dy) > 4) moved = true;
@@ -327,11 +391,30 @@ function wireInteractions(): void {
     applyTransform();
   });
 
-  stage.addEventListener("pointerup", (e) => {
-    if (!dragging) return;
+  const endPointer = (e: PointerEvent, allowClick: boolean) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) {
+      prevPinchDist = 0;
+    }
+    if (pointers.size === 1) {
+      // Transition cleanly back to single-finger drag without jump.
+      const remaining = Array.from(pointers.values())[0]!;
+      startX = remaining.x;
+      startY = remaining.y;
+      origX = panX;
+      origY = panY;
+      dragging = true;
+      pinching = false;
+      moved = true;
+      return;
+    }
+    if (pointers.size > 0) return;
+
+    const wasClick = allowClick && dragging && !pinching && !moved;
     dragging = false;
+    pinching = false;
     stage.classList.remove("dragging");
-    if (moved) return;
+    if (!wasClick) return;
 
     const target = (e.target as Element | null)?.closest("[data-id]") as HTMLElement | null;
     const id = target?.getAttribute("data-id");
@@ -344,7 +427,10 @@ function wireInteractions(): void {
     const entry = tr.places[id];
     const name = typeof entry === "string" ? entry : (entry?.eras?.[bundle.era] ?? entry?.default ?? id);
     showToast(`${name} (${id})`);
-  });
+  };
+
+  stage.addEventListener("pointerup", (e) => endPointer(e, true));
+  stage.addEventListener("pointercancel", (e) => endPointer(e, false));
 }
 
 async function init(): Promise<void> {

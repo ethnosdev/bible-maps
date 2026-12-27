@@ -148,6 +148,23 @@ async function main(): Promise<void> {
   await mkdir(CACHE_DIR, { recursive: true });
   await mkdir(OUT_DIR, { recursive: true });
 
+  const hydroFile = path.join(OUT_DIR, "levant-ancient-hydro.geojson");
+  const hydro = JSON.parse(await readFile(hydroFile, "utf8")) as GeoCollection;
+  const hydroLakes = hydro.features
+    .filter((f) => f.properties?.layer_kind === "lake")
+    .map((f) => {
+      const props = { ...(f.properties ?? {}) };
+      delete props.layer_kind;
+      return { type: "Feature" as const, geometry: f.geometry, properties: props };
+    });
+  const hydroRivers = hydro.features
+    .filter((f) => f.properties?.layer_kind === "river")
+    .map((f) => {
+      const props = { ...(f.properties ?? {}) };
+      delete props.layer_kind;
+      return { type: "Feature" as const, geometry: f.geometry, properties: props };
+    });
+
   const provenance: Record<string, unknown>[] = [];
 
   for (const ds of DATASETS) {
@@ -162,7 +179,7 @@ async function main(): Promise<void> {
     const clipped = await clip(JSON.stringify({ type: "FeatureCollection", features: kept }));
 
     const seen = new Map<string, number>();
-    const features = clipped.features.map((f, i) => {
+    let features = clipped.features.map((f, i) => {
       const props = slimProps(ds, f.properties ?? {}, i);
       // Guarantee unique ids (e.g. multi-part countries / rivers with same name).
       const base = props.id as string;
@@ -171,6 +188,41 @@ async function main(): Promise<void> {
       if (n > 1) props.id = `${base}_${n}`;
       return { type: "Feature" as const, geometry: f.geometry, properties: props };
     });
+
+    if (ds.out === "lakes-ancient.geojson") {
+      features = features.filter(
+        (f) => f.properties?.id !== "lake_dead_sea" && f.properties?.id !== "lake_dead_sea_2",
+      );
+      features.push(...hydroLakes);
+    }
+
+    if (ds.out === "rivers-10m.geojson") {
+      features = features.map((f) => {
+        if (f.properties?.id !== "river_jordan") return f;
+        const geom = f.geometry as { type: string; coordinates: unknown };
+        const lines: number[][][] =
+          geom.type === "MultiLineString"
+            ? (geom.coordinates as number[][][])
+            : geom.type === "LineString"
+              ? [geom.coordinates as number[][]]
+              : [];
+        const lower = lines.filter((seg) => {
+          const lats = seg.map((pt) => pt[1]!).filter((v) => Number.isFinite(v));
+          if (lats.length === 0) return false;
+          const minLat = Math.min(...lats);
+          const maxLat = Math.max(...lats);
+          // Keep ONLY the lower Jordan segment spanning ~31.76°N to ~32.73°N
+          // (dropping the northern Syria spur above 32.85°N and the southern canal below 31.70°N).
+          return minLat >= 31.70 && maxLat <= 32.85;
+        });
+        const newGeom =
+          lower.length === 1
+            ? { type: "LineString", coordinates: lower[0] }
+            : { type: "MultiLineString", coordinates: lower };
+        return { ...f, geometry: newGeom };
+      });
+      features.push(...hydroRivers);
+    }
 
     if (listLakes && ds.ne === "ne_10m_lakes") {
       console.log("Lakes inside bbox:", features.map((f) => f.properties!.name ?? f.properties!.id).join(", "));

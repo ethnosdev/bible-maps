@@ -20,9 +20,11 @@ const LayerFilter = z
 
 const LabelOverride = z
   .object({
-    anchor: z.enum(["start", "middle", "end"]).optional(),
+    anchor: z.enum(["left", "center", "right"]).optional(),
     dx: z.number().default(0),
     dy: z.number().default(0),
+    rotation: z.number().min(-90).max(90).optional(),
+    twoLine: z.boolean().optional(),
   })
   .strict();
 
@@ -33,7 +35,7 @@ export const MapConfig = z
     viewport: z.object({ width: z.number().positive(), height: z.number().positive() }),
     bounds: z.object({ west: z.number(), east: z.number(), south: z.number(), north: z.number() }),
     projection: z.object({
-      type: z.literal("conicConformal"),
+      type: z.enum(["conicConformal", "albers"]),
       parallels: z.tuple([z.number(), z.number()]),
       rotate: z.tuple([z.number(), z.number()]),
     }),
@@ -87,12 +89,15 @@ export const Theme = z
     land: Stroke.extend({ fill: z.string() }),
     lakes: Stroke.extend({ fill: z.string() }),
     rivers: Stroke,
-    regions: Stroke.extend({
+    regions: z.object({
       fills: z.array(z.string()).min(1),
       patterns: z.array(z.enum(["none", "dots", "hatch45", "hatch135", "cross"])).optional(),
       opacity: z.number(),
+      stroke: z.string().nullable(),
+      strokeWidth: z.number(),
       strokeDash: z.string(),
     }),
+    routeColors: z.record(z.string(), z.string()).optional(),
     modernBorders: Stroke.extend({ dash: z.string() }),
     roads: Stroke.extend({ dash: z.string().nullable(), uncertainDash: z.string() }),
     marker: z.object({
@@ -145,10 +150,16 @@ export function resolveName(entry: NameEntry | undefined, era?: string): string 
 
 /* -------------------------------- bundle -------------------------------- */
 
-export const Anchor = z.enum(["start", "middle", "end"]);
+export const Anchor = z.enum(["left", "center", "right"]);
 export type Anchor = z.infer<typeof Anchor>;
 
-const LabelPos = z.object({ x: z.number(), y: z.number(), anchor: Anchor });
+const LabelPos = z.object({
+  x: z.number(),
+  y: z.number(),
+  anchor: Anchor,
+  rotation: z.number().optional(),
+  twoLine: z.boolean().optional(),
+});
 export type LabelPos = z.infer<typeof LabelPos>;
 
 const PolygonFeature = z.object({
@@ -162,6 +173,8 @@ const LineFeature = z.object({
   d: z.string(),
   confidence: Confidence.optional(),
   group: z.string().optional(),
+  variant: z.string().optional(),
+  direction: z.enum(["forward", "backward", "both"]).optional(),
 });
 const PointFeature = z.object({
   id: z.string(),

@@ -6,7 +6,7 @@
   },
   "maps": {
     "nt-palestine": {
-      "title": "ארץ ישראל בימי ישוע"
+      "title": "יהודה והגליל בימי ישוע"
     }
   },
   "places": {
@@ -19,13 +19,14 @@
     "caesarea_philippi": "קיסריה פיליפי",
     "tiberias": "טבריה",
     "sepphoris": "ציפורי",
-    "cana": "קנה",
+    "cana_kafr_kanna": "קנה (כפר כנא)",
+    "cana_khirbet_qana": "קנה (ח׳רבת קנה)",
     "bethany": "בית עניה",
     "bethsaida": "בית צידה",
     "chorazin": "כורזים",
     "magdala": "מגדלא",
     "nain": "נין",
-    "sebaste": "שומרון",
+    "sebaste": "סבסטיה",
     "sychar": "סיכר",
     "joppa": "יפו",
     "lydda": "לוד",
@@ -96,7 +97,8 @@
     "layer_water_labels": "שמות מקווי מים",
     "legend_title": "מקרא",
     "legend_city": "עיר מרכזית",
-    "legend_town": "עיירה או אתר",
+    "legend_town": "עיירה",
+    "legend_site": "מצודה או אתר",
     "legend_mountain": "הר",
     "legend_uncertain": "מיקום לא ודאי או מסורתי",
     "legend_road": "דרך עתיקה",
@@ -116,9 +118,13 @@
     "variant_qubeibeh": "קובייבה",
     "variant_nicopolis": "ניקופוליס",
     "variant_motza": "מוצא",
-    "variant_group_transfiguration": "הר ההשתנות",
-    "variant_tabor": "תבור",
-    "variant_hermon": "חרמון",
+    "variant_group_cana": "אתר קנה",
+    "variant_kafr_kanna": "כפר כנא",
+    "variant_khirbet_qana": "ח׳רבת קנה",
+    "app_title": "מפות מקראיות",
+    "app_subtitle": "קרטוגרפיה וקטורית ברשות הציבור",
+    "strict_certainty": "ודאות מחמירה (?)",
+    "zoom_reset": "איפוס",
     "theme_app-light": "אפליקציה בהירה",
     "theme_app-dark": "אפליקציה כהה",
     "theme_print-color": "הדפסה בצבע",

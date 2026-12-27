@@ -22,6 +22,101 @@ const esc = (s: string): string =>
 
 const isUncertain = (c?: Confidence): boolean => c === "disputed" || c === "traditional";
 
+/** Parse an SVG M/L polyline string into vertex arrays (one per subpath). */
+function parsePolylineSubpaths(d: string): [number, number][][] {
+  const subs: [number, number][][] = [];
+  for (const part of d.split("M")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const pts: [number, number][] = [];
+    for (const seg of trimmed.split("L")) {
+      const nums = seg.trim().split(/[\s,]+/).map(Number);
+      if (nums.length >= 2 && Number.isFinite(nums[0]) && Number.isFinite(nums[1])) {
+        pts.push([nums[0]!, nums[1]!]);
+      }
+    }
+    if (pts.length >= 2) subs.push(pts);
+  }
+  return subs;
+}
+
+/** Build 1-3 evenly spaced V-shaped chevron arrowheads along a polyline (pure SVG paths, no <marker>). */
+function routeArrows(
+  d: string,
+  direction: "forward" | "backward" | "both",
+  stroke: string,
+  strokeWidth: number,
+): string[] {
+  const out: string[] = [];
+  const drawChevron = (x: number, y: number, angleDeg: number) => {
+    const rad = (angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const rot = (dx: number, dy: number): [number, number] => [
+      Number((x + dx * cos - dy * sin).toFixed(1)),
+      Number((y + dx * sin + dy * cos).toFixed(1)),
+    ];
+    const [ax, ay] = rot(-5, -3.5);
+    const [bx, by] = rot(1, 0);
+    const [cx, cy] = rot(-5, 3.5);
+    out.push(
+      `<path d="M${ax},${ay} L${bx},${by} L${cx},${cy}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`,
+    );
+  };
+  for (const pts of parsePolylineSubpaths(d)) {
+    const lens: number[] = [0];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      total += Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]);
+      lens.push(total);
+    }
+    if (total < 16) continue;
+    const count = total < 90 ? 1 : total < 240 ? 2 : 3;
+    const fracs =
+      direction === "both" && count === 1
+        ? [0.35, 0.65]
+        : Array.from({ length: count }, (_, i) => (i + 1) / (count + 1));
+    fracs.forEach((f, idx) => {
+      const target = total * f;
+      let seg = 0;
+      while (seg < lens.length - 2 && lens[seg + 1]! < target) seg++;
+      const segLen = lens[seg + 1]! - lens[seg]!;
+      const t = segLen > 0 ? (target - lens[seg]!) / segLen : 0;
+      const p0 = pts[seg]!;
+      const p1 = pts[seg + 1]!;
+      const x = p0[0] + (p1[0] - p0[0]) * t;
+      const y = p0[1] + (p1[1] - p0[1]) * t;
+      let deg = (Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180) / Math.PI;
+      if (direction === "backward" || (direction === "both" && idx % 2 === 1)) deg += 180;
+      drawChevron(x, y, deg);
+    });
+  }
+  return out;
+}
+
+/** Avoid ugly double parentheses like "Emmaus (Nicopolis) (?)". */
+const uncertainTag = (name: string): string => (name.endsWith(")") ? `${name}?` : `${name} (?)`);
+
+/** Exact 2-line wrap rule shared with Flutter (docs/BUNDLE_FORMAT.md). */
+export function splitTwoLines(raw: string): [string] | [string, string] {
+  const text = raw.trim();
+  if (!text.includes(" ")) return [text];
+  const mid = text.length / 2;
+  let bestIdx = -1;
+  let bestDist = Infinity;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === " ") {
+      const dist = Math.abs(i - mid);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+  }
+  if (bestIdx === -1) return [text];
+  return [text.slice(0, bestIdx).trim(), text.slice(bestIdx + 1).trim()];
+}
+
 interface Names {
   places(id: string): string;
   regions(id: string): string;
@@ -42,10 +137,12 @@ function makeNames(bundle: Bundle, tr: I18n, fallback?: I18n): Names {
   };
 }
 
-/** Physical text-anchor -> SVG text-anchor (SVG anchors are relative to the inline direction). */
-function svgAnchor(anchor: LabelPos["anchor"], rtl: boolean): string {
-  if (!rtl || anchor === "middle") return anchor;
-  return anchor === "start" ? "end" : "start";
+/** Physical anchor ("left" | "center" | "right") -> SVG text-anchor (direction-aware). */
+function svgAnchor(anchor: LabelPos["anchor"], rtl: boolean): "start" | "middle" | "end" {
+  if (anchor === "center") return "middle";
+  if (!rtl) return anchor === "left" ? "start" : "end";
+  // Inside <svg direction="rtl">, "start" aligns right and "end" aligns left.
+  return anchor === "left" ? "end" : "start";
 }
 
 const PATTERNS: Record<string, string> = {
@@ -79,8 +176,22 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     anchor: LabelPos["anchor"],
     size: number,
     extra = "",
-  ): string =>
-    `<text x="${x}" y="${y}" text-anchor="${svgAnchor(anchor, rtl)}" font-size="${size}"${extra}>${esc(s)}</text>`;
+    rotation?: number,
+    twoLine?: boolean,
+  ): string => {
+    const rot = rotation ? ` transform="rotate(${rotation} ${x} ${y})"` : "";
+    const ta = svgAnchor(anchor, rtl);
+    if (twoLine) {
+      const lines = splitTwoLines(s);
+      if (lines.length === 2) {
+        const lh = size * 1.15;
+        const y1 = Number((y - lh * 0.45).toFixed(1));
+        const y2 = Number((y + lh * 0.55).toFixed(1));
+        return `<text x="${x}" y="${y}" text-anchor="${ta}" font-size="${size}"${rot}${extra}><tspan x="${x}" y="${y1}">${esc(lines[0])}</tspan><tspan x="${x}" y="${y2}">${esc(lines[1])}</tspan></text>`;
+      }
+    }
+    return `<text x="${x}" y="${y}" text-anchor="${ta}" font-size="${size}"${rot}${extra}>${esc(s)}</text>`;
+  };
 
   const haloAttrs = (fill: string) =>
     ` fill="${fill}" stroke="${theme.label.halo}" stroke-width="${theme.label.haloWidth}" stroke-linejoin="round" paint-order="stroke"`;
@@ -110,10 +221,9 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         } else if (layer.id === "regions") {
           const r = theme.regions;
           const idx = (f.fillIndex ?? 0) % r.fills.length;
-          const noBorder = f.confidence === "disputed";
-          const stroke = noBorder ? "none" : r.stroke;
+          const stroke = f.confidence === "disputed" || !r.stroke ? "none" : r.stroke;
           rows.push(
-            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${r.fills[idx]}" fill-opacity="${r.opacity}" stroke="${stroke}" stroke-width="${r.strokeWidth}" stroke-dasharray="${r.strokeDash}" stroke-linejoin="round"/>`,
+            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${r.fills[idx]}" fill-opacity="${r.opacity}" stroke="${stroke}" stroke-width="${r.strokeWidth}"${r.strokeDash ? ` stroke-dasharray="${r.strokeDash}"` : ""} stroke-linejoin="round"/>`,
           );
           const pat = r.patterns?.[idx];
           if (pat && pat !== "none") {
@@ -128,18 +238,25 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     } else if (layer.kind === "line") {
       const rows: string[] = [];
       for (const f of layer.features) {
+        if (!variantOk(f.group, f.variant)) continue;
         if (!showUncertain && isUncertain(f.confidence)) continue;
         if (layer.id === "rivers") {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${theme.rivers.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`);
         } else if (layer.id === "modern_borders") {
           const b = theme.modernBorders;
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${b.stroke}" stroke-width="${b.strokeWidth}" stroke-dasharray="${b.dash}" stroke-linejoin="round"/>`);
-        } else if (layer.id === "roads") {
+        } else if (layer.id === "roads" || layer.id === "routes" || (f.group && theme.routeColors?.[f.group])) {
           const ro = theme.roads;
           const dash = isUncertain(f.confidence) || f.confidence === "disputed" ? ro.uncertainDash : ro.dash;
+          const stroke =
+            layer.id === "routes" || (f.group && theme.routeColors?.[f.group])
+              ? (theme.routeColors?.[f.group ?? ""] ?? ro.stroke)
+              : ro.stroke;
+          const sw = layer.id === "routes" ? Math.max(ro.strokeWidth, 2) : ro.strokeWidth;
           rows.push(
-            `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${ro.stroke}" stroke-width="${ro.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`,
+            `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`,
           );
+          if (f.direction) rows.push(...routeArrows(f.d, f.direction, stroke, sw));
         } else {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
         }
@@ -150,16 +267,16 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       for (const f of layer.features) {
         const isRegion = f.style === "region";
         const name = f.ns === "regions" ? names.regions(f.id) : names.places(f.id);
-        const label = name + (isUncertain(f.confidence) && !isRegion ? " (?)" : "");
+        const label = isUncertain(f.confidence) && !isRegion ? uncertainTag(name) : name;
         const size = isRegion ? ty.region : ty.water;
         if (isRegion) {
           const ls = rtl ? 0 : theme.regionLabel.letterSpacing; // letter-spacing breaks Arabic joining
           rows.push(
-            text(label, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" fill="${theme.regionLabel.fill}" fill-opacity="${theme.regionLabel.opacity}" font-weight="600" letter-spacing="${ls}"`),
+            text(label, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" fill="${theme.regionLabel.fill}" fill-opacity="${theme.regionLabel.opacity}" font-weight="600" letter-spacing="${ls}"`, f.label.rotation, f.label.twoLine),
           );
         } else {
           rows.push(
-            text(label, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" font-style="italic"${haloAttrs(theme.waterLabel.fill)}`),
+            text(label, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" font-style="italic"${haloAttrs(theme.waterLabel.fill)}`, f.label.rotation, f.label.twoLine),
           );
         }
       }
@@ -191,7 +308,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         }
         markers.push(`<g data-id="${esc(f.id)}">${shape}</g>`);
         let label = names.places(f.id);
-        if (hollow) label += " (?)";
+        if (hollow) label = uncertainTag(label);
         else if (opts.strictCertainty && f.confidence === "moderate") label += " ?";
         labels.push(
           text(
@@ -201,6 +318,8 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
             f.label.anchor,
             size,
             ` data-id="${esc(f.id)}"${f.importance === 1 ? ' font-weight="700"' : ""}${hollow ? ' font-style="italic"' : ""}${haloAttrs(theme.label.fill)}`,
+            f.label.rotation,
+            f.label.twoLine,
           ),
         );
       }
@@ -216,12 +335,12 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     const rows: string[] = [`<g id="layer-furniture">`];
     // title
     rows.push(
-      text(tr.maps[bundle.id]?.title ?? bundle.id, f.title.x, f.title.y, "start", 24, ` font-weight="700" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`),
+      text(tr.maps[bundle.id]?.title ?? bundle.id, f.title.x, f.title.y, "left", 24, ` font-weight="700" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`),
     );
     // north arrow
     const { x: nx, y: ny } = f.northArrow;
     rows.push(
-      `<g id="north-arrow"><path d="M${nx},${ny - 28} L${nx + 10},${ny + 14} L${nx},${ny + 6} L${nx - 10},${ny + 14} Z" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>${text(names.ui("north_letter"), nx, ny - 34, "middle", 14, ` font-weight="700"${haloAttrs(ui.text)}`)}</g>`,
+      `<g id="north-arrow"><path d="M${nx},${ny - 28} L${nx + 10},${ny + 14} L${nx},${ny + 6} L${nx - 10},${ny + 14} Z" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>${text(names.ui("north_letter"), nx, ny - 34, "center", 14, ` font-weight="700"${haloAttrs(ui.text)}`)}</g>`,
     );
     // scale bar
     const sb = f.scaleBar;
@@ -229,8 +348,8 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       const x = sb.x;
       return (
         `<path d="M${x},${y - 5} L${x},${y} L${x + len},${y} L${x + len},${y - 5} M${x + len / 2},${y - 3} L${x + len / 2},${y}" fill="none" stroke="${ui.text}" stroke-width="1.6" stroke-linejoin="miter"/>` +
-        text("0", x, y + 14, "middle", 11, haloAttrs(ui.text)) +
-        text(`${value} ${unit}`, x + len, y + 14, "middle", 11, haloAttrs(ui.text))
+        text("0", x, y + 14, "center", 11, haloAttrs(ui.text)) +
+        text(`${value} ${unit}`, x + len, y + 14, "center", 11, haloAttrs(ui.text))
       );
     };
     rows.push(
@@ -241,6 +360,13 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     const items: { key: string; sym: (cx: number, cy: number) => string }[] = [
       { key: "legend_city", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["1"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>` },
       { key: "legend_town", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["3"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>` },
+      {
+        key: "legend_site",
+        sym: (cx, cy) => {
+          const h = ty.marker["3"] * 1.15;
+          return `<path d="M${cx},${cy - h} L${cx + h},${cy} L${cx},${cy + h} L${cx - h},${cy} Z" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
+        },
+      },
       { key: "legend_mountain", sym: (cx, cy) => `<path d="M${cx},${cy - 7} L${cx + 7},${cy + 4} L${cx - 7},${cy + 4} Z" fill="${theme.mountain.fill}" stroke="${theme.mountain.stroke}" stroke-width="1.2" stroke-linejoin="round"/>` },
       { key: "legend_uncertain", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["2"]}" fill="${theme.marker.hollowFill}" stroke="${theme.marker.hollowStroke}" stroke-width="1.8"/>` },
       { key: "legend_road", sym: (cx, cy) => `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${theme.roads.dash ? ` stroke-dasharray="${theme.roads.dash}"` : ""}/>` },
@@ -252,7 +378,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     const symX = rtl ? lg.x + lg.width - 26 : lg.x + 26;
     const txtX = rtl ? lg.x + lg.width - 52 : lg.x + 52;
     const titleX = rtl ? lg.x + lg.width - 14 : lg.x + 14;
-    const lgAnchor: LabelPos["anchor"] = rtl ? "end" : "start";
+    const lgAnchor: LabelPos["anchor"] = rtl ? "right" : "left";
     rows.push(text(names.ui("legend_title"), titleX, lg.y + 24, lgAnchor, 14, ` font-weight="700" fill="${ui.text}"`));
     items.forEach((it, i) => {
       const cy = lg.y + 50 + i * 21;

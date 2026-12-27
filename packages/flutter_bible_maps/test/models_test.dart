@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_bible_maps/flutter_bible_maps.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -6,7 +7,7 @@ void main() {
     final tr = BibleMapTranslations.fromJson({
       '_meta': {'lang': 'en', 'dir': 'ltr', 'name': 'English'},
       'maps': {
-        'nt-palestine': {'title': 'Palestine in the Time of Jesus'},
+        'nt-palestine': {'title': 'Judea and Galilee in the Time of Jesus'},
       },
       'places': {
         'jerusalem': 'Jerusalem',
@@ -26,7 +27,7 @@ void main() {
     expect(tr.placeName('sea_of_galilee', 'twelve-tribes'), 'Sea of Chinnereth');
     expect(tr.placeName('sea_of_galilee', 'pauls-journeys'), 'Sea of Galilee');
     expect(tr.regionName('galilee', 'nt-palestine'), 'Galilee');
-    expect(tr.mapTitle('nt-palestine'), 'Palestine in the Time of Jesus');
+    expect(tr.mapTitle('nt-palestine'), 'Judea and Galilee in the Time of Jesus');
     expect(tr.placeName('missing', 'nt-palestine'), 'missing');
   });
 
@@ -38,7 +39,17 @@ void main() {
     expect(BibleMapConfidence.fromJson(null), BibleMapConfidence.high);
   });
 
-  test('parses BibleMapBundle defaults and variants', () {
+  test('splitTwoLines splits near string midpoint', () {
+    expect(splitTwoLines('Dead Sea'), ['Dead', 'Sea']);
+    expect(splitTwoLines('Sea of Galilee'), ['Sea of', 'Galilee']);
+    expect(splitTwoLines('Bethany beyond the Jordan'), [
+      'Bethany beyond',
+      'the Jordan',
+    ]);
+    expect(splitTwoLines('Jerusalem'), ['Jerusalem']);
+  });
+
+  test('parses BibleMapBundle defaults, physical anchors, rotation, twoLine, and route metadata', () {
     final bundle = BibleMapBundle.fromJson({
       'id': 'nt-palestine',
       'era': 'nt-palestine',
@@ -53,28 +64,36 @@ void main() {
       },
       'variants': {
         'emmaus': {
-          'options': ['qubeibeh', 'nicopolis', 'motza', 'all'],
-          'default': 'qubeibeh',
+          'options': ['nicopolis', 'qubeibeh', 'motza', 'all'],
+          'default': 'nicopolis',
         },
       },
       'furniture': {
         'title': {'x': 28, 'y': 44},
-        'northArrow': {'x': 945, 'y': 60},
+        'northArrow': {'x': 946, 'y': 76},
         'scaleBar': {
           'x': 28,
           'y': 1196,
           'km': {'value': 50, 'length': 186.9},
           'mi': {'value': 25, 'length': 150.4},
         },
-        'legend': {'x': 748, 'y': 1048, 'width': 232, 'height': 174},
+        'legend': {'x': 748, 'y': 1026, 'width': 232, 'height': 196},
       },
       'layers': [
         {'id': 'water_bg', 'kind': 'background', 'defaultVisible': true},
         {
-          'id': 'modern_borders',
+          'id': 'routes',
           'kind': 'line',
-          'defaultVisible': false,
-          'features': [],
+          'defaultVisible': true,
+          'features': [
+            {
+              'id': 'paul_1',
+              'd': 'M0,0L100,100',
+              'group': 'journey_1',
+              'variant': 'standard',
+              'direction': 'forward',
+            },
+          ],
         },
         {
           'id': 'major_places',
@@ -87,19 +106,35 @@ void main() {
               'y': 784.2,
               'category': 'city',
               'importance': 1,
-              'label': {'x': 504.4, 'y': 788.2, 'anchor': 'end'},
+              'label': {
+                'x': 504.4,
+                'y': 788.2,
+                'anchor': 'right',
+                'rotation': -45,
+                'twoLine': true,
+              },
             },
           ],
         },
       ],
     });
 
-    expect(bundle.defaultVisibleLayers, {'water_bg', 'major_places'});
-    expect(bundle.defaultVariants, {'emmaus': 'qubeibeh'});
-    expect(bundle.layers.last.points.single.id, 'jerusalem');
+    expect(bundle.defaultVisibleLayers, {'water_bg', 'routes', 'major_places'});
+    expect(bundle.defaultVariants, {'emmaus': 'nicopolis'});
+
+    final route = bundle.layers[1].lines.single;
+    expect(route.group, 'journey_1');
+    expect(route.variant, 'standard');
+    expect(route.direction, 'forward');
+
+    final jerusalem = bundle.layers.last.points.single;
+    expect(jerusalem.id, 'jerusalem');
+    expect(jerusalem.label.anchor, BibleMapAnchor.right);
+    expect(jerusalem.label.rotation, -45);
+    expect(jerusalem.label.twoLine, isTrue);
   });
 
-  test('parses BibleMapTheme hex colors and dash arrays', () {
+  test('parses BibleMapTheme nullable regionStroke, routeColors, and dash arrays', () {
     final theme = BibleMapTheme.fromJson({
       'id': 'app-light',
       'name': 'App Light',
@@ -107,17 +142,20 @@ void main() {
       'fontFamily': 'sans-serif',
       'background': '#cde2ee',
       'land': {'fill': '#f7f2e7', 'stroke': '#b8ae98', 'strokeWidth': 0.8},
-      'lakes': {'fill': '#cde2ee', 'stroke': '#8db2c8', 'strokeWidth': 0.8},
-      'rivers': {'stroke': '#8db2c8', 'strokeWidth': 1.4},
+      'lakes': {'fill': '#cde2ee', 'stroke': '#7aa8c4', 'strokeWidth': 0.9},
+      'rivers': {'stroke': '#649ec2', 'strokeWidth': 1.8},
       'regions': {
         'fills': ['#e9b9a3'],
-        'opacity': 0.5,
-        'stroke': '#9c927c',
-        'strokeWidth': 1,
-        'strokeDash': '7 4',
+        'opacity': 0.42,
+        'stroke': null,
+        'strokeWidth': 0,
+        'strokeDash': '',
+      },
+      'routeColors': {
+        'journey_1': '#b8472a',
       },
       'modernBorders': {'stroke': '#a46a6a', 'strokeWidth': 1, 'dash': '1 3 6 3'},
-      'roads': {'stroke': '#a35a28', 'strokeWidth': 2, 'dash': null, 'uncertainDash': '6 4'},
+      'roads': {'stroke': '#9c6239', 'strokeWidth': 1.35, 'dash': null, 'uncertainDash': '5 3.5'},
       'marker': {
         'fill': '#2b2b2b',
         'stroke': '#ffffff',
@@ -132,9 +170,11 @@ void main() {
       'ui': {'text': '#222222', 'panel': '#ffffff', 'panelStroke': '#b8ae98', 'panelOpacity': 0.85},
     });
 
-    expect(theme.regionStrokeDash, [7.0, 4.0]);
+    expect(theme.regionStroke, isNull);
+    expect(theme.regionStrokeDash, isEmpty);
+    expect(theme.routeColors['journey_1'], const Color(0xFFB8472A));
     expect(theme.roadDash, isEmpty);
-    expect(theme.roadUncertainDash, [6.0, 4.0]);
+    expect(theme.roadUncertainDash, [5.0, 3.5]);
     expect(theme.modernBorderDash, [1.0, 3.0, 6.0, 3.0]);
   });
 }

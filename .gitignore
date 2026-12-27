@@ -7,3 +7,5 @@ dist/pdf/
 web-demo/dist/
 web-demo/public/data/
 packages/flutter_bible_maps/example/assets/
+.dart_tool/
+packages/flutter_bible_maps/build/

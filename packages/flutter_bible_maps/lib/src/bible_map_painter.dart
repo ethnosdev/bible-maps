@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'models.dart';
 import 'svg_path_parser.dart';
 
-/// Pre-parsed paths for a [BibleMapBundle] so repaints skip SVG parsing.
+/// Pre-parsed paths and polyline subpaths for a [BibleMapBundle] so repaints skip SVG parsing.
 class CompiledBibleMap {
   CompiledBibleMap(this.bundle)
       : polygonPaths = {
@@ -25,6 +25,238 @@ class CompiledBibleMap {
   final Map<String, Path> linePaths;
 }
 
+class _CachedTextLine {
+  const _CachedTextLine({
+    required this.fill,
+    required this.halo,
+    required this.baselineOffset,
+  });
+
+  final TextPainter fill;
+  final TextPainter? halo;
+  final double baselineOffset;
+}
+
+class _CachedLabel {
+  const _CachedLabel({
+    required this.lines,
+    required this.fontSize,
+  });
+
+  final List<_CachedTextLine> lines;
+  final double fontSize;
+}
+
+/// Pre-laid-out [TextPainter] cache keyed by label identity, rebuilt only when
+/// data, language, theme, certainty flags, or variant selection change.
+class BibleMapTextCache {
+  BibleMapTextCache._(this._entries);
+
+  final Map<String, _CachedLabel> _entries;
+
+  factory BibleMapTextCache.build({
+    required BibleMapBundle bundle,
+    required BibleMapTranslations translations,
+    BibleMapTranslations? fallbackTranslations,
+    required BibleMapTheme theme,
+    String? fontFamily,
+    required bool showUncertain,
+    required bool strictCertainty,
+    required Map<String, String> variants,
+  }) {
+    final entries = <String, _CachedLabel>{};
+    final ty = bundle.typography;
+    final rtl = translations.isRtl;
+    final textDir = translations.textDirection;
+
+    _CachedLabel layout(
+      String text, {
+      required double fontSize,
+      required Color color,
+      Color? haloColor,
+      double haloWidth = 0,
+      FontWeight fontWeight = FontWeight.w400,
+      FontStyle fontStyle = FontStyle.normal,
+      double letterSpacing = 0,
+      bool twoLine = false,
+    }) {
+      final parts = twoLine ? splitTwoLines(text) : <String>[text];
+      final lines = <_CachedTextLine>[];
+      for (final part in parts) {
+        TextPainter? halo;
+        if (haloColor != null && haloWidth > 0) {
+          halo = TextPainter(
+            text: TextSpan(
+              text: part,
+              style: TextStyle(
+                fontFamily: fontFamily,
+                fontSize: fontSize,
+                fontWeight: fontWeight,
+                fontStyle: fontStyle,
+                letterSpacing: letterSpacing,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = haloWidth
+                  ..strokeJoin = StrokeJoin.round
+                  ..color = haloColor,
+              ),
+            ),
+            textDirection: textDir,
+          )..layout();
+        }
+        final fill = TextPainter(
+          text: TextSpan(
+            text: part,
+            style: TextStyle(
+              fontFamily: fontFamily,
+              fontSize: fontSize,
+              fontWeight: fontWeight,
+              fontStyle: fontStyle,
+              letterSpacing: letterSpacing,
+              color: color,
+            ),
+          ),
+          textDirection: textDir,
+        )..layout();
+        lines.add(
+          _CachedTextLine(
+            fill: fill,
+            halo: halo,
+            baselineOffset:
+                fill.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+          ),
+        );
+      }
+      return _CachedLabel(lines: lines, fontSize: fontSize);
+    }
+
+    for (final layer in bundle.layers) {
+      if (layer.kind == BibleMapLayerKind.label) {
+        for (final f in layer.labels) {
+          final isRegion = f.style == 'region';
+          final rawName = f.ns == 'regions'
+              ? translations.regionName(f.id, bundle.era, fallbackTranslations)
+              : translations.placeName(f.id, bundle.era, fallbackTranslations);
+          final text = (!isRegion && f.confidence.isUncertain)
+              ? uncertainTag(rawName)
+              : rawName;
+          entries['label:${layer.id}:${f.id}'] = isRegion
+              ? layout(
+                  text,
+                  fontSize: ty.regionSize,
+                  color: _withAlpha(theme.regionLabelFill, theme.regionLabelOpacity),
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: rtl ? 0.0 : theme.regionLabelLetterSpacing,
+                  twoLine: f.label.twoLine,
+                )
+              : layout(
+                  text,
+                  fontSize: ty.waterSize,
+                  color: theme.waterLabelFill,
+                  haloColor: theme.labelHalo,
+                  haloWidth: theme.labelHaloWidth,
+                  fontStyle: FontStyle.italic,
+                  twoLine: f.label.twoLine,
+                );
+        }
+      } else if (layer.kind == BibleMapLayerKind.point) {
+        for (final f in layer.points) {
+          final hollow = f.confidence.isUncertain;
+          if (!showUncertain && hollow) continue;
+          if (f.group != null) {
+            final sel = variants[f.group] ??
+                bundle.variants[f.group]?.defaultOption ??
+                'all';
+            if (sel != 'all' && sel != f.variant) continue;
+          }
+          var text =
+              translations.placeName(f.id, bundle.era, fallbackTranslations);
+          if (hollow) {
+            text = uncertainTag(text);
+          } else if (strictCertainty &&
+              f.confidence == BibleMapConfidence.moderate) {
+            text = '$text ?';
+          }
+          entries['point:${layer.id}:${f.id}'] = layout(
+            text,
+            fontSize: ty.placeSize(f.importance),
+            color: theme.labelFill,
+            haloColor: theme.labelHalo,
+            haloWidth: theme.labelHaloWidth,
+            fontWeight: f.importance == 1 ? FontWeight.w700 : FontWeight.w400,
+            fontStyle: hollow ? FontStyle.italic : FontStyle.normal,
+            twoLine: f.label.twoLine,
+          );
+        }
+      }
+    }
+
+    // Furniture entries.
+    entries['ui:title'] = layout(
+      translations.mapTitle(bundle.id),
+      fontSize: 24,
+      color: theme.uiText,
+      haloColor: theme.labelHalo,
+      haloWidth: 4,
+      fontWeight: FontWeight.w700,
+    );
+    entries['ui:north'] = layout(
+      translations.uiLabel('north_letter', fallbackTranslations),
+      fontSize: 14,
+      color: theme.uiText,
+      haloColor: theme.labelHalo,
+      haloWidth: theme.labelHaloWidth,
+      fontWeight: FontWeight.w700,
+    );
+    entries['ui:scale_0'] = layout(
+      '0',
+      fontSize: 11,
+      color: theme.uiText,
+      haloColor: theme.labelHalo,
+      haloWidth: theme.labelHaloWidth,
+    );
+    entries['ui:scale_km'] = layout(
+      '${bundle.furniture.scaleKm.formattedValue} ${translations.uiLabel('scale_km', fallbackTranslations)}',
+      fontSize: 11,
+      color: theme.uiText,
+      haloColor: theme.labelHalo,
+      haloWidth: theme.labelHaloWidth,
+    );
+    entries['ui:scale_mi'] = layout(
+      '${bundle.furniture.scaleMi.formattedValue} ${translations.uiLabel('scale_mi', fallbackTranslations)}',
+      fontSize: 11,
+      color: theme.uiText,
+      haloColor: theme.labelHalo,
+      haloWidth: theme.labelHaloWidth,
+    );
+    entries['ui:legend_title'] = layout(
+      translations.uiLabel('legend_title', fallbackTranslations),
+      fontSize: 14,
+      color: theme.uiText,
+      fontWeight: FontWeight.w700,
+    );
+    for (final key in const [
+      'legend_city',
+      'legend_town',
+      'legend_site',
+      'legend_mountain',
+      'legend_uncertain',
+      'legend_road',
+      'legend_road_uncertain',
+    ]) {
+      entries['ui:$key'] = layout(
+        translations.uiLabel(key, fallbackTranslations),
+        fontSize: 12,
+        color: theme.uiText,
+      );
+    }
+
+    return BibleMapTextCache._(entries);
+  }
+
+  _CachedLabel? _get(String key) => _entries[key];
+}
+
 Color _withAlpha(Color color, double opacity) =>
     color.withAlpha((opacity.clamp(0.0, 1.0) * 255).round());
 
@@ -33,6 +265,7 @@ Color _withAlpha(Color color, double opacity) =>
 class BibleMapPainter extends CustomPainter {
   const BibleMapPainter({
     required this.compiled,
+    required this.textCache,
     required this.translations,
     required this.theme,
     required this.visibleLayers,
@@ -41,11 +274,12 @@ class BibleMapPainter extends CustomPainter {
     this.strictCertainty = false,
     this.variants = const {},
     this.showFurniture = true,
-    this.selectedPlaceId,
+    this.labelScale = 1.0,
     this.fontFamily,
   });
 
   final CompiledBibleMap compiled;
+  final BibleMapTextCache textCache;
   final BibleMapTranslations translations;
   final BibleMapTranslations? fallbackTranslations;
   final BibleMapTheme theme;
@@ -54,7 +288,7 @@ class BibleMapPainter extends CustomPainter {
   final bool strictCertainty;
   final Map<String, String> variants;
   final bool showFurniture;
-  final String? selectedPlaceId;
+  final double labelScale;
   final String? fontFamily;
 
   BibleMapBundle get bundle => compiled.bundle;
@@ -145,16 +379,10 @@ class BibleMapPainter extends CustomPainter {
             ..style = PaintingStyle.fill,
         );
 
-        if (idx < theme.regionPatterns.length) {
-          final pattern = theme.regionPatterns[idx];
-          if (pattern != 'none') {
-            _paintRegionPattern(canvas, path, pattern);
-          }
-        }
-
-        if (f.confidence != BibleMapConfidence.disputed) {
+        final stroke = theme.regionStroke;
+        if (stroke != null && f.confidence != BibleMapConfidence.disputed) {
           final strokePaint = Paint()
-            ..color = theme.regionStroke
+            ..color = stroke
             ..strokeWidth = theme.regionStrokeWidth
             ..strokeJoin = StrokeJoin.round
             ..style = PaintingStyle.stroke;
@@ -164,54 +392,9 @@ class BibleMapPainter extends CustomPainter {
     }
   }
 
-  void _paintRegionPattern(Canvas canvas, Path clipPath, String pattern) {
-    final bounds = clipPath.getBounds();
-    canvas.save();
-    canvas.clipPath(clipPath);
-    final paint = Paint()
-      ..color = _withAlpha(const Color(0xFF000000), 0.35)
-      ..strokeWidth = 0.7
-      ..style = PaintingStyle.stroke;
-
-    switch (pattern) {
-      case 'dots':
-        paint.style = PaintingStyle.fill;
-        for (var x = (bounds.left / 6).floor() * 6.0; x <= bounds.right; x += 6) {
-          for (var y = (bounds.top / 6).floor() * 6.0; y <= bounds.bottom; y += 6) {
-            canvas.drawCircle(Offset(x + 3, y + 3), 0.9, paint);
-          }
-        }
-      case 'hatch45':
-        final span = bounds.width + bounds.height;
-        for (var offset = -bounds.height; offset <= span; offset += 7) {
-          canvas.drawLine(
-            Offset(bounds.left + offset, bounds.bottom),
-            Offset(bounds.left + offset + bounds.height, bounds.top),
-            paint,
-          );
-        }
-      case 'hatch135':
-        final span = bounds.width + bounds.height;
-        for (var offset = -bounds.height; offset <= span; offset += 7) {
-          canvas.drawLine(
-            Offset(bounds.left + offset, bounds.top),
-            Offset(bounds.left + offset + bounds.height, bounds.bottom),
-            paint,
-          );
-        }
-      case 'cross':
-        for (var x = (bounds.left / 7).floor() * 7.0; x <= bounds.right; x += 7) {
-          canvas.drawLine(Offset(x, bounds.top), Offset(x, bounds.bottom), paint);
-        }
-        for (var y = (bounds.top / 7).floor() * 7.0; y <= bounds.bottom; y += 7) {
-          canvas.drawLine(Offset(bounds.left, y), Offset(bounds.right, y), paint);
-        }
-    }
-    canvas.restore();
-  }
-
   void _paintLines(Canvas canvas, BibleMapLayer layer) {
     for (final f in layer.lines) {
+      if (!_variantOk(f.group, f.variant)) continue;
       if (!showUncertain && f.confidence.isUncertain) continue;
       final path = compiled.linePaths['${layer.id}:${f.id}'];
       if (path == null) continue;
@@ -233,10 +416,20 @@ class BibleMapPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke;
         _drawDashedPath(canvas, path, paint, theme.modernBorderDash);
-      } else if (layer.id == 'roads') {
+      } else if (layer.id == 'roads' ||
+          layer.id == 'routes' ||
+          (f.group != null && theme.routeColors.containsKey(f.group))) {
+        final isRoute = layer.id == 'routes' ||
+            (f.group != null && theme.routeColors.containsKey(f.group));
+        final strokeColor = isRoute
+            ? (theme.routeColors[f.group ?? ''] ?? theme.roadStroke)
+            : theme.roadStroke;
+        final sw = layer.id == 'routes'
+            ? math.max(theme.roadStrokeWidth, 2.0)
+            : theme.roadStrokeWidth;
         final paint = Paint()
-          ..color = theme.roadStroke
-          ..strokeWidth = theme.roadStrokeWidth
+          ..color = strokeColor
+          ..strokeWidth = sw
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke;
@@ -244,45 +437,65 @@ class BibleMapPainter extends CustomPainter {
             ? theme.roadUncertainDash
             : theme.roadDash;
         _drawDashedPath(canvas, path, paint, dash);
+
+        if (f.direction != null) {
+          _paintRouteArrows(canvas, path, f.direction!, strokeColor, sw);
+        }
+      }
+    }
+  }
+
+  void _paintRouteArrows(
+    Canvas canvas,
+    Path path,
+    String direction,
+    Color color,
+    double strokeWidth,
+  ) {
+    final arrowPaint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    for (final metric in path.computeMetrics()) {
+      final total = metric.length;
+      if (total < 16) continue;
+      final count = total < 90
+          ? 1
+          : total < 240
+              ? 2
+              : 3;
+      final fracs = direction == 'both' && count == 1
+          ? const [0.35, 0.65]
+          : List.generate(count, (i) => (i + 1) / (count + 1));
+
+      for (var i = 0; i < fracs.length; i++) {
+        final tangent = metric.getTangentForOffset(total * fracs[i]);
+        if (tangent == null) continue;
+        var angle = math.atan2(tangent.vector.dy, tangent.vector.dx);
+        if (direction == 'backward' || (direction == 'both' && i.isOdd)) {
+          angle += math.pi;
+        }
+        canvas.save();
+        canvas.translate(tangent.position.dx, tangent.position.dy);
+        canvas.rotate(angle);
+        final chevron = Path()
+          ..moveTo(-5, -3.5)
+          ..lineTo(1, 0)
+          ..lineTo(-5, 3.5);
+        canvas.drawPath(chevron, arrowPaint);
+        canvas.restore();
       }
     }
   }
 
   void _paintLabels(Canvas canvas, BibleMapLayer layer) {
-    final ty = bundle.typography;
-    final rtl = translations.isRtl;
-
     for (final f in layer.labels) {
-      final isRegion = f.style == 'region';
-      final rawName = f.ns == 'regions'
-          ? translations.regionName(f.id, bundle.era, fallbackTranslations)
-          : translations.placeName(f.id, bundle.era, fallbackTranslations);
-      final text = (!isRegion && f.confidence.isUncertain) ? '$rawName (?)' : rawName;
-
-      if (isRegion) {
-        _drawText(
-          canvas,
-          text,
-          Offset(f.label.x, f.label.y),
-          f.label.anchor,
-          fontSize: ty.regionSize,
-          color: _withAlpha(theme.regionLabelFill, theme.regionLabelOpacity),
-          fontWeight: FontWeight.w600,
-          letterSpacing: rtl ? 0.0 : theme.regionLabelLetterSpacing,
-        );
-      } else {
-        _drawText(
-          canvas,
-          text,
-          Offset(f.label.x, f.label.y),
-          f.label.anchor,
-          fontSize: ty.waterSize,
-          color: theme.waterLabelFill,
-          haloColor: theme.labelHalo,
-          haloWidth: theme.labelHaloWidth,
-          fontStyle: FontStyle.italic,
-        );
-      }
+      final cached = textCache._get('label:${layer.id}:${f.id}');
+      if (cached == null) continue;
+      _paintCachedLabel(canvas, cached, f.label, applyZoomScale: true);
     }
   }
 
@@ -298,18 +511,7 @@ class BibleMapPainter extends CustomPainter {
     for (final f in visiblePoints) {
       final r = ty.markerRadius(f.importance);
       final hollow = f.confidence.isUncertain;
-      final isSelected = f.id == selectedPlaceId;
       final center = Offset(f.x, f.y);
-
-      if (isSelected) {
-        canvas.drawCircle(
-          center,
-          r + 5,
-          Paint()
-            ..color = _withAlpha(theme.roadStroke, 0.35)
-            ..style = PaintingStyle.fill,
-        );
-      }
 
       if (f.category == 'mountain') {
         final h = r * 1.5;
@@ -373,26 +575,9 @@ class BibleMapPainter extends CustomPainter {
     }
 
     for (final f in visiblePoints) {
-      final size = ty.placeSize(f.importance);
-      final hollow = f.confidence.isUncertain;
-      var text = translations.placeName(f.id, bundle.era, fallbackTranslations);
-      if (hollow) {
-        text = '$text (?)';
-      } else if (strictCertainty && f.confidence == BibleMapConfidence.moderate) {
-        text = '$text ?';
-      }
-      _drawText(
-        canvas,
-        text,
-        Offset(f.label.x, f.label.y),
-        f.label.anchor,
-        fontSize: size,
-        color: theme.labelFill,
-        haloColor: theme.labelHalo,
-        haloWidth: theme.labelHaloWidth,
-        fontWeight: f.importance == 1 ? FontWeight.w700 : FontWeight.w400,
-        fontStyle: hollow ? FontStyle.italic : FontStyle.normal,
-      );
+      final cached = textCache._get('point:${layer.id}:${f.id}');
+      if (cached == null) continue;
+      _paintCachedLabel(canvas, cached, f.label, applyZoomScale: true);
     }
   }
 
@@ -402,17 +587,18 @@ class BibleMapPainter extends CustomPainter {
     final rtl = translations.isRtl;
 
     // Title
-    _drawText(
-      canvas,
-      translations.mapTitle(bundle.id),
-      f.titleOffset,
-      BibleMapAnchor.start,
-      fontSize: 24,
-      color: theme.uiText,
-      haloColor: theme.labelHalo,
-      haloWidth: 4,
-      fontWeight: FontWeight.w700,
-    );
+    final title = textCache._get('ui:title');
+    if (title != null) {
+      _paintCachedLabel(
+        canvas,
+        title,
+        BibleMapLabelPos(
+          x: f.titleOffset.dx,
+          y: f.titleOffset.dy,
+          anchor: BibleMapAnchor.left,
+        ),
+      );
+    }
 
     // North arrow
     final n = f.northArrowOffset;
@@ -436,20 +622,17 @@ class BibleMapPainter extends CustomPainter {
         ..color = theme.uiText
         ..style = PaintingStyle.fill,
     );
-    _drawText(
-      canvas,
-      translations.uiLabel('north_letter', fallbackTranslations),
-      Offset(n.dx, n.dy - 34),
-      BibleMapAnchor.middle,
-      fontSize: 14,
-      color: theme.uiText,
-      haloColor: theme.labelHalo,
-      haloWidth: theme.labelHaloWidth,
-      fontWeight: FontWeight.w700,
-    );
+    final north = textCache._get('ui:north');
+    if (north != null) {
+      _paintCachedLabel(
+        canvas,
+        north,
+        BibleMapLabelPos(x: n.dx, y: n.dy - 34, anchor: BibleMapAnchor.center),
+      );
+    }
 
     // Scale bar
-    void drawScale(double y, BibleMapScaleUnit unit, String unitKey) {
+    void drawScale(double y, BibleMapScaleUnit unit, String labelKey) {
       final x = f.scaleBarOffset.dx;
       final len = unit.length;
       final bar = Path()
@@ -466,30 +649,26 @@ class BibleMapPainter extends CustomPainter {
           ..strokeWidth = 1.6
           ..style = PaintingStyle.stroke,
       );
-      _drawText(
-        canvas,
-        '0',
-        Offset(x, y + 14),
-        BibleMapAnchor.middle,
-        fontSize: 11,
-        color: theme.uiText,
-        haloColor: theme.labelHalo,
-        haloWidth: theme.labelHaloWidth,
-      );
-      _drawText(
-        canvas,
-        '${unit.formattedValue} ${translations.uiLabel(unitKey, fallbackTranslations)}',
-        Offset(x + len, y + 14),
-        BibleMapAnchor.middle,
-        fontSize: 11,
-        color: theme.uiText,
-        haloColor: theme.labelHalo,
-        haloWidth: theme.labelHaloWidth,
-      );
+      final zero = textCache._get('ui:scale_0');
+      if (zero != null) {
+        _paintCachedLabel(
+          canvas,
+          zero,
+          BibleMapLabelPos(x: x, y: y + 14, anchor: BibleMapAnchor.center),
+        );
+      }
+      final val = textCache._get(labelKey);
+      if (val != null) {
+        _paintCachedLabel(
+          canvas,
+          val,
+          BibleMapLabelPos(x: x + len, y: y + 14, anchor: BibleMapAnchor.center),
+        );
+      }
     }
 
-    drawScale(f.scaleBarOffset.dy, f.scaleKm, 'scale_km');
-    drawScale(f.scaleBarOffset.dy + 30, f.scaleMi, 'scale_mi');
+    drawScale(f.scaleBarOffset.dy, f.scaleKm, 'ui:scale_km');
+    drawScale(f.scaleBarOffset.dy + 30, f.scaleMi, 'ui:scale_mi');
 
     // Legend
     final lg = f.legendRect;
@@ -511,17 +690,16 @@ class BibleMapPainter extends CustomPainter {
     final symX = rtl ? lg.right - 26 : lg.left + 26;
     final txtX = rtl ? lg.right - 52 : lg.left + 52;
     final titleX = rtl ? lg.right - 14 : lg.left + 14;
-    final anchor = rtl ? BibleMapAnchor.end : BibleMapAnchor.start;
+    final anchor = rtl ? BibleMapAnchor.right : BibleMapAnchor.left;
 
-    _drawText(
-      canvas,
-      translations.uiLabel('legend_title', fallbackTranslations),
-      Offset(titleX, lg.top + 24),
-      anchor,
-      fontSize: 14,
-      color: theme.uiText,
-      fontWeight: FontWeight.w700,
-    );
+    final lgTitle = textCache._get('ui:legend_title');
+    if (lgTitle != null) {
+      _paintCachedLabel(
+        canvas,
+        lgTitle,
+        BibleMapLabelPos(x: titleX, y: lg.top + 24, anchor: anchor),
+      );
+    }
 
     final entries = <(String, void Function(double, double))>[
       (
@@ -547,6 +725,26 @@ class BibleMapPainter extends CustomPainter {
           canvas.drawCircle(
             c,
             ty.markerRadius(3),
+            Paint()
+              ..color = theme.markerStroke
+              ..strokeWidth = theme.markerStrokeWidth
+              ..style = PaintingStyle.stroke,
+          );
+        },
+      ),
+      (
+        'legend_site',
+        (cx, cy) {
+          final h = ty.markerRadius(3) * 1.15;
+          final diamond = Path()
+            ..moveTo(cx, cy - h)
+            ..lineTo(cx + h, cy)
+            ..lineTo(cx, cy + h)
+            ..lineTo(cx - h, cy)
+            ..close();
+          canvas.drawPath(diamond, Paint()..color = theme.markerFill);
+          canvas.drawPath(
+            diamond,
             Paint()
               ..color = theme.markerStroke
               ..strokeWidth = theme.markerStrokeWidth
@@ -630,85 +828,64 @@ class BibleMapPainter extends CustomPainter {
       final (key, drawSymbol) = entries[i];
       final cy = lg.top + 50 + i * 21;
       drawSymbol(symX, cy);
-      _drawText(
-        canvas,
-        translations.uiLabel(key, fallbackTranslations),
-        Offset(txtX, cy + 4),
-        anchor,
-        fontSize: 12,
-        color: theme.uiText,
-      );
+      final lbl = textCache._get('ui:$key');
+      if (lbl != null) {
+        _paintCachedLabel(
+          canvas,
+          lbl,
+          BibleMapLabelPos(x: txtX, y: cy + 4, anchor: anchor),
+        );
+      }
     }
   }
 
-  /// Draws [text] whose baseline sits at `baselinePos.dy` and whose physical edge
-  /// matches [anchor], mirroring the SVG renderer.
-  void _drawText(
+  void _paintCachedLabel(
     Canvas canvas,
-    String text,
-    Offset baselinePos,
-    BibleMapAnchor anchor, {
-    required double fontSize,
-    required Color color,
-    Color? haloColor,
-    double haloWidth = 0,
-    FontWeight fontWeight = FontWeight.w400,
-    FontStyle fontStyle = FontStyle.normal,
-    double letterSpacing = 0,
+    _CachedLabel label,
+    BibleMapLabelPos pos, {
+    bool applyZoomScale = false,
   }) {
-    final textDir = translations.textDirection;
+    final rot = pos.rotation ?? 0.0;
+    final scale = applyZoomScale ? labelScale : 1.0;
+    final needsTransform = rot != 0.0 || scale != 1.0;
 
-    if (haloColor != null && haloWidth > 0) {
-      final haloPainter = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: TextStyle(
-            fontFamily: fontFamily,
-            fontSize: fontSize,
-            fontWeight: fontWeight,
-            fontStyle: fontStyle,
-            letterSpacing: letterSpacing,
-            foreground: Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = haloWidth
-              ..strokeJoin = StrokeJoin.round
-              ..color = haloColor,
-          ),
-        ),
-        textDirection: textDir,
-      )..layout();
-      haloPainter.paint(canvas, _textTopLeft(haloPainter, baselinePos, anchor));
+    if (needsTransform) {
+      canvas.save();
+      canvas.translate(pos.x, pos.y);
+      if (rot != 0.0) canvas.rotate(rot * math.pi / 180.0);
+      if (scale != 1.0) canvas.scale(scale, scale);
     }
 
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          fontFamily: fontFamily,
-          fontSize: fontSize,
-          fontWeight: fontWeight,
-          fontStyle: fontStyle,
-          letterSpacing: letterSpacing,
-          color: color,
-        ),
-      ),
-      textDirection: textDir,
-    )..layout();
-    painter.paint(canvas, _textTopLeft(painter, baselinePos, anchor));
+    final originX = needsTransform ? 0.0 : pos.x;
+    final originY = needsTransform ? 0.0 : pos.y;
+
+    if (label.lines.length == 2) {
+      final lh = label.fontSize * 1.15;
+      _paintLine(canvas, label.lines[0], Offset(originX, originY - lh * 0.45), pos.anchor);
+      _paintLine(canvas, label.lines[1], Offset(originX, originY + lh * 0.55), pos.anchor);
+    } else if (label.lines.isNotEmpty) {
+      _paintLine(canvas, label.lines[0], Offset(originX, originY), pos.anchor);
+    }
+
+    if (needsTransform) {
+      canvas.restore();
+    }
   }
 
-  Offset _textTopLeft(
-    TextPainter painter,
+  void _paintLine(
+    Canvas canvas,
+    _CachedTextLine line,
     Offset baselinePos,
     BibleMapAnchor anchor,
   ) {
-    final baseline = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
     final dx = switch (anchor) {
-      BibleMapAnchor.start => baselinePos.dx,
-      BibleMapAnchor.middle => baselinePos.dx - painter.width / 2,
-      BibleMapAnchor.end => baselinePos.dx - painter.width,
+      BibleMapAnchor.left => baselinePos.dx,
+      BibleMapAnchor.center => baselinePos.dx - line.fill.width / 2,
+      BibleMapAnchor.right => baselinePos.dx - line.fill.width,
     };
-    return Offset(dx, baselinePos.dy - baseline);
+    final topLeft = Offset(dx, baselinePos.dy - line.baselineOffset);
+    line.halo?.paint(canvas, topLeft);
+    line.fill.paint(canvas, topLeft);
   }
 
   void _drawDashedPath(
@@ -741,13 +918,14 @@ class BibleMapPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant BibleMapPainter oldDelegate) {
     return oldDelegate.compiled != compiled ||
+        oldDelegate.textCache != textCache ||
         oldDelegate.translations != translations ||
         oldDelegate.fallbackTranslations != fallbackTranslations ||
         oldDelegate.theme != theme ||
         oldDelegate.showUncertain != showUncertain ||
         oldDelegate.strictCertainty != strictCertainty ||
         oldDelegate.showFurniture != showFurniture ||
-        oldDelegate.selectedPlaceId != selectedPlaceId ||
+        oldDelegate.labelScale != labelScale ||
         oldDelegate.fontFamily != fontFamily ||
         !setEquals(oldDelegate.visibleLayers, visibleLayers) ||
         !mapEquals(oldDelegate.variants, variants);

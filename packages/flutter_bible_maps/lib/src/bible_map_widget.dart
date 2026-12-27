@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'bible_map_painter.dart';
@@ -67,25 +70,69 @@ class BibleMapWidget extends StatefulWidget {
 
 class _BibleMapWidgetState extends State<BibleMapWidget> {
   late CompiledBibleMap _compiled;
+  late BibleMapTextCache _textCache;
   final TransformationController _transform = TransformationController();
+  double _lastScale = 1.0;
+  double _labelScale = 1.0;
 
   @override
   void initState() {
     super.initState();
     _compiled = CompiledBibleMap(widget.bundle);
+    _rebuildTextCache();
+    _transform.addListener(_onTransformChanged);
+  }
+
+  void _rebuildTextCache() {
+    _textCache = BibleMapTextCache.build(
+      bundle: widget.bundle,
+      translations: widget.translations,
+      fallbackTranslations: widget.fallbackTranslations,
+      theme: widget.theme,
+      fontFamily: widget.fontFamily,
+      showUncertain: widget.showUncertain,
+      strictCertainty: widget.strictCertainty,
+      variants: _effectiveVariants,
+    );
+  }
+
+  void _onTransformChanged() {
+    final currentScale = _transform.value.getMaxScaleOnAxis();
+    if ((currentScale - _lastScale).abs() >= 0.15) {
+      final invScale = 1.0 / math.pow(currentScale.clamp(1.0, 8.0), 0.35);
+      setState(() {
+        _lastScale = currentScale;
+        _labelScale = invScale.toDouble();
+      });
+    }
   }
 
   @override
   void didUpdateWidget(covariant BibleMapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.bundle, widget.bundle)) {
+    final bundleChanged = !identical(oldWidget.bundle, widget.bundle);
+    if (bundleChanged) {
       _compiled = CompiledBibleMap(widget.bundle);
       _transform.value = Matrix4.identity();
+      _lastScale = 1.0;
+      _labelScale = 1.0;
+    }
+    final oldVariants = oldWidget.variants ?? oldWidget.bundle.defaultVariants;
+    if (bundleChanged ||
+        oldWidget.translations != widget.translations ||
+        oldWidget.fallbackTranslations != widget.fallbackTranslations ||
+        oldWidget.theme != widget.theme ||
+        oldWidget.fontFamily != widget.fontFamily ||
+        oldWidget.showUncertain != widget.showUncertain ||
+        oldWidget.strictCertainty != widget.strictCertainty ||
+        !mapEquals(oldVariants, _effectiveVariants)) {
+      _rebuildTextCache();
     }
   }
 
   @override
   void dispose() {
+    _transform.removeListener(_onTransformChanged);
     _transform.dispose();
     super.dispose();
   }
@@ -164,6 +211,7 @@ class _BibleMapWidgetState extends State<BibleMapWidget> {
                     size: size,
                     painter: BibleMapPainter(
                       compiled: _compiled,
+                      textCache: _textCache,
                       translations: widget.translations,
                       fallbackTranslations: widget.fallbackTranslations,
                       theme: widget.theme,
@@ -172,8 +220,13 @@ class _BibleMapWidgetState extends State<BibleMapWidget> {
                       strictCertainty: widget.strictCertainty,
                       variants: _effectiveVariants,
                       showFurniture: widget.showFurniture,
-                      selectedPlaceId: widget.selectedPlaceId,
+                      labelScale: _labelScale,
                       fontFamily: widget.fontFamily,
+                    ),
+                    foregroundPainter: _SelectionOverlayPainter(
+                      bundle: widget.bundle,
+                      selectedPlaceId: widget.selectedPlaceId,
+                      color: widget.theme.roadStroke,
                     ),
                   ),
                 );
@@ -183,5 +236,61 @@ class _BibleMapWidgetState extends State<BibleMapWidget> {
         ),
       ),
     );
+  }
+}
+
+/// Lightweight foreground painter for the active selection highlight ring so
+/// tapping a place never triggers a full map repaint.
+class _SelectionOverlayPainter extends CustomPainter {
+  const _SelectionOverlayPainter({
+    required this.bundle,
+    required this.selectedPlaceId,
+    required this.color,
+  });
+
+  final BibleMapBundle bundle;
+  final String? selectedPlaceId;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final id = selectedPlaceId;
+    if (id == null) return;
+
+    final vp = bundle.viewport;
+    final scaleX = size.width / vp.width;
+    final scaleY = size.height / vp.height;
+
+    BibleMapPointFeature? hit;
+    for (final layer in bundle.layers) {
+      if (layer.kind != BibleMapLayerKind.point) continue;
+      for (final p in layer.points) {
+        if (p.id == id) {
+          hit = p;
+          break;
+        }
+      }
+      if (hit != null) break;
+    }
+    if (hit == null) return;
+
+    final r = bundle.typography.markerRadius(hit.importance) + 5;
+    canvas.save();
+    canvas.scale(scaleX, scaleY);
+    canvas.drawCircle(
+      Offset(hit.x, hit.y),
+      r,
+      Paint()
+        ..color = color.withAlpha((0.35 * 255).round())
+        ..style = PaintingStyle.fill,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SelectionOverlayPainter oldDelegate) {
+    return oldDelegate.bundle != bundle ||
+        oldDelegate.selectedPlaceId != selectedPlaceId ||
+        oldDelegate.color != color;
   }
 }

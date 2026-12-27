@@ -6,7 +6,7 @@
   },
   "maps": {
     "nt-palestine": {
-      "title": "Palestine in the Time of Jesus"
+      "title": "Judea and Galilee in the Time of Jesus"
     }
   },
   "places": {
@@ -19,7 +19,8 @@
     "caesarea_philippi": "Caesarea Philippi",
     "tiberias": "Tiberias",
     "sepphoris": "Sepphoris",
-    "cana": "Cana",
+    "cana_kafr_kanna": "Cana (Kafr Kanna)",
+    "cana_khirbet_qana": "Cana (Khirbet Qana)",
     "bethany": "Bethany",
     "bethsaida": "Bethsaida",
     "chorazin": "Chorazin",
@@ -96,7 +97,8 @@
     "layer_water_labels": "Water Names",
     "legend_title": "Legend",
     "legend_city": "Major city",
-    "legend_town": "Town or site",
+    "legend_town": "Town",
+    "legend_site": "Fortress or site",
     "legend_mountain": "Mountain",
     "legend_uncertain": "Uncertain or traditional location",
     "legend_road": "Ancient road",
@@ -116,9 +118,13 @@
     "variant_qubeibeh": "Qubeibeh",
     "variant_nicopolis": "Nicopolis",
     "variant_motza": "Motza",
-    "variant_group_transfiguration": "Mount of Transfiguration",
-    "variant_tabor": "Tabor",
-    "variant_hermon": "Hermon",
+    "variant_group_cana": "Site of Cana",
+    "variant_kafr_kanna": "Kafr Kanna",
+    "variant_khirbet_qana": "Khirbet Qana",
+    "app_title": "Bible Maps",
+    "app_subtitle": "Public domain vector cartography",
+    "strict_certainty": "Strict certainty (?)",
+    "zoom_reset": "Reset",
     "theme_app-light": "App Light",
     "theme_app-dark": "App Dark",
     "theme_print-color": "Print Color",
