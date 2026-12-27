@@ -1,0 +1,607 @@
+/**
+ * Compiles each maps/<id>.map.json into dist/bundles/<id>.bundle.json:
+ * clips, simplifies and projects physical + era data into a normalized 2D viewport,
+ * and runs a deterministic label-placement pass.
+ *
+ * Usage: npm run build:bundles [-- <map-id>]
+ */
+import { existsSync } from "node:fs";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { geoConicConformal, geoDistance } from "d3-geo";
+import mapshaper from "mapshaper";
+import { Bundle, I18n, MapConfig, resolveName, type Anchor, type Confidence } from "./lib/schemas.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DATA = path.join(ROOT, "data");
+const EARTH_RADIUS_M = 6371008.8;
+/** Geographic padding (degrees) around the visible area when clipping source data. */
+const CLIP_PAD_DEG = 0.25;
+
+type Pos = [number, number];
+interface Geom {
+  type: string;
+  coordinates: any;
+}
+interface Feat {
+  type: "Feature";
+  geometry: Geom;
+  properties: Record<string, any>;
+}
+interface Fc {
+  type: "FeatureCollection";
+  features: Feat[];
+}
+
+const readJson = async <T>(p: string): Promise<T> => JSON.parse(await readFile(p, "utf8")) as T;
+
+/* ------------------------------ mapshaper ------------------------------- */
+
+async function ms(commands: string, input: Record<string, string>): Promise<Record<string, string>> {
+  const out = await mapshaper.applyCommands(commands, input);
+  const res: Record<string, string> = {};
+  for (const [k, v] of Object.entries(out)) res[k] = typeof v === "string" ? v : Buffer.from(v).toString("utf8");
+  return res;
+}
+
+async function clipSimplify(
+  fc: Fc,
+  bbox: number[],
+  pct: number,
+  opts: { innerlines?: boolean; polygons?: boolean } = {},
+): Promise<Fc> {
+  const cmds = [
+    "-i in.json",
+    `-clip bbox=${bbox.map((n) => n.toFixed(4)).join(",")}`,
+    opts.innerlines ? "-innerlines" : "",
+    pct < 100 ? `-simplify ${pct}%${opts.polygons ? " keep-shapes" : ""}` : "",
+    "-o out.json format=geojson precision=0.0001",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const out = await ms(cmds, { "in.json": JSON.stringify(fc) });
+  return toFc(JSON.parse(out["out.json"]!));
+}
+
+/** mapshaper emits a GeometryCollection when features carry no data (e.g. -innerlines). */
+function toFc(json: any): Fc {
+  if (json.type === "GeometryCollection") {
+    return {
+      type: "FeatureCollection",
+      features: (json.geometries as Geom[]).map((geometry) => ({ type: "Feature" as const, geometry, properties: {} })),
+    };
+  }
+  return json as Fc;
+}
+
+async function clipToLand(regions: Fc, land: Fc): Promise<Fc> {
+  const out = await ms(
+    "-i regions.json land.json combine-files -clip land target=regions -o target=regions regions-out.json format=geojson precision=0.0001",
+    { "regions.json": JSON.stringify(regions), "land.json": JSON.stringify(land) },
+  );
+  return JSON.parse(out["regions-out.json"]!) as Fc;
+}
+
+/* ------------------------------ path output ----------------------------- */
+
+const r1 = (n: number): string => {
+  const s = (Math.round(n * 10) / 10).toFixed(1);
+  return s.endsWith(".0") ? s.slice(0, -2) : s;
+};
+const num1 = (n: number): number => Math.round(n * 10) / 10;
+
+function ringPath(pts: Pos[], close: boolean): string {
+  const out: string[] = [];
+  let last = "";
+  for (const [x, y] of pts) {
+    const s = `${r1(x)},${r1(y)}`;
+    if (s === last) continue;
+    out.push(s);
+    last = s;
+  }
+  if (close && out.length > 1 && out[0] === out[out.length - 1]) out.pop();
+  if (out.length < (close ? 3 : 2)) return "";
+  return `M${out.join("L")}${close ? "Z" : ""}`;
+}
+
+type Project = (p: Pos) => Pos;
+
+function polyRings(g: Geom, project: Project): Pos[][] {
+  const rings: Pos[][] = [];
+  const addPoly = (poly: Pos[][]) => poly.forEach((r) => rings.push(r.map(project)));
+  if (g.type === "Polygon") addPoly(g.coordinates);
+  else if (g.type === "MultiPolygon") (g.coordinates as Pos[][][]).forEach(addPoly);
+  return rings;
+}
+
+function geometryPath(g: Geom, project: Project): string {
+  if (g.type === "Polygon" || g.type === "MultiPolygon") {
+    return polyRings(g, project)
+      .map((r) => ringPath(r, true))
+      .join("");
+  }
+  if (g.type === "LineString") return ringPath((g.coordinates as Pos[]).map(project), false);
+  if (g.type === "MultiLineString")
+    return (g.coordinates as Pos[][]).map((l) => ringPath(l.map(project), false)).join("");
+  return "";
+}
+
+/* ------------------------------ point masks ----------------------------- */
+
+class Mask {
+  constructor(private rings: Pos[][]) {}
+  contains(x: number, y: number): boolean {
+    let inside = false;
+    for (const ring of this.rings) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i]!;
+        const [xj, yj] = ring[j]!;
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+    }
+    return inside;
+  }
+}
+
+/* -------------------------------- layout -------------------------------- */
+
+interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+const overlaps = (a: Box, b: Box, pad = 1): boolean =>
+  a.x0 < b.x1 + pad && a.x1 > b.x0 - pad && a.y0 < b.y1 + pad && a.y1 > b.y0 - pad;
+
+const ASCENT = 0.78;
+const DESCENT = 0.24;
+const CHAR_W = 0.6; // conservative average advance (em) across Latin, Hebrew, Arabic
+
+function textWidth(texts: string[], fs: number, letterSpacing = 0): number {
+  return Math.max(...texts.map((t) => [...t].length * (CHAR_W * fs + letterSpacing)));
+}
+
+function boxFor(x: number, y: number, w: number, fs: number, anchor: Anchor): Box {
+  const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+  return { x0, x1: x0 + w, y0: y - ASCENT * fs, y1: y + DESCENT * fs };
+}
+
+/* --------------------------------- build -------------------------------- */
+
+async function loadI18n(): Promise<Map<string, I18n>> {
+  const out = new Map<string, I18n>();
+  const dir = path.join(ROOT, "i18n");
+  if (!existsSync(dir)) return out;
+  for (const f of (await readdir(dir)).filter((f) => f.endsWith(".json")).sort()) {
+    out.set(f.replace(/\.json$/, ""), I18n.parse(await readJson(path.join(dir, f))));
+  }
+  return out;
+}
+
+function namesFor(i18n: Map<string, I18n>, ns: "places" | "regions", id: string, era: string): string[] {
+  const names = new Set<string>();
+  for (const t of i18n.values()) {
+    const n = resolveName(t[ns][id], era);
+    if (n) names.add(n);
+  }
+  if (names.size === 0) names.add(id.replace(/_/g, " "));
+  return [...names];
+}
+
+async function buildMap(cfgPath: string): Promise<void> {
+  const cfg = MapConfig.parse(await readJson<unknown>(cfgPath));
+  const { width: W, height: H } = cfg.viewport;
+  const i18n = await loadI18n();
+  console.log(`Building ${cfg.id}`);
+
+  /* projection fitted to the declared bounds */
+  const projection = geoConicConformal().parallels(cfg.projection.parallels).rotate(cfg.projection.rotate);
+  const b = cfg.bounds;
+  const pts: Pos[] = [];
+  for (let lon = b.west; lon <= b.east + 1e-9; lon += 0.02) pts.push([lon, b.south], [lon, b.north]);
+  for (let lat = b.south; lat <= b.north + 1e-9; lat += 0.02) pts.push([b.west, lat], [b.east, lat]);
+  projection.fitExtent(
+    [
+      [0, 0],
+      [W, H],
+    ],
+    { type: "MultiPoint", coordinates: pts },
+  );
+  const project: Project = (p) => projection(p) as Pos;
+
+  /* visible geographic window (the viewport may extend past the bounds) */
+  let vw = Infinity,
+    ve = -Infinity,
+    vs = Infinity,
+    vn = -Infinity;
+  const edge = (x: number, y: number) => {
+    const g = projection.invert!([x, y])!;
+    vw = Math.min(vw, g[0]);
+    ve = Math.max(ve, g[0]);
+    vs = Math.min(vs, g[1]);
+    vn = Math.max(vn, g[1]);
+  };
+  for (let t = 0; t <= 1; t += 0.01) {
+    edge(t * W, 0);
+    edge(t * W, H);
+    edge(0, t * H);
+    edge(W, t * H);
+  }
+  const clipBox = [vw - CLIP_PAD_DEG, vs - CLIP_PAD_DEG, ve + CLIP_PAD_DEG, vn + CLIP_PAD_DEG];
+
+  /* scale */
+  const [cx, cy] = [W / 2, H / 2];
+  const gA = projection.invert!([cx - 50, cy])!;
+  const gB = projection.invert!([cx + 50, cy])!;
+  const scaleMetersPerUnit = (geoDistance(gA, gB) * EARTH_RADIUS_M) / 100;
+
+  /* source data */
+  const sizes: Record<string, number> = {};
+  const bundleLayers: any[] = [];
+  const geoByLayer = new Map<string, Fc>();
+  const loadSource = async (src: string): Promise<Fc> => readJson<Fc>(path.join(DATA, src));
+
+  // Pass 1: simplified land + lakes (needed for region clipping and label masks).
+  const landLayer = cfg.layers.find((l) => l.id === "land");
+  const lakeLayer = cfg.layers.find((l) => l.id === "water");
+  const landFc = landLayer?.source
+    ? await clipSimplify(await loadSource(landLayer.source), clipBox, cfg.simplification.coastline_percent, { polygons: true })
+    : { type: "FeatureCollection" as const, features: [] };
+  const lakeFc = lakeLayer?.source
+    ? await clipSimplify(await loadSource(lakeLayer.source), clipBox, cfg.simplification.lakes_percent, { polygons: true })
+    : { type: "FeatureCollection" as const, features: [] };
+  geoByLayer.set("land", landFc);
+  geoByLayer.set("water", lakeFc);
+  const landMask = new Mask(landFc.features.flatMap((f) => polyRings(f.geometry, project)));
+  const lakeMask = new Mask(lakeFc.features.flatMap((f) => polyRings(f.geometry, project)));
+  const isWater = (x: number, y: number) => !landMask.contains(x, y) || lakeMask.contains(x, y);
+
+  // Place features (shared by marker and label layers).
+  const places = await readJson<Fc>(path.join(DATA, "places.geojson"));
+  const inEra = (f: Feat) => (f.properties.eras as string[] | undefined)?.includes(cfg.era);
+  const inView = (x: number, y: number) => x > -4 && x < W + 4 && y > -4 && y < H + 4;
+
+  // Marker obstacles + label boxes gathered up-front so every label sees every marker.
+  interface PlaceItem {
+    f: Feat;
+    layerId: string;
+    layerType: "point" | "label";
+    x: number;
+    y: number;
+    importance: number;
+    confidence: Confidence;
+  }
+  const items: PlaceItem[] = [];
+  for (const layer of cfg.layers.filter((l) => l.type === "point" || l.type === "label")) {
+    const flt = layer.filter ?? {};
+    for (const f of places.features) {
+      const p = f.properties;
+      if (!inEra(f)) continue;
+      if (flt.categories && !flt.categories.includes(p.category)) continue;
+      if (flt.minImportance !== undefined && p.importance < flt.minImportance) continue;
+      if (flt.maxImportance !== undefined && p.importance > flt.maxImportance) continue;
+      const [x, y] = project(f.geometry.coordinates as Pos);
+      if (!inView(x, y)) continue;
+      items.push({
+        f,
+        layerId: layer.id,
+        layerType: layer.type as "point" | "label",
+        x,
+        y,
+        importance: p.importance,
+        confidence: p.confidence ?? "high",
+        });
+    }
+  }
+
+  /* label placement */
+  const fur = cfg.furniture;
+  const fixedBoxes: Box[] = [
+    { x0: fur.title.x - 6, y0: fur.title.y - 32, x1: fur.title.x + 450, y1: fur.title.y + 10 },
+    { x0: fur.northArrow.x - 30, y0: fur.northArrow.y - 40, x1: fur.northArrow.x + 30, y1: fur.northArrow.y + 40 },
+    { x0: fur.scaleBar.x - 8, y0: fur.scaleBar.y - 26, x1: fur.scaleBar.x + 260, y1: fur.scaleBar.y + 36 },
+    { x0: fur.legend.x, y0: fur.legend.y, x1: fur.legend.x + fur.legend.width, y1: fur.legend.y + fur.legend.height },
+  ];
+  const placedBoxes: Box[] = [];
+  const labelOf = new Map<string, { x: number; y: number; anchor: Anchor }>();
+  const warnings: string[] = [];
+  const uncertainSuffix = (c: Confidence) => (c === "disputed" || c === "traditional" ? " (?)" : "");
+
+  // Marker obstacles.
+  const pointItems = items.filter((i) => i.layerType === "point");
+  const markerBox = (it: PlaceItem): Box => {
+    const r = cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + 1.5;
+    return { x0: it.x - r, y0: it.y - r, x1: it.x + r, y1: it.y + r };
+  };
+  const markerBoxes = pointItems.map(markerBox);
+
+  // Road polylines (projected) are soft obstacles: labels prefer not to sit on top of them.
+  const roadSegs: [number, number, number, number][] = [];
+  const roadsLayer = cfg.layers.find((l) => l.id === "roads");
+  if (roadsLayer?.source) {
+    for (const f of (await loadSource(roadsLayer.source)).features) {
+      const line = (f.geometry.coordinates as Pos[]).map(project);
+      for (let i = 1; i < line.length; i++) roadSegs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
+    }
+  }
+  const roadHits = (box: Box): number => {
+    let hits = 0;
+    for (const [x1, y1, x2, y2] of roadSegs) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      const n = Math.max(1, Math.ceil(len / 3));
+      for (let i = 0; i <= n; i++) {
+        const x = x1 + ((x2 - x1) * i) / n;
+        const y = y1 + ((y2 - y1) * i) / n;
+        if (x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1) {
+          hits++;
+          break;
+        }
+      }
+    }
+    return hits;
+  };
+  const markerHits = (box: Box, self?: PlaceItem): number => {
+    let hits = 0;
+    markerBoxes.forEach((mb, mi) => {
+      if (pointItems[mi] !== self && overlaps(box, mb, 0.5)) hits++;
+    });
+    return hits;
+  };
+  const waterFraction = (box: Box): number => {
+    let water = 0,
+      n = 0;
+    for (let sx = box.x0; sx <= box.x1; sx += 6)
+      for (let sy = box.y0; sy <= box.y1; sy += 6) {
+        n++;
+        if (isWater(sx, sy)) water++;
+      }
+    return water / Math.max(n, 1);
+  };
+  const outside = (box: Box) => box.x0 < 4 || box.x1 > W - 4 || box.y0 < 4 || box.y1 > H - 4;
+
+  // 1) Region + water labels: searched on a small grid around their anchor point, avoiding
+  //    markers, map furniture, roads and each other. `labelOverrides` bypass the search.
+  const fixedLabels = items
+    .filter((i) => i.layerType === "label")
+    .sort((a, b) => (a.f.properties.category === "water_label" ? -1 : 1) - (b.f.properties.category === "water_label" ? -1 : 1));
+  for (const it of fixedLabels) {
+    const id = it.f.properties.id as string;
+    const isRegion = it.f.properties.category === "region_label";
+    const fs = isRegion ? cfg.typography.region : cfg.typography.water;
+    const ls = isRegion ? 3 : 0;
+    const ns = isRegion ? "regions" : "places";
+    const names = namesFor(i18n, ns, id, cfg.era).map((n) => n + uncertainSuffix(it.confidence));
+    const w = textWidth(names, fs, ls);
+    const ov = cfg.labelOverrides[id];
+    let chosen: { x: number; y: number; anchor: Anchor; box: Box };
+    if (ov) {
+      const anchor: Anchor = ov.anchor ?? "middle";
+      const x = it.x + ov.dx;
+      const y = it.y + ov.dy + fs * 0.35;
+      chosen = { x, y, anchor, box: boxFor(x, y, w, fs, anchor) };
+    } else {
+      const R = isRegion ? 80 : 100;
+      const STEP = 8;
+      let bestScore = Infinity;
+      chosen = { x: it.x, y: it.y + fs * 0.35, anchor: "middle", box: boxFor(it.x, it.y + fs * 0.35, w, fs, "middle") };
+      for (let dx = -R; dx <= R; dx += STEP) {
+        for (let dy = -R; dy <= R; dy += STEP) {
+          const dist = Math.hypot(dx, dy);
+          if (dist > R) continue;
+          const x = it.x + dx;
+          const y = it.y + dy + fs * 0.35;
+          const box = boxFor(x, y, w, fs, "middle");
+          let score = dist * (isRegion ? 1.2 : 0.8);
+          score += markerHits(box) * 1000;
+          for (const fb of fixedBoxes) if (overlaps(box, fb, 2)) score += 1000;
+          for (const pb of placedBoxes) if (overlaps(box, pb, 4)) score += 1000;
+          if (outside(box)) score += 5000;
+          score += roadHits(box) * (isRegion ? 60 : 30);
+          const wf = waterFraction(box);
+          if (isRegion) score += wf * 300;
+          else if (id === "mediterranean_sea") score += (1 - wf) * 500;
+          if (score < bestScore) {
+            bestScore = score;
+            chosen = { x, y, anchor: "middle", box };
+          }
+        }
+      }
+    }
+    labelOf.set(`${it.layerId}:${id}`, { x: num1(chosen.x), y: num1(chosen.y), anchor: chosen.anchor });
+    placedBoxes.push(chosen.box);
+    if (outside(chosen.box)) warnings.push(`fixed label ${id} outside viewport`);
+    for (const fb of fixedBoxes) if (overlaps(chosen.box, fb, 0)) warnings.push(`fixed label ${id} overlaps map furniture`);
+    if (markerHits(chosen.box) > 0) warnings.push(`fixed label ${id} overlaps a marker`);
+  }
+
+  // 3) Place labels, most important first.
+  const order = [...pointItems].sort(
+    (a, b) => a.importance - b.importance || (a.f.properties.id < b.f.properties.id ? -1 : 1),
+  );
+  const PREF: Anchor[] = ["start", "end", "start", "end", "start", "end", "middle", "middle"];
+  let collisions = 0;
+  for (const it of order) {
+    const id = it.f.properties.id as string;
+    const fs = cfg.typography.place[String(it.importance) as "1" | "2" | "3"];
+    const r = cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + 1.5;
+    const names = namesFor(i18n, "places", id, cfg.era).map((n) => n + uncertainSuffix(it.confidence));
+    const w = textWidth(names, fs);
+    const gap = 3;
+    const ov = cfg.labelOverrides[id];
+    if (ov) {
+      const anchor = ov.anchor ?? "start";
+      const x = it.x + ov.dx;
+      const y = it.y + ov.dy;
+      labelOf.set(`${it.layerId}:${id}`, { x: num1(x), y: num1(y), anchor });
+      placedBoxes.push(boxFor(x, y, w, fs, anchor));
+      continue;
+    }
+    const cands: { anchor: Anchor; x: number; y: number }[] = [
+      { anchor: "start", x: it.x + r + gap, y: it.y + 0.35 * fs }, // E
+      { anchor: "end", x: it.x - r - gap, y: it.y + 0.35 * fs }, // W
+      { anchor: "start", x: it.x + r * 0.7 + gap, y: it.y - r * 0.7 - 1 }, // NE
+      { anchor: "end", x: it.x - r * 0.7 - gap, y: it.y - r * 0.7 - 1 }, // NW
+      { anchor: "start", x: it.x + r * 0.7 + gap, y: it.y + r * 0.7 + ASCENT * fs }, // SE
+      { anchor: "end", x: it.x - r * 0.7 - gap, y: it.y + r * 0.7 + ASCENT * fs }, // SW
+      { anchor: "middle", x: it.x, y: it.y - r - 3 }, // N
+      { anchor: "middle", x: it.x, y: it.y + r + ASCENT * fs + 2 }, // S
+    ];
+    void PREF;
+    let best: { score: number; c: (typeof cands)[number]; box: Box; hits: number } | undefined;
+    cands.forEach((c, idx) => {
+      const box = boxFor(c.x, c.y, w, fs, c.anchor);
+      let hits = 0;
+      for (const o of placedBoxes) if (overlaps(box, o)) hits++;
+      for (const o of fixedBoxes) if (overlaps(box, o)) hits++;
+      hits += markerHits(box, it);
+      if (outside(box)) hits += 3;
+      const score = hits * 1000 + waterFraction(box) * 600 + roadHits(box) * 25 + idx * 3;
+      if (!best || score < best.score) best = { score, c, box, hits };
+    });
+    const chosen = best!;
+    if (chosen.hits > 0) {
+      collisions++;
+      warnings.push(`label ${id} has ${chosen.hits} collision(s)`);
+    }
+    labelOf.set(`${it.layerId}:${id}`, { x: num1(chosen.c.x), y: num1(chosen.c.y), anchor: chosen.c.anchor });
+    placedBoxes.push(chosen.box);
+  }
+
+  /* assemble layers */
+  for (const layer of cfg.layers) {
+    if (layer.type === "background") {
+      bundleLayers.push({ id: layer.id, kind: "background", defaultVisible: layer.defaultVisible });
+      continue;
+    }
+    if (layer.type === "polygon" || layer.type === "line") {
+      if (!layer.source) {
+        bundleLayers.push({ id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, future: layer.future, features: [] });
+        continue;
+      }
+      let fc = geoByLayer.get(layer.id);
+      if (!fc) {
+        const raw = await loadSource(layer.source);
+        const pct =
+          layer.id === "rivers"
+            ? cfg.simplification.rivers_percent
+            : layer.id === "modern_borders"
+              ? cfg.simplification.borders_percent
+              : 100;
+        fc = await clipSimplify(raw, clipBox, pct, {
+          innerlines: layer.transform === "innerlines",
+          polygons: layer.type === "polygon",
+        });
+        if (layer.clipToLand) fc = await clipToLand(fc, landFc);
+        geoByLayer.set(layer.id, fc);
+      }
+      const features: any[] = [];
+      fc.features.forEach((f, i) => {
+        const d = geometryPath(f.geometry, project);
+        if (!d) return;
+        const conf = f.properties?.confidence as Confidence | undefined;
+        const base: any = { id: f.properties?.id ?? `${layer.id}_${i}`, d };
+        if (conf && conf !== "high") base.confidence = conf;
+        if (layer.type === "polygon" && typeof f.properties?.fill_index === "number") base.fillIndex = f.properties.fill_index;
+        if (layer.type === "line" && f.properties?.group) base.group = f.properties.group;
+        features.push(base);
+      });
+      bundleLayers.push({ id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, features });
+      continue;
+    }
+    // point / label layers
+    const mine = items.filter((i) => i.layerId === layer.id);
+    const features = mine.map((it) => {
+      const p = it.f.properties;
+      const label = labelOf.get(`${layer.id}:${p.id}`)!;
+      if (layer.type === "label") {
+        const isRegion = p.category === "region_label";
+        const o: any = { id: p.id, x: num1(it.x), y: num1(it.y), style: isRegion ? "region" : "water", ns: isRegion ? "regions" : "places", label };
+        if (it.confidence !== "high") o.confidence = it.confidence;
+        return o;
+      }
+      const o: any = { id: p.id, x: num1(it.x), y: num1(it.y), category: p.category, importance: p.importance, label };
+      if (it.confidence !== "high") o.confidence = it.confidence;
+      if (p.alternate_group) {
+        o.group = p.alternate_group;
+        o.variant = p.variant;
+      }
+      return o;
+    });
+    bundleLayers.push({ id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, features });
+  }
+
+  /* variants */
+  const variants: Record<string, { options: string[]; default: string }> = {};
+  for (const it of pointItems) {
+    const g = it.f.properties.alternate_group as string | undefined;
+    if (!g) continue;
+    const v = it.f.properties.variant as string;
+    variants[g] ??= { options: [], default: "" };
+    if (!variants[g]!.options.includes(v)) variants[g]!.options.push(v);
+  }
+  for (const [g, v] of Object.entries(variants)) {
+    const def = cfg.defaultVariants[g] ?? v.options[0]!;
+    v.default = def;
+    v.options.push("all");
+  }
+
+  /* scale bar */
+  const pick = (choices: number[], unitM: number) => {
+    let best = choices[0]!;
+    for (const c of choices) if ((c * unitM) / scaleMetersPerUnit <= 220) best = c;
+    return { value: best, length: num1((best * unitM) / scaleMetersPerUnit) };
+  };
+  const km = pick(fur.scaleBar.kmChoices, 1000);
+  const mi = pick([5, 10, 20, 25, 50, 100], 1609.344);
+
+  const bundle = Bundle.parse({
+    id: cfg.id,
+    era: cfg.era,
+    viewport: cfg.viewport,
+    bounds: cfg.bounds,
+    scaleMetersPerUnit: Math.round(scaleMetersPerUnit * 10) / 10,
+    typography: cfg.typography,
+    variants,
+    furniture: {
+      title: fur.title,
+      northArrow: fur.northArrow,
+      scaleBar: { x: fur.scaleBar.x, y: fur.scaleBar.y, km, mi },
+      legend: fur.legend,
+    },
+    layers: bundleLayers,
+  });
+
+  const json = JSON.stringify(bundle);
+  const outDir = path.join(ROOT, "dist", "bundles");
+  await mkdir(outDir, { recursive: true });
+  const outFile = path.join(outDir, `${cfg.id}.bundle.json`);
+  await writeFile(outFile, json + "\n");
+
+  for (const l of bundle.layers) sizes[l.id] = "features" in l ? JSON.stringify(l.features).length : 0;
+  console.log(`  wrote ${path.relative(ROOT, outFile)}: ${(json.length / 1024).toFixed(1)} KB`);
+  console.log(
+    "  layer sizes (KB):",
+    Object.entries(sizes)
+      .map(([k, v]) => `${k}=${(v / 1024).toFixed(1)}`)
+      .join(" "),
+  );
+  console.log(`  scale: ${scaleMetersPerUnit.toFixed(1)} m/unit; labels placed: ${order.length}; collisions: ${collisions}`);
+  for (const w of warnings) console.warn(`  warning: ${w}`);
+}
+
+async function main(): Promise<void> {
+  const only = process.argv[2];
+  const dir = path.join(ROOT, "maps");
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".map.json")).sort();
+  for (const f of files) {
+    if (only && f !== `${only}.map.json`) continue;
+    await buildMap(path.join(dir, f));
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Public Domain Bible Maps (CC0)</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <aside id="sidebar" class="sidebar" aria-label="Map controls">
+        <header class="sidebar-header">
+          <h1>Bible Maps <span class="badge">CC0</span></h1>
+          <p class="subtitle">Public domain vector cartography</p>
+        </header>
+
+        <section class="control-group">
+          <label for="map-select" data-ui="ui_map">Map</label>
+          <select id="map-select"></select>
+
+          <label for="theme-select" data-ui="ui_theme">Theme</label>
+          <select id="theme-select"></select>
+
+          <label for="lang-select" data-ui="ui_language">Language</label>
+          <select id="lang-select"></select>
+        </section>
+
+        <section class="control-group">
+          <h2 data-ui="ui_layers">Layers</h2>
+          <div id="layer-list" class="checkbox-list"></div>
+        </section>
+
+        <section class="control-group">
+          <h2 data-ui="ui_hypotheses">Hypotheses</h2>
+          <label class="checkbox-row">
+            <input type="checkbox" id="uncertain-toggle" checked />
+            <span data-ui="show_uncertain">Show uncertain sites</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="strict-toggle" />
+            <span>Strict certainty (?)</span>
+          </label>
+          <div id="variant-list" class="variant-list"></div>
+        </section>
+
+        <section class="control-group exports">
+          <button id="download-svg" type="button" class="btn primary" data-ui="download_svg">
+            Download SVG
+          </button>
+          <button id="download-png" type="button" class="btn" data-ui="download_png">
+            Download PNG
+          </button>
+        </section>
+
+        <footer class="sidebar-footer">
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">
+            CC0 1.0 Universal
+          </a>
+        </footer>
+      </aside>
+
+      <main class="viewer">
+        <div class="toolbar">
+          <button id="sidebar-toggle" type="button" class="tool-btn" aria-label="Toggle controls">
+            ☰
+          </button>
+          <div class="zoom-controls">
+            <button id="zoom-out" type="button" class="tool-btn" aria-label="Zoom out">−</button>
+            <span id="zoom-level" class="zoom-level">100%</span>
+            <button id="zoom-in" type="button" class="tool-btn" aria-label="Zoom in">+</button>
+            <button id="zoom-reset" type="button" class="tool-btn" aria-label="Reset view">Reset</button>
+          </div>
+        </div>
+
+        <div id="map-stage" class="map-stage" role="img" aria-label="Interactive Bible map">
+          <div id="map-canvas" class="map-canvas"></div>
+        </div>
+
+        <div id="toast" class="toast" hidden></div>
+      </main>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

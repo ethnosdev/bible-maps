@@ -1,0 +1,25 @@
+{
+  "id": "app-light",
+  "name": "App Light",
+  "print": false,
+  "fontFamily": "'Noto Sans', 'Noto Sans Hebrew', 'Noto Sans Arabic', 'Helvetica Neue', Arial, sans-serif",
+  "background": "#cde2ee",
+  "land": { "fill": "#f7f2e7", "stroke": "#b8ae98", "strokeWidth": 0.8 },
+  "lakes": { "fill": "#cde2ee", "stroke": "#8db2c8", "strokeWidth": 0.8 },
+  "rivers": { "stroke": "#8db2c8", "strokeWidth": 1.4 },
+  "regions": {
+    "fills": ["#e9b9a3", "#f3d79f", "#c9dba4", "#a9d1c9", "#b8c6e5", "#d9bbe2", "#f0c2d0", "#d9d0a2", "#bcd8ea", "#e1caaf"],
+    "opacity": 0.5,
+    "stroke": "#9c927c",
+    "strokeWidth": 1,
+    "strokeDash": "7 4"
+  },
+  "modernBorders": { "stroke": "#a46a6a", "strokeWidth": 1, "dash": "1 3 6 3" },
+  "roads": { "stroke": "#a35a28", "strokeWidth": 2, "dash": null, "uncertainDash": "6 4" },
+  "marker": { "fill": "#2b2b2b", "stroke": "#ffffff", "strokeWidth": 1.2, "hollowFill": "#ffffff", "hollowStroke": "#2b2b2b" },
+  "mountain": { "fill": "#8a6f4d", "stroke": "#4d3c27" },
+  "label": { "fill": "#222222", "halo": "#fffdf6", "haloWidth": 3 },
+  "regionLabel": { "fill": "#5a5140", "opacity": 0.8, "letterSpacing": 3 },
+  "waterLabel": { "fill": "#3f7ea3" },
+  "ui": { "text": "#222222", "panel": "#ffffff", "panelStroke": "#b8ae98", "panelOpacity": 0.85 }
+}

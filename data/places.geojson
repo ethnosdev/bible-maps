@@ -1,0 +1,1395 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2342,
+          31.7767
+        ]
+      },
+      "properties": {
+        "id": "jerusalem",
+        "wikidata_qid": "Q1218",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Continuously attested historical location."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2061,
+          31.7044
+        ]
+      },
+      "properties": {
+        "id": "bethlehem",
+        "wikidata_qid": "Q5776",
+        "category": "town",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Birthplace of Jesus (Matt 2:1; Luke 2:4)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2978,
+          32.7021
+        ]
+      },
+      "properties": {
+        "id": "nazareth",
+        "wikidata_qid": "Q430776",
+        "category": "town",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Hometown of Jesus."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.575,
+          32.8811
+        ]
+      },
+      "properties": {
+        "id": "capernaum",
+        "wikidata_qid": "Q59174",
+        "category": "town",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tell Hum, northwest shore of the Sea of Galilee."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.4631,
+          31.8561
+        ]
+      },
+      "properties": {
+        "id": "jericho",
+        "wikidata_qid": "Q5687",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Herodian Jericho (Tulul Abu el-Alayiq), south of the OT site."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.8923,
+          32.5011
+        ]
+      },
+      "properties": {
+        "id": "caesarea",
+        "wikidata_qid": "Q319242",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Caesarea Maritima, Roman administrative capital of Judea."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.6939,
+          33.2472
+        ]
+      },
+      "properties": {
+        "id": "caesarea_philippi",
+        "wikidata_qid": "Q606295",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Banias, at the foot of Mount Hermon."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.5247,
+          32.7897
+        ]
+      },
+      "properties": {
+        "id": "tiberias",
+        "wikidata_qid": "Q151920",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Founded by Herod Antipas c. AD 20."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2838,
+          32.7541
+        ]
+      },
+      "properties": {
+        "id": "sepphoris",
+        "wikidata_qid": "Q1132798",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Galilean capital before Tiberias."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.35,
+          32.75
+        ]
+      },
+      "properties": {
+        "id": "cana",
+        "wikidata_qid": "Q2633158",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "traditional",
+        "source": "wikidata-cc0",
+        "notes": "Traditional site is Kafr Kanna; Khirbet Qana (about 32.85, 35.30) is a leading alternative."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2613,
+          31.7714
+        ]
+      },
+      "properties": {
+        "id": "bethany",
+        "wikidata_qid": "Q831190",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Home of Mary, Martha and Lazarus (modern al-Eizariya)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.6305,
+          32.91
+        ]
+      },
+      "properties": {
+        "id": "bethsaida",
+        "wikidata_qid": "Q501773",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "wikidata-cc0",
+        "notes": "Most widely accepted identification is et-Tell; el-Araj is an alternative."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.5639,
+          32.9114
+        ]
+      },
+      "properties": {
+        "id": "chorazin",
+        "wikidata_qid": "Q2456076",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Khirbet Karazeh."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.5075,
+          32.8392
+        ]
+      },
+      "properties": {
+        "id": "magdala",
+        "wikidata_qid": "Q4880851",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Home of Mary Magdalene; excavated first-century town."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.35,
+          32.6333
+        ]
+      },
+      "properties": {
+        "id": "nain",
+        "wikidata_qid": "Q934904",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "wikidata-cc0",
+        "notes": "Luke 7:11; modern Nein."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.195,
+          32.2764
+        ]
+      },
+      "properties": {
+        "id": "sebaste",
+        "wikidata_qid": "Q1757438",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Herod's rebuilt Samaria."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.288,
+          32.224
+        ]
+      },
+      "properties": {
+        "id": "sychar",
+        "wikidata_qid": "Q1651088",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0",
+        "notes": "John 4:5; near Jacob's well. Identified with Askar or Tell Balata (Shechem)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.7531,
+          32.0522
+        ]
+      },
+      "properties": {
+        "id": "joppa",
+        "wikidata_qid": "Q180294",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Port city; Peter and Tabitha (Acts 9)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.9,
+          31.95
+        ]
+      },
+      "properties": {
+        "id": "lydda",
+        "wikidata_qid": "Q207540",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Acts 9:32-35."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.9304,
+          32.105
+        ]
+      },
+      "properties": {
+        "id": "antipatris",
+        "wikidata_qid": "Q682612",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "wikidata-cc0",
+        "notes": "Acts 23:31."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.7333,
+          31.8833
+        ]
+      },
+      "properties": {
+        "id": "jamnia",
+        "wikidata_qid": "Q167677",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Yavne."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.6503,
+          31.7978
+        ]
+      },
+      "properties": {
+        "id": "azotus",
+        "wikidata_qid": "Q171639",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Acts 8:40; Hellenistic name of Ashdod."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.5664,
+          31.6658
+        ]
+      },
+      "properties": {
+        "id": "ashkelon",
+        "wikidata_qid": "Q60956",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Birthplace of Herod the Great's family tradition; coastal city."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.4597,
+          31.5075
+        ]
+      },
+      "properties": {
+        "id": "gaza",
+        "wikidata_qid": "Q47492",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Acts 8:26."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.7867,
+          31.2522
+        ]
+      },
+      "properties": {
+        "id": "beersheba",
+        "wikidata_qid": "Q41843",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Southern boundary of the land."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.0986,
+          31.535
+        ]
+      },
+      "properties": {
+        "id": "hebron",
+        "wikidata_qid": "Q168225",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Idumean city in the first century."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3539,
+          31.3156
+        ]
+      },
+      "properties": {
+        "id": "masada",
+        "wikidata_qid": "Q186312",
+        "category": "site",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Herodian fortress."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2414,
+          31.6658
+        ]
+      },
+      "properties": {
+        "id": "herodium",
+        "wikidata_qid": "Q913099",
+        "category": "site",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Herodian fortress-palace."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.6242,
+          31.5675
+        ]
+      },
+      "properties": {
+        "id": "machaerus",
+        "wikidata_qid": "Q1549278",
+        "category": "site",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Traditional site of John the Baptist's execution."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.4599,
+          31.7419
+        ]
+      },
+      "properties": {
+        "id": "qumran",
+        "wikidata_qid": "Q223399",
+        "category": "site",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Settlement associated with the Dead Sea Scrolls."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3003,
+          31.9544
+        ]
+      },
+      "properties": {
+        "id": "ephraim",
+        "wikidata_qid": "Q931667",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "wikidata-cc0",
+        "notes": "John 11:54; commonly identified with et-Taiyiba."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.5503,
+          31.8372
+        ]
+      },
+      "properties": {
+        "id": "bethany_beyond_jordan",
+        "wikidata_qid": "Q12193567",
+        "category": "site",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "wikidata-cc0",
+        "notes": "John 1:28; traditional baptism site (Wadi al-Kharrar / Al-Maghtas)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.6778,
+          32.6555
+        ]
+      },
+      "properties": {
+        "id": "gadara",
+        "wikidata_qid": "Q56322109",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Decapolis city."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.8914,
+          32.2723
+        ]
+      },
+      "properties": {
+        "id": "gerasa",
+        "wikidata_qid": "Q31565",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Decapolis city."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.9333,
+          31.95
+        ]
+      },
+      "properties": {
+        "id": "philadelphia",
+        "wikidata_qid": "Q3805",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Decapolis city (modern Amman)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.4989,
+          32.4961
+        ]
+      },
+      "properties": {
+        "id": "scythopolis",
+        "wikidata_qid": "Q152368",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Only Decapolis city west of the Jordan."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.6167,
+          32.45
+        ]
+      },
+      "properties": {
+        "id": "pella",
+        "wikidata_qid": "Q167993",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Decapolis city."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.6594,
+          32.7789
+        ]
+      },
+      "properties": {
+        "id": "hippos",
+        "wikidata_qid": "Q1620075",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Decapolis city on the east shore of the Sea of Galilee."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.2919,
+          33.5131
+        ]
+      },
+      "properties": {
+        "id": "damascus",
+        "wikidata_qid": "Q3766",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Acts 9."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2,
+          33.2667
+        ]
+      },
+      "properties": {
+        "id": "tyre",
+        "wikidata_qid": "Q82070",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Phoenician port."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3758,
+          33.5606
+        ]
+      },
+      "properties": {
+        "id": "sidon",
+        "wikidata_qid": "Q163490",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Phoenician port."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.0839,
+          32.9261
+        ]
+      },
+      "properties": {
+        "id": "ptolemais",
+        "wikidata_qid": "Q126084",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Acts 21:7; modern Acre."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.1369,
+          31.8399
+        ]
+      },
+      "properties": {
+        "id": "emmaus_qubeibeh",
+        "wikidata_qid": "Q6041947",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "traditional",
+        "source": "wikidata-cc0",
+        "alternate_group": "emmaus",
+        "variant": "qubeibeh",
+        "notes": "Luke 24:13; Crusader-era tradition. About 60 stadia from Jerusalem."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.9895,
+          31.8393
+        ]
+      },
+      "properties": {
+        "id": "emmaus_nicopolis",
+        "wikidata_qid": "Q847246",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "disputed",
+        "source": "wikidata-cc0",
+        "alternate_group": "emmaus",
+        "variant": "nicopolis",
+        "notes": "Luke 24:13; early patristic identification (Imwas). Far more than 60 stadia from Jerusalem."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.1685,
+          31.7939
+        ]
+      },
+      "properties": {
+        "id": "emmaus_motza",
+        "wikidata_qid": "Q2916387",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "disputed",
+        "source": "wikidata-cc0",
+        "alternate_group": "emmaus",
+        "variant": "motza",
+        "notes": "Luke 24:13; Roman Colonia Amosa, proposed due to distance."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3929,
+          32.6863
+        ]
+      },
+      "properties": {
+        "id": "mount_tabor",
+        "wikidata_qid": "Q193785",
+        "category": "mountain",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "traditional",
+        "source": "wikidata-cc0",
+        "alternate_group": "transfiguration",
+        "variant": "tabor",
+        "notes": "Traditional Mount of Transfiguration."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.85,
+          33.4
+        ]
+      },
+      "properties": {
+        "id": "mount_hermon",
+        "wikidata_qid": "Q215471",
+        "category": "mountain",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "disputed",
+        "source": "wikidata-cc0",
+        "alternate_group": "transfiguration",
+        "variant": "hermon",
+        "notes": "Alternative proposal for the Mount of Transfiguration (Mark 9:2)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.043,
+          32.743
+        ]
+      },
+      "properties": {
+        "id": "mount_carmel",
+        "wikidata_qid": "Q185318",
+        "category": "mountain",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.2728,
+          32.1994
+        ]
+      },
+      "properties": {
+        "id": "mount_gerizim",
+        "wikidata_qid": "Q1288751",
+        "category": "mountain",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "John 4:20; Samaritan holy mountain."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.7,
+          32.83
+        ]
+      },
+      "properties": {
+        "id": "sea_of_galilee",
+        "wikidata_qid": "Q126982",
+        "category": "water_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0",
+        "notes": "Also called Lake of Gennesaret and Sea of Tiberias."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.48,
+          31.5
+        ]
+      },
+      "properties": {
+        "id": "dead_sea",
+        "wikidata_qid": "Q23883",
+        "category": "water_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0",
+        "notes": "Also called the Salt Sea."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.25,
+          32.3
+        ]
+      },
+      "properties": {
+        "id": "mediterranean_sea",
+        "wikidata_qid": "Q4918",
+        "category": "water_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0",
+        "notes": "Called the Great Sea in the Old Testament."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.555,
+          32.08
+        ]
+      },
+      "properties": {
+        "id": "jordan_river",
+        "wikidata_qid": "Q40059",
+        "category": "water_label",
+        "importance": 2,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.3,
+          32.95
+        ]
+      },
+      "properties": {
+        "id": "galilee",
+        "wikidata_qid": "Q83241",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0",
+        "notes": "Approximate Herodian-era extent."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.18,
+          32.25
+        ]
+      },
+      "properties": {
+        "id": "samaria",
+        "wikidata_qid": "Q1294629",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.05,
+          31.8
+        ]
+      },
+      "properties": {
+        "id": "judea",
+        "wikidata_qid": "Q104028",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.05,
+          31.3
+        ]
+      },
+      "properties": {
+        "id": "idumea",
+        "wikidata_qid": "Q208475",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.7,
+          32.1
+        ]
+      },
+      "properties": {
+        "id": "perea",
+        "wikidata_qid": "Q1055740",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0",
+        "notes": "Territory of Herod Antipas east of the Jordan."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.9,
+          32.55
+        ]
+      },
+      "properties": {
+        "id": "decapolis",
+        "wikidata_qid": "Q823244",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "disputed",
+        "source": "original-cc0",
+        "notes": "A league of cities, not a contiguous province; boundaries are schematic."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.25,
+          33.38
+        ]
+      },
+      "properties": {
+        "id": "phoenicia",
+        "wikidata_qid": "Q41642",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.95,
+          33.13
+        ]
+      },
+      "properties": {
+        "id": "gaulanitis",
+        "wikidata_qid": "Q83210",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0",
+        "notes": "Part of Philip's tetrarchy."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.95,
+          31.25
+        ]
+      },
+      "properties": {
+        "id": "nabatea",
+        "wikidata_qid": "Q11029653",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0",
+        "notes": "Nabatean kingdom; boundaries are schematic."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.05,
+          33.57
+        ]
+      },
+      "properties": {
+        "id": "syria",
+        "wikidata_qid": "Q207118",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0",
+        "notes": "Roman province of Syria."
+      }
+    }
+  ]
+}

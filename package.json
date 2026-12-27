@@ -10,7 +10,16 @@
   },
   "scripts": {
     "fetch:physical": "tsx scripts/fetch-physical.ts",
+    "fetch:i18n": "tsx scripts/fetch-wikidata-i18n.ts",
     "validate": "tsx scripts/validate.ts",
+    "build:bundles": "tsx scripts/build-bundles.ts",
+    "render:svg": "tsx scripts/render-svg.ts",
+    "export:print": "tsx scripts/export-print.ts",
+    "build": "npm run build:bundles && npm run render:svg && npm run sync:assets",
+    "sync:assets": "tsx scripts/sync-assets.ts",
+    "dev": "npm run sync:assets && vite",
+    "build:web": "npm run sync:assets && vite build",
+    "preview:web": "vite preview",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -23,6 +32,7 @@
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }

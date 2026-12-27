@@ -1,0 +1,219 @@
+/**
+ * Shared Zod schemas and types for map configs, themes, i18n files and compiled bundles.
+ * The bundle format is the contract consumed by the SVG renderer, the web demo and the
+ * Flutter package. See PROJECT_SPEC.md section 6 and docs/BUNDLE_FORMAT.md.
+ */
+import { z } from "zod";
+
+export const Confidence = z.enum(["high", "moderate", "disputed", "traditional"]);
+export type Confidence = z.infer<typeof Confidence>;
+
+/* ------------------------------ map config ------------------------------ */
+
+const LayerFilter = z
+  .object({
+    categories: z.array(z.string()).optional(),
+    minImportance: z.number().int().optional(),
+    maxImportance: z.number().int().optional(),
+  })
+  .strict();
+
+const LabelOverride = z
+  .object({
+    anchor: z.enum(["start", "middle", "end"]).optional(),
+    dx: z.number().default(0),
+    dy: z.number().default(0),
+  })
+  .strict();
+
+export const MapConfig = z
+  .object({
+    id: z.string(),
+    era: z.string(),
+    viewport: z.object({ width: z.number().positive(), height: z.number().positive() }),
+    bounds: z.object({ west: z.number(), east: z.number(), south: z.number(), north: z.number() }),
+    projection: z.object({
+      type: z.literal("conicConformal"),
+      parallels: z.tuple([z.number(), z.number()]),
+      rotate: z.tuple([z.number(), z.number()]),
+    }),
+    simplification: z.object({
+      coastline_percent: z.number().min(1).max(100),
+      rivers_percent: z.number().min(1).max(100),
+      lakes_percent: z.number().min(1).max(100),
+      borders_percent: z.number().min(1).max(100),
+    }),
+    typography: z.object({
+      place: z.object({ "1": z.number(), "2": z.number(), "3": z.number() }),
+      region: z.number(),
+      water: z.number(),
+      /** Marker radius in viewport units by place importance. */
+      marker: z.object({ "1": z.number(), "2": z.number(), "3": z.number() }),
+    }),
+    layers: z.array(
+      z.object({
+        id: z.string(),
+        type: z.enum(["background", "polygon", "line", "point", "label"]),
+        source: z.string().nullable().optional(),
+        filter: LayerFilter.optional(),
+        transform: z.enum(["innerlines"]).optional(),
+        clipToLand: z.boolean().optional(),
+        defaultVisible: z.boolean(),
+        future: z.boolean().optional(),
+      }),
+    ),
+    defaultVariants: z.record(z.string(), z.string()).default({}),
+    labelOverrides: z.record(z.string(), LabelOverride).default({}),
+    furniture: z.object({
+      title: z.object({ x: z.number(), y: z.number() }),
+      northArrow: z.object({ x: z.number(), y: z.number() }),
+      scaleBar: z.object({ x: z.number(), y: z.number(), kmChoices: z.array(z.number()) }),
+      legend: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
+    }),
+  })
+  .strict();
+export type MapConfig = z.infer<typeof MapConfig>;
+
+/* --------------------------------- theme -------------------------------- */
+
+const Stroke = z.object({ stroke: z.string(), strokeWidth: z.number() });
+export const Theme = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    print: z.boolean(),
+    fontFamily: z.string(),
+    background: z.string(),
+    land: Stroke.extend({ fill: z.string() }),
+    lakes: Stroke.extend({ fill: z.string() }),
+    rivers: Stroke,
+    regions: Stroke.extend({
+      fills: z.array(z.string()).min(1),
+      patterns: z.array(z.enum(["none", "dots", "hatch45", "hatch135", "cross"])).optional(),
+      opacity: z.number(),
+      strokeDash: z.string(),
+    }),
+    modernBorders: Stroke.extend({ dash: z.string() }),
+    roads: Stroke.extend({ dash: z.string().nullable(), uncertainDash: z.string() }),
+    marker: z.object({
+      fill: z.string(),
+      stroke: z.string(),
+      strokeWidth: z.number(),
+      hollowFill: z.string(),
+      hollowStroke: z.string(),
+    }),
+    mountain: z.object({ fill: z.string(), stroke: z.string() }),
+    label: z.object({ fill: z.string(), halo: z.string(), haloWidth: z.number() }),
+    regionLabel: z.object({ fill: z.string(), opacity: z.number(), letterSpacing: z.number() }),
+    waterLabel: z.object({ fill: z.string() }),
+    ui: z.object({ text: z.string(), panel: z.string(), panelStroke: z.string(), panelOpacity: z.number() }),
+  })
+  .strict();
+export type Theme = z.infer<typeof Theme>;
+
+/* --------------------------------- i18n --------------------------------- */
+
+const NameEntry = z.union([
+  z.string(),
+  z.object({ default: z.string(), eras: z.record(z.string(), z.string()).optional() }).strict(),
+]);
+export type NameEntry = z.infer<typeof NameEntry>;
+
+export const I18n = z
+  .object({
+    _meta: z.object({
+      lang: z.string(),
+      dir: z.enum(["ltr", "rtl"]),
+      name: z.string(),
+      /** Place ids that had no translation and fell back to English. */
+      fallback: z.array(z.string()).optional(),
+    }),
+    maps: z.record(z.string(), z.object({ title: z.string() })),
+    places: z.record(z.string(), NameEntry),
+    regions: z.record(z.string(), NameEntry),
+    ui: z.record(z.string(), z.string()),
+  })
+  .strict();
+export type I18n = z.infer<typeof I18n>;
+
+/** Resolve a display name, honoring era-specific overrides. */
+export function resolveName(entry: NameEntry | undefined, era?: string): string | undefined {
+  if (entry === undefined) return undefined;
+  if (typeof entry === "string") return entry;
+  return (era && entry.eras?.[era]) || entry.default;
+}
+
+/* -------------------------------- bundle -------------------------------- */
+
+export const Anchor = z.enum(["start", "middle", "end"]);
+export type Anchor = z.infer<typeof Anchor>;
+
+const LabelPos = z.object({ x: z.number(), y: z.number(), anchor: Anchor });
+export type LabelPos = z.infer<typeof LabelPos>;
+
+const PolygonFeature = z.object({
+  id: z.string(),
+  d: z.string(),
+  confidence: Confidence.optional(),
+  fillIndex: z.number().int().optional(),
+});
+const LineFeature = z.object({
+  id: z.string(),
+  d: z.string(),
+  confidence: Confidence.optional(),
+  group: z.string().optional(),
+});
+const PointFeature = z.object({
+  id: z.string(),
+  x: z.number(),
+  y: z.number(),
+  category: z.string(),
+  importance: z.number().int(),
+  confidence: Confidence.optional(),
+  group: z.string().optional(),
+  variant: z.string().optional(),
+  label: LabelPos,
+});
+const LabelFeature = z.object({
+  id: z.string(),
+  x: z.number(),
+  y: z.number(),
+  style: z.enum(["region", "water"]),
+  /** i18n namespace holding this feature's name. */
+  ns: z.enum(["places", "regions"]),
+  confidence: Confidence.optional(),
+  label: LabelPos,
+});
+
+export const Bundle = z
+  .object({
+    id: z.string(),
+    era: z.string(),
+    viewport: z.object({ width: z.number(), height: z.number() }),
+    bounds: z.object({ west: z.number(), east: z.number(), south: z.number(), north: z.number() }),
+    scaleMetersPerUnit: z.number().positive(),
+    typography: MapConfig.shape.typography,
+    variants: z.record(z.string(), z.object({ options: z.array(z.string()), default: z.string() })),
+    furniture: z.object({
+      title: z.object({ x: z.number(), y: z.number() }),
+      northArrow: z.object({ x: z.number(), y: z.number() }),
+      scaleBar: z.object({
+        x: z.number(),
+        y: z.number(),
+        km: z.object({ value: z.number(), length: z.number() }),
+        mi: z.object({ value: z.number(), length: z.number() }),
+      }),
+      legend: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
+    }),
+    layers: z.array(
+      z.discriminatedUnion("kind", [
+        z.object({ id: z.string(), kind: z.literal("background"), defaultVisible: z.boolean() }),
+        z.object({ id: z.string(), kind: z.literal("polygon"), defaultVisible: z.boolean(), future: z.boolean().optional(), features: z.array(PolygonFeature) }),
+        z.object({ id: z.string(), kind: z.literal("line"), defaultVisible: z.boolean(), features: z.array(LineFeature) }),
+        z.object({ id: z.string(), kind: z.literal("point"), defaultVisible: z.boolean(), features: z.array(PointFeature) }),
+        z.object({ id: z.string(), kind: z.literal("label"), defaultVisible: z.boolean(), features: z.array(LabelFeature) }),
+      ]),
+    ),
+  })
+  .strict();
+export type Bundle = z.infer<typeof Bundle>;

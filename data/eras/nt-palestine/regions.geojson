@@ -1,0 +1,581 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        34,
+        33.7
+       ],
+       [
+        35.6,
+        33.7
+       ],
+       [
+        35.6,
+        33.45
+       ],
+       [
+        35.52,
+        33.2
+       ],
+       [
+        35.4,
+        33.08
+       ],
+       [
+        35.2,
+        33.04
+       ],
+       [
+        34,
+        33.04
+       ],
+       [
+        34,
+        33.7
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "phoenicia",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 0,
+    "notes": "Territory of Tyre and Sidon; schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        34,
+        33.04
+       ],
+       [
+        35.2,
+        33.04
+       ],
+       [
+        35.4,
+        33.08
+       ],
+       [
+        35.52,
+        33.2
+       ],
+       [
+        35.6,
+        33.12
+       ],
+       [
+        35.6,
+        32.72
+       ],
+       [
+        35.58,
+        32.55
+       ],
+       [
+        35.2,
+        32.55
+       ],
+       [
+        34,
+        32.55
+       ],
+       [
+        34,
+        33.04
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "galilee",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 1,
+    "notes": "Herod Antipas's Galilee; schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        35.6,
+        33.12
+       ],
+       [
+        35.52,
+        33.2
+       ],
+       [
+        35.6,
+        33.45
+       ],
+       [
+        36.5,
+        33.45
+       ],
+       [
+        36.5,
+        32.88
+       ],
+       [
+        35.6,
+        32.88
+       ],
+       [
+        35.6,
+        33.12
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "gaulanitis",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 2,
+    "notes": "Philip's tetrarchy (Gaulanitis, Iturea); schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        35.6,
+        33.7
+       ],
+       [
+        36.7,
+        33.7
+       ],
+       [
+        36.7,
+        33.45
+       ],
+       [
+        35.6,
+        33.45
+       ],
+       [
+        35.6,
+        33.7
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "syria",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 3,
+    "notes": "Roman province of Syria; schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        35,
+        32.55
+       ],
+       [
+        35.38,
+        32.55
+       ],
+       [
+        35.38,
+        32.38
+       ],
+       [
+        35.52,
+        32.36
+       ],
+       [
+        35.56,
+        32.2
+       ],
+       [
+        35.56,
+        32
+       ],
+       [
+        35.48,
+        32.05
+       ],
+       [
+        35.3,
+        32
+       ],
+       [
+        35,
+        32
+       ],
+       [
+        35,
+        32.55
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "samaria",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 4,
+    "notes": "Hill country between Galilee and Judea; schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        34,
+        32.55
+       ],
+       [
+        35,
+        32.55
+       ],
+       [
+        35,
+        32
+       ],
+       [
+        35.3,
+        32
+       ],
+       [
+        35.48,
+        32.05
+       ],
+       [
+        35.56,
+        32
+       ],
+       [
+        35.56,
+        31.77
+       ],
+       [
+        35.42,
+        31.55
+       ],
+       [
+        34.6,
+        31.55
+       ],
+       [
+        34.6,
+        31.05
+       ],
+       [
+        34,
+        31.05
+       ],
+       [
+        34,
+        32.55
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "judea",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 5,
+    "notes": "Judea including the coastal plain; schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        34.6,
+        31.55
+       ],
+       [
+        35.42,
+        31.55
+       ],
+       [
+        35.45,
+        31.05
+       ],
+       [
+        34.6,
+        31.05
+       ],
+       [
+        34.6,
+        31.55
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "idumea",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 6,
+    "notes": "Idumea (Edom); schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        35.58,
+        32.45
+       ],
+       [
+        35.73,
+        32.4
+       ],
+       [
+        35.82,
+        32.15
+       ],
+       [
+        35.82,
+        31.85
+       ],
+       [
+        35.8,
+        31.47
+       ],
+       [
+        35.55,
+        31.47
+       ],
+       [
+        35.58,
+        31.75
+       ],
+       [
+        35.56,
+        32
+       ],
+       [
+        35.56,
+        32.2
+       ],
+       [
+        35.58,
+        32.45
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "perea",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 7,
+    "notes": "Perea, east of the Jordan; schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        35.6,
+        32.88
+       ],
+       [
+        36.5,
+        32.88
+       ],
+       [
+        36.5,
+        31.85
+       ],
+       [
+        35.82,
+        31.85
+       ],
+       [
+        35.82,
+        32.15
+       ],
+       [
+        35.73,
+        32.4
+       ],
+       [
+        35.58,
+        32.45
+       ],
+       [
+        35.58,
+        32.55
+       ],
+       [
+        35.6,
+        32.72
+       ],
+       [
+        35.6,
+        32.88
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        35.38,
+        32.55
+       ],
+       [
+        35.58,
+        32.55
+       ],
+       [
+        35.58,
+        32.36
+       ],
+       [
+        35.52,
+        32.36
+       ],
+       [
+        35.38,
+        32.38
+       ],
+       [
+        35.38,
+        32.55
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "decapolis",
+    "layer": "regions",
+    "confidence": "disputed",
+    "source": "original-cc0",
+    "fill_index": 8,
+    "notes": "League of cities, not a contiguous province; strongly schematic."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        34,
+        31.05
+       ],
+       [
+        34.6,
+        31.05
+       ],
+       [
+        35.45,
+        31.05
+       ],
+       [
+        35.55,
+        31.47
+       ],
+       [
+        35.8,
+        31.47
+       ],
+       [
+        35.82,
+        31.85
+       ],
+       [
+        36.7,
+        31.85
+       ],
+       [
+        36.7,
+        30.5
+       ],
+       [
+        34,
+        30.5
+       ],
+       [
+        34,
+        31.05
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "nabatea",
+    "layer": "regions",
+    "confidence": "moderate",
+    "source": "original-cc0",
+    "fill_index": 9,
+    "notes": "Nabatean kingdom; schematic."
+   }
+  }
+ ]
+}

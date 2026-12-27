@@ -9,6 +9,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { Bundle, I18n, MapConfig, Theme } from "./lib/schemas.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -163,9 +164,32 @@ async function checkBudgets(): Promise<void> {
   }
 }
 
+async function checkJsonDir(dir: string, ext: string, schema: z.ZodTypeAny): Promise<void> {
+  for (const file of await walk(dir, ext)) {
+    checked++;
+    let json: unknown;
+    try {
+      json = JSON.parse(await readFile(file, "utf8"));
+    } catch (e) {
+      fail(`${rel(file)}: invalid JSON (${(e as Error).message})`);
+      continue;
+    }
+    const parsed = schema.safeParse(json);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues.slice(0, 5)) {
+        fail(`${rel(file)}: ${issue.path.join(".")}: ${issue.message}`);
+      }
+    }
+  }
+}
+
 async function main(): Promise<void> {
   await checkRequiredFiles();
   await checkGeoJson();
+  await checkJsonDir(path.join(ROOT, "maps"), ".map.json", MapConfig);
+  await checkJsonDir(path.join(ROOT, "themes"), ".json", Theme);
+  await checkJsonDir(path.join(ROOT, "i18n"), ".json", I18n);
+  await checkJsonDir(path.join(ROOT, "dist", "bundles"), ".bundle.json", Bundle);
   await checkProvenance();
   await checkBudgets();
 
@@ -175,7 +199,7 @@ async function main(): Promise<void> {
     console.error(`\nValidation FAILED with ${errors.length} error(s).`);
     process.exit(1);
   }
-  console.log(`Validation passed (${checked} GeoJSON files checked).`);
+  console.log(`Validation passed (${checked} data/config/bundle files checked).`);
 }
 
 main().catch((err) => {

@@ -6,12 +6,29 @@ See [PROJECT_SPEC.md](PROJECT_SPEC.md) for the full design and phased plan, and 
 
 ## Status
 
-Phase 0: repository scaffolding and physical data pipeline.
+Phase 1 complete: **`nt-palestine` (Palestine in the Time of Jesus)** vertical slice with Wikidata-verified places, 4 themes × 4 languages (`en`, `es`, `he`, `ar`), SVG/PNG/PDF exports, interactive web demo, and Flutter widget package.
 
 ## Commands
 
 ```sh
 npm install
 npm run fetch:physical   # download Natural Earth 1:10m data and build data/physical/*.geojson
-npm run validate         # schema, CC0 source allowlist and file-size checks
+npm run fetch:i18n       # bootstrap missing translations from Wikidata QIDs (CC0)
+npm run build            # compile bundles, render SVGs and sync consumer assets
+npm run export:print     # export 300-DPI PNG and vector PDF via Playwright/Chromium
+npm run dev              # start the interactive static web demo
+npm run build:web        # build the static web demo into web-demo/dist/
+npm run validate         # Zod schemas, CC0 allowlist, provenance and size budgets
+npm run typecheck        # TypeScript check
 ```
+
+## Layout
+
+- `data/` — canonical GeoJSON (Natural Earth 1:10m physical layers, `places.geojson`, era layers)
+- `i18n/` — decoupled translations (`en`, `es`, `he`, `ar`) with era-specific override support
+- `maps/` — declarative map configs (`nt-palestine.map.json`)
+- `themes/` — `app-light`, `app-dark`, `print-color`, `print-bw`
+- `scripts/` — build, fetch, validation and rendering pipeline (`scripts/lib/render.ts` is shared with the web demo)
+- `web-demo/` — static Vite + TypeScript viewer and SVG/PNG exporter
+- `packages/flutter_bible_maps/` — zero-dependency Flutter `CustomPainter` package and example app
+- `dist/` — compiled bundles (`dist/bundles/`) and SVGs (`dist/svg/`); print PNGs/PDFs are generated into `dist/png/` and `dist/pdf/` (gitignored)
