@@ -236,13 +236,15 @@ class BibleMapTextCache {
               f.confidence == BibleMapConfidence.moderate) {
             text = '$text ${uncertainQuestionMark(translations.lang)}';
           }
+          final isCapital = layer.role == 'capital';
           entries['point:${layer.id}:${f.id}'] = layout(
             text,
-            fontSize: ty.placeSize(f.importance),
+            fontSize: isCapital ? ty.placeSize(1) : ty.placeSize(f.importance),
             color: theme.labelFill,
             haloColor: theme.labelHalo,
             haloWidth: theme.labelHaloWidth,
-            fontWeight: f.importance == 1 ? FontWeight.w700 : FontWeight.w400,
+            fontWeight:
+                (isCapital || f.importance == 1) ? FontWeight.w700 : FontWeight.w400,
             fontStyle: (hollow && !rtl) ? FontStyle.italic : FontStyle.normal,
             twoLine: f.label.twoLine,
           );
@@ -337,6 +339,23 @@ class BibleMapTextCache {
 
 Color _withAlpha(Color color, double opacity) =>
     color.withAlpha((opacity.clamp(0.0, 1.0) * 255).round());
+
+Path _starPath(double cx, double cy, double outerR, double innerR) {
+  final path = Path();
+  for (var i = 0; i < 10; i++) {
+    final angle = (-90 + i * 36) * math.pi / 180.0;
+    final r = i.isEven ? outerR : innerR;
+    final px = cx + math.cos(angle) * r;
+    final py = cy + math.sin(angle) * r;
+    if (i == 0) {
+      path.moveTo(px, py);
+    } else {
+      path.lineTo(px, py);
+    }
+  }
+  path.close();
+  return path;
+}
 
 /// Renders a [CompiledBibleMap] onto a Flutter [Canvas] in its native viewport
 /// coordinates (e.g. `1000 x 1250`).
@@ -505,7 +524,7 @@ class BibleMapPainter extends CustomPainter {
         );
         final strokePaint = Paint()
           ..color = stroke
-          ..strokeWidth = 1.5
+          ..strokeWidth = emp?.strokeWidth ?? 1.5
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke;
         _drawDashedPath(canvas, path, strokePaint, emp?.dash ?? const []);
@@ -722,7 +741,28 @@ class BibleMapPainter extends CustomPainter {
       final hollow = f.confidence.isUncertain;
       final center = Offset(f.x, f.y);
 
-      if (layer.role == 'refuge') {
+      if (layer.role == 'capital') {
+        final star = _starPath(
+          f.x,
+          f.y,
+          ty.markerRadius(1) * 1.6,
+          ty.markerRadius(1) * 0.69,
+        );
+        canvas.drawPath(
+          star,
+          Paint()
+            ..color = hollow ? theme.markerHollowFill : theme.markerFill
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawPath(
+          star,
+          Paint()
+            ..color = hollow ? theme.markerHollowStroke : theme.markerStroke
+            ..strokeWidth = hollow ? 1.6 : 1.1
+            ..strokeJoin = StrokeJoin.round
+            ..style = PaintingStyle.stroke,
+        );
+      } else if (layer.role == 'refuge') {
         final outerR = r + 2.6;
         final innerR = math.max(1.8, r * 0.65);
         final ringColor = hollow ? theme.markerHollowStroke : theme.markerFill;
@@ -983,6 +1023,24 @@ class BibleMapPainter extends CustomPainter {
     final lg = f.legendRect;
     void Function(double, double) symbolDrawer(BibleMapLegendItem item) {
       switch (item.symbol) {
+        case 'capital':
+          return (cx, cy) {
+            final star = _starPath(
+              cx,
+              cy,
+              ty.markerRadius(1) * 1.45,
+              ty.markerRadius(1) * 0.62,
+            );
+            canvas.drawPath(star, Paint()..color = theme.markerFill);
+            canvas.drawPath(
+              star,
+              Paint()
+                ..color = theme.markerStroke
+                ..strokeWidth = 1.0
+                ..strokeJoin = StrokeJoin.round
+                ..style = PaintingStyle.stroke,
+            );
+          };
         case 'city':
           return (cx, cy) {
             final c = Offset(cx, cy);

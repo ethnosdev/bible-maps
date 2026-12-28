@@ -1,0 +1,227 @@
+{
+  "id": "monarchy",
+  "era": "monarchy",
+  "viewport": {
+    "width": 1000,
+    "height": 1250
+  },
+  "bounds": {
+    "west": 33.8,
+    "east": 36.7,
+    "south": 30.25,
+    "north": 33.75
+  },
+  "projection": {
+    "type": "conicConformal",
+    "parallels": [31.0, 33.2],
+    "rotate": [-35.25, 0]
+  },
+  "simplification": {
+    "coastline_percent": 100,
+    "rivers_percent": 100,
+    "lakes_percent": 100,
+    "borders_percent": 50,
+    "smooth_coastline": false
+  },
+  "typography": {
+    "place": {
+      "1": 14,
+      "2": 12.5,
+      "3": 11
+    },
+    "region": 14.5,
+    "water": 13.5,
+    "marker": {
+      "1": 4.5,
+      "2": 3.5,
+      "3": 2.8
+    }
+  },
+  "qc": {
+    "requireFullRegionCoverage": false,
+    "checkRegionOverlaps": true,
+    "checkRegionLabelContainment": true,
+    "regionLabelAllowOffshoreIds": [],
+    "checkOffshoreRiverEnds": true,
+    "clipRiversToLand": false
+  },
+  "legendItems": [
+    { "key": "legend_capital", "symbol": "capital" },
+    { "key": "legend_city", "symbol": "city" },
+    { "key": "legend_town", "symbol": "town" },
+    { "key": "legend_site", "symbol": "site" },
+    { "key": "legend_mountain", "symbol": "mountain" },
+    { "key": "legend_uncertain", "symbol": "uncertain" },
+    { "key": "legend_river", "symbol": "river" },
+    { "key": "legend_united_monarchy", "symbol": "empire", "group": "united_monarchy" },
+    { "key": "legend_kingdom_border", "symbol": "region_border" }
+  ],
+  "layers": [
+    { "id": "water_bg", "type": "background", "defaultVisible": true },
+    { "id": "land", "type": "polygon", "source": "physical/land-levant-pd.geojson", "defaultVisible": true },
+    { "id": "terrain", "type": "polygon", "source": null, "defaultVisible": false, "future": true },
+    {
+      "id": "regions",
+      "type": "polygon",
+      "role": "regions",
+      "source": "eras/monarchy/regions.geojson",
+      "clipToLand": true,
+      "includeOuterLandBorders": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "united_monarchy",
+      "type": "polygon",
+      "role": "empire",
+      "source": "eras/monarchy/united-monarchy.geojson",
+      "clipToLand": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "rivers",
+      "type": "line",
+      "source": "physical/rivers-10m.geojson",
+      "defaultVisible": true
+    },
+    {
+      "id": "water",
+      "type": "polygon",
+      "source": "physical/lakes-ancient.geojson",
+      "defaultVisible": true
+    },
+    {
+      "id": "modern_borders",
+      "type": "line",
+      "source": "physical/modern-borders.geojson",
+      "transform": "innerlines",
+      "defaultVisible": false
+    },
+    {
+      "id": "region_labels",
+      "type": "label",
+      "source": "places.geojson",
+      "filter": { "categories": ["region_label"] },
+      "defaultVisible": true
+    },
+    {
+      "id": "water_labels",
+      "type": "label",
+      "source": "places.geojson",
+      "filter": { "categories": ["water_label"] },
+      "defaultVisible": true
+    },
+    {
+      "id": "minor_places",
+      "type": "point",
+      "source": "places.geojson",
+      "filter": {
+        "categories": ["city", "town", "mountain", "site"],
+        "minImportance": 3,
+        "excludeIds": ["jerusalem", "sebaste", "damascus", "tyre", "philadelphia", "kir_hareseth", "bozrah"]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "major_places",
+      "type": "point",
+      "source": "places.geojson",
+      "filter": {
+        "categories": ["city", "town", "mountain", "site"],
+        "maxImportance": 2,
+        "excludeIds": ["jerusalem", "sebaste", "damascus", "tyre", "philadelphia", "kir_hareseth", "bozrah"]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "capitals",
+      "type": "point",
+      "role": "capital",
+      "source": "places.geojson",
+      "filter": {
+        "includeIds": ["jerusalem", "sebaste", "damascus", "tyre", "philadelphia", "kir_hareseth", "bozrah"]
+      },
+      "defaultVisible": true
+    }
+  ],
+  "defaultVariants": {},
+  "labelOverrides": {
+    "mediterranean_sea": { "anchor": "center", "dx": -30, "dy": -40 },
+    "sea_of_galilee": { "anchor": "center", "dx": 22, "dy": -16, "twoLine": true },
+    "dead_sea": { "anchor": "center", "dx": 4, "dy": 44, "twoLine": true },
+    "jordan_river": { "anchor": "center", "dx": -14, "dy": 6, "rotation": -86 },
+    "river_yarmuk": { "anchor": "center", "dx": 44, "dy": -14, "rotation": -3 },
+    "river_jabbok": { "anchor": "center", "dx": 30, "dy": -16, "rotation": -8 },
+    "river_arnon": { "anchor": "center", "dx": 2, "dy": 20 },
+    "lake_hula": { "anchor": "left", "dx": 10, "dy": 4 },
+    "phoenicia": { "anchor": "center", "dx": 46, "dy": 44, "rotation": -66 },
+    "aram": { "anchor": "center", "dx": 20, "dy": 64 },
+    "israel": { "anchor": "center", "dx": -72, "dy": 112 },
+    "judah": { "anchor": "center", "dx": 4, "dy": 14 },
+    "philistia": { "anchor": "center", "dx": 28, "dy": -2, "rotation": -62 },
+    "ammon": { "anchor": "center", "dx": -56, "dy": 8 },
+    "moab": { "anchor": "center", "dx": -24, "dy": -12 },
+    "edom": { "anchor": "center", "dx": -165, "dy": -66 },
+    "damascus": { "anchor": "right", "dx": -11, "dy": 4 },
+    "tyre": { "anchor": "right", "dx": -11, "dy": 4 },
+    "sebaste": { "anchor": "right", "dx": -11, "dy": 4 },
+    "philadelphia": { "anchor": "left", "dx": 11, "dy": 4 },
+    "jerusalem": { "anchor": "left", "dx": 11, "dy": 4 },
+    "kir_hareseth": { "anchor": "left", "dx": 11, "dy": 4 },
+    "bozrah": { "anchor": "right", "dx": -11, "dy": 4 },
+    "sidon": { "anchor": "right", "dx": -8, "dy": 4 },
+    "zarephath": { "anchor": "right", "dx": -8, "dy": 4 },
+    "ptolemais": { "anchor": "right", "dx": -8, "dy": 4 },
+    "mount_carmel": { "anchor": "right", "dx": -9, "dy": 4, "twoLine": true },
+    "dor": { "anchor": "right", "dx": -8, "dy": 4 },
+    "joppa": { "anchor": "right", "dx": -8, "dy": 4 },
+    "azotus": { "anchor": "right", "dx": -8, "dy": 4 },
+    "ashkelon": { "anchor": "right", "dx": -8, "dy": 4 },
+    "gaza": { "anchor": "right", "dx": -8, "dy": 4 },
+    "mount_hermon": { "anchor": "left", "dx": 9, "dy": 4 },
+    "dan": { "anchor": "left", "dx": 8, "dy": 8 },
+    "hazor": { "anchor": "right", "dx": -8, "dy": 4 },
+    "mount_tabor": { "anchor": "left", "dx": 9, "dy": 4, "twoLine": true },
+    "megiddo": { "anchor": "right", "dx": -8, "dy": 4 },
+    "shunem": { "anchor": "right", "dx": -8, "dy": -4 },
+    "jezreel": { "anchor": "right", "dx": -8, "dy": 12 },
+    "mount_gilboa": { "anchor": "right", "dx": -9, "dy": 10, "twoLine": true },
+    "scythopolis": { "anchor": "left", "dx": 8, "dy": 4 },
+    "dothan": { "anchor": "right", "dx": -8, "dy": 4 },
+    "tirzah": { "anchor": "left", "dx": 8, "dy": 4 },
+    "shechem": { "anchor": "right", "dx": -8, "dy": 2 },
+    "shiloh": { "anchor": "right", "dx": -8, "dy": 10 },
+    "ashtaroth": { "anchor": "left", "dx": 8, "dy": 4 },
+    "ramoth_gilead": { "anchor": "left", "dx": 8, "dy": 4 },
+    "jabesh_gilead": { "anchor": "left", "dx": 8, "dy": 0 },
+    "tishbe": { "anchor": "left", "dx": 8, "dy": 6 },
+    "mahanaim": { "anchor": "left", "dx": 8, "dy": 12 },
+    "bethel": { "anchor": "right", "dx": -8, "dy": 2 },
+    "mizpah_benjamin": { "anchor": "left", "dx": 8, "dy": 2 },
+    "gibeon": { "anchor": "right", "dx": -8, "dy": 4 },
+    "jericho": { "anchor": "right", "dx": -8, "dy": 12 },
+    "gilgal": { "anchor": "left", "dx": 8, "dy": 4 },
+    "gezer": { "anchor": "right", "dx": -8, "dy": 4 },
+    "ekron": { "anchor": "left", "dx": 8, "dy": 4 },
+    "gath": { "anchor": "left", "dx": 8, "dy": 18 },
+    "bethlehem": { "anchor": "right", "dx": -8, "dy": 2 },
+    "tekoa": { "anchor": "left", "dx": 8, "dy": 4 },
+    "lachish": { "anchor": "left", "dx": 8, "dy": 4 },
+    "hebron": { "anchor": "left", "dx": 8, "dy": 4 },
+    "en_gedi": { "anchor": "right", "dx": -8, "dy": 4 },
+    "ziklag": { "anchor": "right", "dx": -8, "dy": 4 },
+    "arad": { "anchor": "left", "dx": 8, "dy": 4 },
+    "beersheba": { "anchor": "right", "dx": -8, "dy": 4 },
+    "tamar": { "anchor": "right", "dx": -8, "dy": 4 },
+    "heshbon": { "anchor": "left", "dx": 8, "dy": 4 },
+    "medeba": { "anchor": "left", "dx": 8, "dy": 4 },
+    "dibon": { "anchor": "right", "dx": -8, "dy": 2 },
+    "aroer": { "anchor": "left", "dx": 8, "dy": -2 },
+    "punon": { "anchor": "right", "dx": -8, "dy": 4 }
+  },
+  "furniture": {
+    "title": { "x": 38, "y": 54 },
+    "northArrow": { "x": 936, "y": 86 },
+    "scaleBar": { "x": 42, "y": 1178, "kmChoices": [10, 20, 25, 50, 100] },
+    "legend": { "x": 668, "y": 1002, "width": 296, "height": 214 }
+  }
+}

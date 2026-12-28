@@ -16,6 +16,9 @@
     },
     "twelve-tribes": {
       "title": "Las Doce Tribus de Israel"
+    },
+    "monarchy": {
+      "title": "La Monarquía Unida y Dividida"
     }
   },
   "places": {
@@ -46,7 +49,12 @@
     "chorazin": "Corazín",
     "magdala": "Magdala",
     "nain": "Naín",
-    "sebaste": "Sebaste",
+    "sebaste": {
+      "default": "Sebaste",
+      "eras": {
+        "monarchy": "Samaria"
+      }
+    },
     "sychar": "Sicar",
     "joppa": "Jope",
     "lydda": "Lida",
@@ -55,7 +63,8 @@
     "azotus": {
       "default": "Azoto",
       "eras": {
-        "twelve-tribes": "Asdod"
+        "twelve-tribes": "Asdod",
+        "monarchy": "Asdod"
       }
     },
     "ashkelon": "Ascalón",
@@ -74,13 +83,15 @@
       "default": "Filadelfia",
       "eras": {
         "exodus": "Rabá",
-        "twelve-tribes": "Rabá"
+        "twelve-tribes": "Rabá",
+        "monarchy": "Rabá"
       }
     },
     "scythopolis": {
       "default": "Escitópolis",
       "eras": {
-        "twelve-tribes": "Bet-seán"
+        "twelve-tribes": "Bet-seán",
+        "monarchy": "Bet-seán"
       }
     },
     "pella": "Pela",
@@ -91,7 +102,8 @@
     "ptolemais": {
       "default": "Tolemaida",
       "eras": {
-        "twelve-tribes": "Aco"
+        "twelve-tribes": "Aco",
+        "monarchy": "Aco"
       }
     },
     "emmaus_qubeibeh": {
@@ -114,19 +126,22 @@
       "default": "Mar de Galilea",
       "eras": {
         "twelve-tribes": "Mar de Cineret",
+        "monarchy": "Mar de Cineret",
         "nt-palestine": "Mar de Galilea"
       }
     },
     "dead_sea": {
       "default": "Mar Muerto",
       "eras": {
-        "twelve-tribes": "Mar Salado"
+        "twelve-tribes": "Mar Salado",
+        "monarchy": "Mar Salado"
       }
     },
     "mediterranean_sea": {
       "default": "Mar Mediterráneo",
       "eras": {
-        "twelve-tribes": "Mar Grande"
+        "twelve-tribes": "Mar Grande",
+        "monarchy": "Mar Grande"
       }
     },
     "jordan_river": "Río Jordán",
@@ -241,7 +256,19 @@
     "debir": "Debir",
     "en_gedi": "En-gadi",
     "succoth_gilead": "Sucot",
-    "aroer": "Aroer"
+    "aroer": "Aroer",
+    "zarephath": "Sarepta",
+    "mount_gilboa": "Monte Gilboa",
+    "shunem": "Sunem",
+    "tirzah": "Tirsa",
+    "dothan": "Dotán",
+    "tishbe": "Tisbe",
+    "mahanaim": "Mahanaim",
+    "mizpah_benjamin": "Mizpa",
+    "tekoa": "Tecoa",
+    "ziklag": "Siclag",
+    "medeba": "Medeba",
+    "tamar": "Tamar"
   },
   "regions": {
     "galilee": "Galilea",
@@ -290,7 +317,9 @@
     "tribe_gad": "Gad",
     "tribe_reuben": "Rubén",
     "philistia": "Filistea",
-    "aram": "Aram"
+    "aram": "Aram",
+    "israel": "Israel",
+    "judah": "Judá"
   },
   "ui": {
     "layer_land": "Tierra",
@@ -360,6 +389,11 @@
     "variant_exodus_midian": "Madián (Yabal al-Lawz)",
     "layer_cities_of_refuge": "Ciudades de refugio",
     "legend_refuge": "Ciudad de refugio",
-    "legend_tribal_border": "Límite tribal"
+    "legend_tribal_border": "Límite tribal",
+    "layer_united_monarchy": "Reino Unido (David y Salomón)",
+    "layer_capitals": "Capitales reales",
+    "legend_capital": "Capital real",
+    "legend_united_monarchy": "Monarquía Unida (David y Salomón)",
+    "legend_kingdom_border": "Límite del reino"
   }
 }

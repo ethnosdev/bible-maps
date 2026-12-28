@@ -25,6 +25,16 @@ const r1 = (n: number): string => {
   return s.endsWith(".0") ? s.slice(0, -2) : s;
 };
 
+function starPath(cx: number, cy: number, outerR: number, innerR: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const angle = (-90 + i * 36) * (Math.PI / 180);
+    const rad = i % 2 === 0 ? outerR : innerR;
+    pts.push(`${r1(cx + Math.cos(angle) * rad)},${r1(cy + Math.sin(angle) * rad)}`);
+  }
+  return `M${pts.join("L")}Z`;
+}
+
 const isUncertain = (c?: Confidence): boolean => c === "disputed" || c === "traditional";
 
 /** Parse an SVG M/L polyline string into vertex arrays (one per subpath). */
@@ -275,9 +285,10 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           const fill = emp?.fill ?? theme.regions.fills[(f.fillIndex ?? 0) % theme.regions.fills.length];
           const op = emp?.opacity ?? theme.regions.opacity;
           const stroke = emp?.stroke ?? theme.regions.stroke ?? "#555";
+          const sw = emp?.strokeWidth ?? 1.5;
           const dash = emp?.dash ? ` stroke-dasharray="${emp.dash}"` : "";
           rows.push(
-            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"${dash}/>`,
+            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"${dash}/>`,
           );
         } else {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
@@ -414,16 +425,21 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       for (const f of layer.features) {
         if (!variantOk(f.group, f.variant)) continue;
         if (!showUncertain && isUncertain(f.confidence)) continue;
+        const isCapital = layer.role === "capital";
         const imp = String(f.importance) as "1" | "2" | "3";
         const r = ty.marker[imp];
-        const size = ty.place[imp];
+        const size = isCapital ? ty.place["1"] : ty.place[imp];
         const hollow = isUncertain(f.confidence);
         const m = theme.marker;
         const fill = hollow ? m.hollowFill : m.fill;
         const stroke = hollow ? m.hollowStroke : m.stroke;
         const sw = hollow ? 1.8 : m.strokeWidth;
         let shape: string;
-        if (layer.role === "refuge") {
+        if (isCapital) {
+          const outerR = ty.marker["1"] * 1.6;
+          const innerR = ty.marker["1"] * 0.69;
+          shape = `<path d="${starPath(f.x, f.y, outerR, innerR)}" fill="${fill}" stroke="${stroke}" stroke-width="${hollow ? 1.6 : 1.1}" stroke-linejoin="round"/>`;
+        } else if (layer.role === "refuge") {
           const outerR = Number((r + 2.6).toFixed(1));
           const innerR = Number(Math.max(1.8, r * 0.65).toFixed(1));
           const ringColor = hollow ? m.hollowStroke : m.fill;
@@ -455,7 +471,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
             f.label.y,
             f.label.anchor,
             size,
-            ` data-id="${esc(f.id)}"${f.importance === 1 ? ' font-weight="700"' : ""}${hollow && !rtl ? ' font-style="italic"' : ""}${haloAttrs(theme.label.fill)}`,
+            ` data-id="${esc(f.id)}"${isCapital || f.importance === 1 ? ' font-weight="700"' : ""}${hollow && !rtl ? ' font-style="italic"' : ""}${haloAttrs(theme.label.fill)}`,
             f.label.rotation,
             f.label.twoLine,
           ),
@@ -525,6 +541,9 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       direction?: "forward" | "backward" | "both",
     ): ((cx: number, cy: number) => string) => {
       switch (symbol) {
+        case "capital":
+          return (cx, cy) =>
+            `<path d="${starPath(cx, cy, ty.marker["1"] * 1.45, ty.marker["1"] * 0.62)}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="1" stroke-linejoin="round"/>`;
         case "city":
           return (cx, cy) =>
             `<circle cx="${cx}" cy="${cy}" r="${ty.marker["1"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;

@@ -16,6 +16,9 @@
     },
     "twelve-tribes": {
       "title": "נחלות שנים עשר שבטי ישראל"
+    },
+    "monarchy": {
+      "title": "הממלכה המאוחדת והמפולגת"
     }
   },
   "places": {
@@ -46,7 +49,12 @@
     "chorazin": "כורזים",
     "magdala": "מגדלא",
     "nain": "נין",
-    "sebaste": "סבסטיה",
+    "sebaste": {
+      "default": "סבסטיה",
+      "eras": {
+        "monarchy": "שומרון"
+      }
+    },
     "sychar": "סיכר",
     "joppa": "יפו",
     "lydda": "לוד",
@@ -69,7 +77,8 @@
       "default": "פילדלפיה",
       "eras": {
         "exodus": "רבה",
-        "twelve-tribes": "רבה"
+        "twelve-tribes": "רבה",
+        "monarchy": "רבה"
       }
     },
     "scythopolis": "בית שאן",
@@ -99,6 +108,7 @@
       "default": "הכנרת",
       "eras": {
         "twelve-tribes": "ים כנרת",
+        "monarchy": "ים כנרת",
         "nt-palestine": "ים הגליל"
       }
     },
@@ -106,7 +116,8 @@
     "mediterranean_sea": {
       "default": "הים התיכון",
       "eras": {
-        "twelve-tribes": "הים הגדול"
+        "twelve-tribes": "הים הגדול",
+        "monarchy": "הים הגדול"
       }
     },
     "jordan_river": "נהר הירדן",
@@ -221,7 +232,19 @@
     "debir": "דביר",
     "en_gedi": "עין גדי",
     "succoth_gilead": "סוכות",
-    "aroer": "ערוער"
+    "aroer": "ערוער",
+    "zarephath": "צרפת",
+    "mount_gilboa": "הר הגלבוע",
+    "shunem": "שונם",
+    "tirzah": "תרצה",
+    "dothan": "דותן",
+    "tishbe": "תשבי",
+    "mahanaim": "מחניים",
+    "mizpah_benjamin": "המצפה",
+    "tekoa": "תקוע",
+    "ziklag": "צקלג",
+    "medeba": "מידבא",
+    "tamar": "תמר"
   },
   "regions": {
     "galilee": "הגליל",
@@ -270,7 +293,9 @@
     "tribe_gad": "גד",
     "tribe_reuben": "ראובן",
     "philistia": "פלשת",
-    "aram": "ארם"
+    "aram": "ארם",
+    "israel": "ישראל",
+    "judah": "יהודה"
   },
   "ui": {
     "layer_land": "יבשה",
@@ -340,6 +365,11 @@
     "variant_exodus_midian": "מדין (ג׳בל א-לוז)",
     "layer_cities_of_refuge": "ערי מקלט",
     "legend_refuge": "עיר מקלט",
-    "legend_tribal_border": "גבול שבטי"
+    "legend_tribal_border": "גבול שבטי",
+    "layer_united_monarchy": "גבולות הממלכה המאוחדת",
+    "layer_capitals": "ערי בירה",
+    "legend_capital": "עיר בירה",
+    "legend_united_monarchy": "הממלכה המאוחדת (דוד ושלמה)",
+    "legend_kingdom_border": "גבול ממלכה"
   }
 }

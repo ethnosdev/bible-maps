@@ -54,7 +54,7 @@ This document describes the compiled JSON contract produced by `scripts/build-bu
 | `typography` | `object` | Font sizes by place importance (`1`, `2`, `3`), `region`, `water`, and marker radii (`1`, `2`, `3`). |
 | `variants` | `Record<string, { options: string[], default: string }>` | Alternate-hypothesis groups referenced by point or line features. |
 | `furniture` | `object` | Precomputed positions and lengths for title, north arrow, scale bar (midpoint tick displays `value / 2` when even), legend box, and optional neatline `graticuleTicks` (`{ edge, pos, label }[]`, rendered on print themes only). |
-| `legendItems` | `LegendItem[]` (optional) | Ordered list of legend rows (`{ key, symbol, group?, direction? }`). Supported `symbol` values: `"city"`, `"town"`, `"site"`, `"refuge"`, `"mountain"`, `"uncertain"`, `"river"`, `"road"`, `"road_uncertain"`, `"region_border"`, `"route"`, `"empire"`. When omitted, renderers fall back to the default 8-item `nt-palestine` legend (`legend_city` through `legend_road_uncertain`). Explicit `symbol: "region_border"` entries are shown only when `theme.regions.stroke` is non-null and any polygon layer carries `innerBorders`; if `theme.regions.stroke` is non-null and `innerBorders` is present without an explicit `region_border` entry, `legend_region_border` is appended automatically. |
+| `legendItems` | `LegendItem[]` (optional) | Ordered list of legend rows (`{ key, symbol, group?, direction? }`). Supported `symbol` values: `"capital"`, `"city"`, `"town"`, `"site"`, `"refuge"`, `"mountain"`, `"uncertain"`, `"river"`, `"road"`, `"road_uncertain"`, `"region_border"`, `"route"`, `"empire"`. When omitted, renderers fall back to the default 8-item `nt-palestine` legend (`legend_city` through `legend_road_uncertain`). Explicit `symbol: "region_border"` entries are shown only when `theme.regions.stroke` is non-null and any polygon layer carries `innerBorders`; if `theme.regions.stroke` is non-null and `innerBorders` is present without an explicit `region_border` entry, `legend_region_border` is appended automatically. |
 | `layers` | `Layer[]` | Ordered stack of layers rendered back-to-front. |
 
 ---
@@ -210,7 +210,7 @@ Fills the entire viewport rectangle with `theme.background`.
   ]
 }
 ```
-- `role` (optional): `"refuge"`. Renders a double-ring bullseye marker for Cities of Refuge, composing with hollow styling when `confidence` is uncertain (`"disputed"` or `"traditional"`).
+- `role` (optional): `"refuge" | "capital"`. `"refuge"` renders a double-ring bullseye marker for Cities of Refuge; `"capital"` renders a 5-pointed star marker with bold `typography.place["1"]` text. Both compose with hollow styling when `confidence` is uncertain (`"disputed"` or `"traditional"`).
 - `category`: `"city" | "town" | "site" | "mountain"`.
 - `importance`: `1` (major), `2` (secondary), `3` (minor).
 - `group` / `variant` (optional): Controls visibility under active `variants`.
@@ -272,11 +272,11 @@ Maps a route style key (`feature.variant` if styled, else `feature.group ?? laye
 
 ```jsonc
 "empireColors": {
-  "empire_assyria": { "fill": "#d99b7c", "stroke": "#8f3d1e", "opacity": 0.34, "dash": "7 3.5" }
+  "empire_assyria": { "fill": "#d99b7c", "stroke": "#8f3d1e", "opacity": 0.34, "dash": "7 3.5", "strokeWidth": 1.5 }
 }
 ```
 
-Maps a polygon layer ID with `role: "empire"` (and legend items with `symbol: "empire"`) to its fill, stroke, opacity, and optional border dash pattern.
+Maps a polygon layer ID with `role: "empire"` (and legend items with `symbol: "empire"`) to its fill, stroke, opacity, optional border dash pattern, and optional `strokeWidth` (defaults to `1.5`).
 
 ### `roads.casing` & `roads.casingWidth` (optional)
 

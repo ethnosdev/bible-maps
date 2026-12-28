@@ -504,9 +504,10 @@ function wireInteractions(): void {
     const id = target?.getAttribute("data-id");
     if (!id) return;
     const layer = target?.closest("g[id^='layer-']")?.id;
-    if (layer !== "layer-major_places" && layer !== "layer-minor_places") return;
-
     const bundle = cache.bundles.get(currentMapId)!;
+    const layerId = layer?.replace(/^layer-/, "");
+    const bundleLayer = bundle.layers.find((l) => l.id === layerId);
+    if (!bundleLayer || bundleLayer.kind !== "point") return;
     const tr = cache.i18n.get(currentLang)!;
     const entry = tr.places[id];
     const name = typeof entry === "string" ? entry : (entry?.eras?.[bundle.era] ?? entry?.default ?? id);

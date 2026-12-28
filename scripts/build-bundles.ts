@@ -447,6 +447,10 @@ async function buildMap(cfgPath: string): Promise<void> {
   const pointItems = items.filter((i) => i.layerType === "point");
   const activePointItems = pointItems.filter(isDefaultActive);
   const markerBox = (it: PlaceItem): Box => {
+    if (it.layerRole === "capital") {
+      const r = cfg.typography.marker["1"] * 1.6 + 1.5;
+      return { x0: it.x - r, y0: it.y - r, x1: it.x + r, y1: it.y + r };
+    }
     const pad = it.layerRole === "refuge" ? 4.2 : 1.5;
     const r = cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + pad;
     return { x0: it.x - r, y0: it.y - r, x1: it.x + r, y1: it.y + r };
@@ -666,8 +670,11 @@ async function buildMap(cfgPath: string): Promise<void> {
   for (const it of order) {
     const id = it.f.properties.id as string;
     const active = isDefaultActive(it);
-    const fs = cfg.typography.place[String(it.importance) as "1" | "2" | "3"];
-    const r = cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + 1.5;
+    const isCapital = it.layerRole === "capital";
+    const fs = isCapital ? cfg.typography.place["1"] : cfg.typography.place[String(it.importance) as "1" | "2" | "3"];
+    const r = isCapital
+      ? cfg.typography.marker["1"] * 1.6 + 1.5
+      : cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + 1.5;
     const altGroup = it.f.properties.alternate_group as string | undefined;
     const useShort = Boolean(altGroup) && active && cfg.defaultVariants[altGroup!] !== "all";
     const names = namesFor(i18n, "places", id, cfg.era, useShort, it.confidence);
@@ -761,7 +768,9 @@ async function buildMap(cfgPath: string): Promise<void> {
       ? isRegion
         ? cfg.typography.region
         : cfg.typography.water
-      : cfg.typography.place[String(it.importance) as "1" | "2" | "3"];
+      : it.layerRole === "capital"
+        ? cfg.typography.place["1"]
+        : cfg.typography.place[String(it.importance) as "1" | "2" | "3"];
     const ls = isRegion ? 3.5 : 0;
     const ns = isRegion ? "regions" : "places";
     const names = namesFor(i18n, ns, id, cfg.era, false, isRegion ? "high" : it.confidence);

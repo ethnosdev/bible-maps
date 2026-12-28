@@ -34,7 +34,8 @@
   "empireColors": {
     "empire_assyria": { "fill": "#dfaa8e", "stroke": "#9c4828", "opacity": 0.34 },
     "empire_babylon": { "fill": "#94bedb", "stroke": "#2a6f97", "opacity": 0.32, "dash": "7 3.5" },
-    "empire_persia": { "fill": "#a8cc9f", "stroke": "#3d7a47", "opacity": 0.28, "dash": "2.5 3" }
+    "empire_persia": { "fill": "#a8cc9f", "stroke": "#3d7a47", "opacity": 0.28, "dash": "2.5 3" },
+    "united_monarchy": { "fill": "#b8472a", "stroke": "#9c3a28", "opacity": 0.06, "dash": "8 4", "strokeWidth": 2.0 }
   },
   "modernBorders": { "stroke": "#a46a6a", "strokeWidth": 1, "dash": "1 3 6 3" },
   "roads": { "stroke": "#9c6239", "strokeWidth": 1.35, "dash": null, "uncertainDash": "5 3.5" },

@@ -406,3 +406,98 @@ test("Phase 2.3: twelve-tribes renders 14 tribal territories, 6 Cities of Refuge
   assert.ok(!svgNoRefuge.includes('id="layer-cities_of_refuge"'));
   assert.ok(!svgNoRefuge.includes(">Shechem</text>"));
 });
+
+test("Phase 2.4: monarchy renders 8 kingdoms, toggleable United Monarchy overlay, 7 Royal Capitals, era overrides, and conditional legend across all 4 languages", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/monarchy.bundle.json"));
+  const ntBundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const tribesBundle = Bundle.parse(loadJson("dist/bundles/twelve-tribes.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const es = I18n.parse(loadJson("i18n/es.json"));
+  const he = I18n.parse(loadJson("i18n/he.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  assert.equal(bundle.viewport.width, 1000);
+  assert.equal(bundle.viewport.height, 1250);
+  assert.ok(bundle.legendItems && bundle.legendItems.length === 9);
+
+  const regions = bundle.layers.find((l) => l.id === "regions");
+  assert.ok(regions && regions.kind === "polygon" && regions.features.length === 8);
+  assert.ok(regions.innerBorders && regions.innerBorders.length > 0, "monarchy must carry inland kingdom borders");
+
+  const united = bundle.layers.find((l) => l.id === "united_monarchy");
+  assert.ok(united && united.kind === "polygon" && united.role === "empire" && united.defaultVisible);
+  assert.equal(united.features.length, 1);
+
+  const capitals = bundle.layers.find((l) => l.id === "capitals");
+  assert.ok(capitals && capitals.kind === "point" && capitals.role === "capital");
+  assert.deepEqual(
+    capitals.features.map((f) => f.id).sort(),
+    ["bozrah", "damascus", "jerusalem", "kir_hareseth", "philadelphia", "sebaste", "tyre"],
+  );
+
+  // Era-specific naming, star markers, and United Monarchy stroke width on print-color
+  const colorEn = renderSvg(bundle, en, printColor);
+  assert.ok(colorEn.includes('id="layer-united_monarchy"'));
+  assert.ok(colorEn.includes('stroke-width="2"'), "united_monarchy must use theme empireColors.strokeWidth=2");
+  assert.ok(colorEn.includes('stroke-dasharray="8 4"'));
+  assert.ok(colorEn.includes(">Samaria</text>"), "sebaste must resolve as Samaria in monarchy");
+  assert.ok(colorEn.includes(">Jerusalem</text>"), "jerusalem must resolve as Jerusalem (not Jebus) in monarchy");
+  assert.ok(colorEn.includes(">Rabbah</text>"));
+  assert.ok(colorEn.includes(">Beth-shan</text>"));
+  assert.ok(colorEn.includes(">Ashdod</text>"));
+  assert.ok(colorEn.includes(">Acco</text>"));
+  assert.ok(colorEn.includes(">Dan</text>"), "dan must resolve as Dan (not Dan (Laish)) in monarchy");
+  assert.ok(colorEn.includes("Sea of") && colorEn.includes("Chinnereth"));
+  assert.ok(colorEn.includes(">Salt</tspan>") && colorEn.includes(">Sea</tspan>"));
+  assert.ok(colorEn.includes(">Great Sea</text>"));
+  assert.ok(colorEn.includes(">Royal capital</text>"));
+  assert.ok(colorEn.includes(">United Monarchy (David &amp; Solomon)</text>"));
+  assert.ok(!colorEn.includes(">Kingdom boundary</text>"), "print-color must omit Kingdom boundary legend row");
+  assert.ok(!colorEn.includes('data-id="region-inner-borders"'));
+
+  // Arabic biblical era overrides
+  const colorAr = renderSvg(bundle, ar, printColor, {}, en);
+  assert.ok(colorAr.includes("السامرة"), "Arabic monarchy must resolve sebaste as السامرة");
+  assert.ok(colorAr.includes("أورشليم"), "Arabic monarchy must use biblical أورشليم");
+  assert.ok(colorAr.includes("حبرون"), "Arabic monarchy must use biblical حبرون");
+  assert.ok(colorAr.includes("بحر") && colorAr.includes("كنارة"));
+
+  // Confirm nt-palestine & twelve-tribes did NOT regress
+  const ntEn = renderSvg(ntBundle, en, printColor);
+  assert.ok(ntEn.includes(">Sebaste</text>"));
+  assert.ok(ntEn.includes(">Philadelphia</text>"));
+  const tribesEn = renderSvg(tribesBundle, en, printColor);
+  assert.ok(tribesEn.includes(">Jebus</tspan>") && tribesEn.includes(">(Jerusalem)</tspan>"));
+  assert.ok(tribesEn.includes(">Dan (Laish)</text>"));
+
+  // Print B&W draws inland kingdom borders and shows 9-row legend (height 214), while print-color shows 8-row legend (height 196)
+  const bwEn = renderSvg(bundle, en, printBw);
+  assert.ok(bwEn.includes('data-id="region-inner-borders"'));
+  assert.ok(bwEn.includes(">Kingdom boundary</text>"));
+  assert.ok(!bwEn.includes(">Region boundary</text>"));
+
+  for (const tr of [en, es, he, ar]) {
+    const cSvg = renderSvg(bundle, tr, printColor, {}, en);
+    const cLg = cSvg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
+    assert.ok(cLg, `${tr._meta.lang}: missing color legend rect`);
+    assert.equal(Number(cLg[1]), 196, `${tr._meta.lang}: 8-row print-color legend height should be 196`);
+
+    const bSvg = renderSvg(bundle, tr, printBw, {}, en);
+    const bLg = bSvg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
+    assert.ok(bLg, `${tr._meta.lang}: missing B&W legend rect`);
+    assert.equal(Number(bLg[1]), 214, `${tr._meta.lang}: 9-row print-bw legend height should be 214`);
+  }
+
+  // Independent layer toggles: hide united_monarchy OR hide regions
+  const noUnited = new Set(bundle.layers.filter((l) => l.defaultVisible && l.id !== "united_monarchy").map((l) => l.id));
+  const svgNoUnited = renderSvg(bundle, en, printColor, { visibleLayers: noUnited });
+  assert.ok(!svgNoUnited.includes('id="layer-united_monarchy"'));
+  assert.ok(svgNoUnited.includes('id="layer-regions"'));
+
+  const noRegions = new Set(bundle.layers.filter((l) => l.defaultVisible && l.id !== "regions").map((l) => l.id));
+  const svgNoRegions = renderSvg(bundle, en, printColor, { visibleLayers: noRegions });
+  assert.ok(svgNoRegions.includes('id="layer-united_monarchy"'));
+  assert.ok(!svgNoRegions.includes('id="layer-regions"'));
+});

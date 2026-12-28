@@ -30,13 +30,14 @@ const LabelOverride = z
   })
   .strict();
 
-export const LayerRole = z.enum(["regions", "empire", "route", "refuge"]);
+export const LayerRole = z.enum(["regions", "empire", "route", "refuge", "capital"]);
 export type LayerRole = z.infer<typeof LayerRole>;
 
 export const LegendItem = z
   .object({
     key: z.string(),
     symbol: z.enum([
+      "capital",
       "city",
       "town",
       "site",
@@ -168,6 +169,7 @@ export const Theme = z
           stroke: z.string(),
           opacity: z.number().min(0).max(1),
           dash: z.string().optional(),
+          strokeWidth: z.number().positive().optional(),
         }),
       )
       .optional(),

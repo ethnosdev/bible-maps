@@ -564,4 +564,83 @@ void main() {
     smokePaint(he, printColor);
     smokePaint(ar, printBw);
   });
+
+  test('BibleMapPainter smoke-paints monarchy bundle with Royal Capitals and United Monarchy overlay', () {
+    final bundle = BibleMapBundle.fromJsonString(
+      File('../../dist/bundles/monarchy.bundle.json').readAsStringSync(),
+    );
+    final en = BibleMapTranslations.fromJsonString(
+      File('../../i18n/en.json').readAsStringSync(),
+    );
+    final he = BibleMapTranslations.fromJsonString(
+      File('../../i18n/he.json').readAsStringSync(),
+    );
+    final ar = BibleMapTranslations.fromJsonString(
+      File('../../i18n/ar.json').readAsStringSync(),
+    );
+    final printColor = BibleMapTheme.fromJsonString(
+      File('../../themes/print-color.json').readAsStringSync(),
+    );
+    final printBw = BibleMapTheme.fromJsonString(
+      File('../../themes/print-bw.json').readAsStringSync(),
+    );
+
+    final capitalsLayer = bundle.layers.firstWhere((l) => l.id == 'capitals');
+    expect(capitalsLayer.role, 'capital');
+    expect(capitalsLayer.points, hasLength(7));
+
+    final unitedLayer =
+        bundle.layers.firstWhere((l) => l.id == 'united_monarchy');
+    expect(unitedLayer.role, 'empire');
+    expect(unitedLayer.defaultVisible, isTrue);
+
+    expect(printColor.empireColors['united_monarchy']?.strokeWidth, 2.0);
+
+    final compiled = CompiledBibleMap(bundle);
+
+    void smokePaint(
+      BibleMapTranslations tr,
+      BibleMapTheme theme, {
+      Set<String>? visibleLayers,
+    }) {
+      final textCache = BibleMapTextCache.build(
+        bundle: bundle,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        showUncertain: true,
+        strictCertainty: false,
+        variants: bundle.defaultVariants,
+      );
+      final painter = BibleMapPainter(
+        compiled: compiled,
+        textCache: textCache,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        visibleLayers: visibleLayers ?? bundle.defaultVisibleLayers,
+        variants: bundle.defaultVariants,
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      painter.paint(canvas, bundle.viewport);
+      final picture = recorder.endRecording();
+      picture.dispose();
+    }
+
+    smokePaint(en, printColor);
+    smokePaint(en, printBw);
+    smokePaint(he, printColor);
+    smokePaint(ar, printBw);
+    smokePaint(
+      en,
+      printColor,
+      visibleLayers: {...bundle.defaultVisibleLayers}..remove('united_monarchy'),
+    );
+    smokePaint(
+      en,
+      printColor,
+      visibleLayers: {...bundle.defaultVisibleLayers}..remove('regions'),
+    );
+  });
 }

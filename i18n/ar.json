@@ -16,6 +16,9 @@
     },
     "twelve-tribes": {
       "title": "أسباط إسرائيل الاثنا عشر"
+    },
+    "monarchy": {
+      "title": "المملكة المتحدة والمنقسمة"
     }
   },
   "places": {
@@ -23,7 +26,8 @@
       "default": "القدس",
       "eras": {
         "nt-palestine": "أورشليم",
-        "twelve-tribes": "يبوس (أورشليم)"
+        "twelve-tribes": "يبوس (أورشليم)",
+        "monarchy": "أورشليم"
       }
     },
     "bethlehem": "بيت لحم",
@@ -47,7 +51,12 @@
     "chorazin": "كورازيم",
     "magdala": "مجدل",
     "nain": "نين",
-    "sebaste": "سبسطية",
+    "sebaste": {
+      "default": "سبسطية",
+      "eras": {
+        "monarchy": "السامرة"
+      }
+    },
     "sychar": "سوخار",
     "joppa": "يافا",
     "lydda": "اللد",
@@ -61,7 +70,8 @@
       "default": "الخليل",
       "eras": {
         "nt-palestine": "حبرون",
-        "twelve-tribes": "حبرون"
+        "twelve-tribes": "حبرون",
+        "monarchy": "حبرون"
       }
     },
     "masada": "مسعدة",
@@ -76,13 +86,15 @@
       "default": "فيلادلفيا",
       "eras": {
         "exodus": "ربة عمون",
-        "twelve-tribes": "ربة عمون"
+        "twelve-tribes": "ربة عمون",
+        "monarchy": "ربة عمون"
       }
     },
     "scythopolis": {
       "default": "سكيثوبوليس",
       "eras": {
-        "twelve-tribes": "بيت شان"
+        "twelve-tribes": "بيت شان",
+        "monarchy": "بيت شان"
       }
     },
     "pella": "بيلا",
@@ -93,7 +105,8 @@
     "ptolemais": {
       "default": "بتولمايس",
       "eras": {
-        "twelve-tribes": "عكو"
+        "twelve-tribes": "عكو",
+        "monarchy": "عكو"
       }
     },
     "emmaus_qubeibeh": {
@@ -116,19 +129,22 @@
       "default": "بحيرة طبريا",
       "eras": {
         "twelve-tribes": "بحر كنارة",
+        "monarchy": "بحر كنارة",
         "nt-palestine": "بحر الجليل"
       }
     },
     "dead_sea": {
       "default": "البحر الميت",
       "eras": {
-        "twelve-tribes": "بحر الملح"
+        "twelve-tribes": "بحر الملح",
+        "monarchy": "بحر الملح"
       }
     },
     "mediterranean_sea": {
       "default": "البحر الأبيض المتوسط",
       "eras": {
-        "twelve-tribes": "البحر الكبير"
+        "twelve-tribes": "البحر الكبير",
+        "monarchy": "البحر الكبير"
       }
     },
     "jordan_river": "نهر الأردن",
@@ -243,7 +259,19 @@
     "debir": "دبير",
     "en_gedi": "عين جدي",
     "succoth_gilead": "سكوت",
-    "aroer": "عروعير"
+    "aroer": "عروعير",
+    "zarephath": "صرفة",
+    "mount_gilboa": "جبل جلبوع",
+    "shunem": "شونم",
+    "tirzah": "ترصة",
+    "dothan": "دوثان",
+    "tishbe": "تشبة",
+    "mahanaim": "محنايم",
+    "mizpah_benjamin": "المصفاة",
+    "tekoa": "تقوع",
+    "ziklag": "صقلغ",
+    "medeba": "مادبا",
+    "tamar": "تامار"
   },
   "regions": {
     "galilee": "الجليل",
@@ -292,7 +320,9 @@
     "tribe_gad": "جاد",
     "tribe_reuben": "رأوبين",
     "philistia": "فلستية",
-    "aram": "أرام"
+    "aram": "أرام",
+    "israel": "إسرائيل",
+    "judah": "يهوذا"
   },
   "ui": {
     "layer_land": "اليابسة",
@@ -362,6 +392,11 @@
     "variant_exodus_midian": "مديان (جبل اللوز)",
     "layer_cities_of_refuge": "مدن الملجأ",
     "legend_refuge": "مدينة ملجأ",
-    "legend_tribal_border": "حدود الأسباط"
+    "legend_tribal_border": "حدود الأسباط",
+    "layer_united_monarchy": "حدود المملكة المتحدة",
+    "layer_capitals": "العواصم الملكية",
+    "legend_capital": "عاصمة ملكية",
+    "legend_united_monarchy": "المملكة المتحدة (داود وسليمان)",
+    "legend_kingdom_border": "حدود المملكة"
   }
 }

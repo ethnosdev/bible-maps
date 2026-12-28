@@ -282,12 +282,14 @@ class BibleMapEmpireStyle {
     required this.stroke,
     required this.opacity,
     this.dash = const [],
+    this.strokeWidth = 1.5,
   });
 
   final Color fill;
   final Color stroke;
   final double opacity;
   final List<double> dash;
+  final double strokeWidth;
 
   factory BibleMapEmpireStyle.fromJson(Map<String, dynamic> json) {
     return BibleMapEmpireStyle(
@@ -295,6 +297,7 @@ class BibleMapEmpireStyle {
       stroke: _parseHexColor(json['stroke'] as String),
       opacity: (json['opacity'] as num).toDouble(),
       dash: _parseDash(json['dash'] as String?),
+      strokeWidth: (json['strokeWidth'] as num?)?.toDouble() ?? 1.5,
     );
   }
 }
