@@ -153,3 +153,50 @@ test("Hebrew retains region letter-spacing while Arabic uses 0 letter-spacing an
   assert.ok(rivers && rivers.kind === "line");
   assert.ok(!rivers.features.some((f) => f.id === "river_kishon"), "nt-palestine bundle must exclude river_kishon");
 });
+
+test("Phase 1.10: print-bw legend clears NABATEA in all languages, uses dotted region borders, and fixes Galilee labels", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const es = I18n.parse(loadJson("i18n/es.json"));
+  const he = I18n.parse(loadJson("i18n/he.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  for (const tr of [en, es, he, ar]) {
+    const svg = renderSvg(bundle, tr, printBw, {}, en);
+    const lgMatch = svg.match(/<g id="legend"><rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/);
+    assert.ok(lgMatch, `${tr._meta.lang}: missing legend rect`);
+    const lgY = Number(lgMatch[1]);
+    const lgH = Number(lgMatch[2]);
+    assert.equal(lgH, 214, `${tr._meta.lang}: 9-row print-bw legend height should be 214`);
+
+    const nabMatch = svg.match(/<text x="[^"]+" y="([^"]+)"[^>]*data-id="nabatea"/);
+    assert.ok(nabMatch, `${tr._meta.lang}: missing nabatea label`);
+    const nabY = Number(nabMatch[1]);
+    assert.ok(
+      lgY - nabY >= 10,
+      `${tr._meta.lang}: print-bw legend top (${lgY}) must clear nabatea baseline (${nabY}) by >= 10px`,
+    );
+  }
+
+  const bwEn = renderSvg(bundle, en, printBw);
+  assert.ok(
+    bwEn.includes('data-id="region-inner-borders"') &&
+      bwEn.includes('stroke="#7a7a7a"') &&
+      bwEn.includes('stroke-dasharray="1.5 3"'),
+    "print-bw should render soft dotted interior region borders",
+  );
+  assert.ok(bwEn.includes('rotate(-68 '), "PHOENICIA should be rotated -68 degrees along the coast");
+
+  const major = bundle.layers.find((l) => l.id === "major_places");
+  const minor = bundle.layers.find((l) => l.id === "minor_places");
+  const waterLabels = bundle.layers.find((l) => l.id === "water_labels");
+  assert.ok(major && major.kind === "point" && minor && minor.kind === "point" && waterLabels && waterLabels.kind === "label");
+
+  const tabor = major.features.find((f) => f.id === "mount_tabor");
+  const nain = minor.features.find((f) => f.id === "nain");
+  const hula = waterLabels.features.find((f) => f.id === "lake_hula");
+  assert.ok(tabor && nain && hula);
+  assert.ok(tabor.label.y < nain.label.y, "Mount Tabor label must sit above Nain label, attached to its mountain triangle");
+  assert.equal(hula.label.anchor, "left", "Lake Hula label should sit east of Lake Hula, clear of Via Maris");
+});

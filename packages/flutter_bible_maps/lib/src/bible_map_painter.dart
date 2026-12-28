@@ -1051,7 +1051,8 @@ class BibleMapPainter extends CustomPainter {
         ),
     ];
 
-    final lgHeight = 46.0 + entries.length * 20.0 + 8.0;
+    const lgRowPitch = 18.0;
+    final lgHeight = 52.0 + entries.length * lgRowPitch;
     final lgY = lg.bottom - lgHeight;
     final rrect = RRect.fromRectAndRadius(
       Rect.fromLTWH(lg.left, lgY, lg.width, lgHeight),
@@ -1081,13 +1082,13 @@ class BibleMapPainter extends CustomPainter {
       _paintCachedLabel(
         canvas,
         lgTitle,
-        BibleMapLabelPos(x: titleX, y: lgY + 24, anchor: anchor),
+        BibleMapLabelPos(x: titleX, y: lgY + 23, anchor: anchor),
       );
     }
 
     for (var i = 0; i < entries.length; i++) {
       final (key, drawSymbol) = entries[i];
-      final cy = lgY + 46 + i * 20;
+      final cy = lgY + 42 + i * lgRowPitch;
       drawSymbol(symX, cy);
       final lbl = textCache._get('ui:$key');
       if (lbl != null) {

@@ -182,13 +182,35 @@ function isMultiLine(texts: string[], twoLine: boolean): boolean {
   return twoLine && texts.some((t) => splitTwoLines(t).length === 2);
 }
 
-function boxFor(x: number, y: number, w: number, fs: number, anchor: Anchor, twoLine = false): Box {
+function boxFor(
+  x: number,
+  y: number,
+  w: number,
+  fs: number,
+  anchor: Anchor,
+  twoLine = false,
+  rotation = 0,
+): Box {
   const x0 = anchor === "left" ? x : anchor === "right" ? x - w : x - w / 2;
-  if (twoLine) {
-    const h = fs * 2.15;
-    return { x0, x1: x0 + w, y0: y - h / 2, y1: y + h / 2 };
-  }
-  return { x0, x1: x0 + w, y0: y - ASCENT * fs, y1: y + DESCENT * fs };
+  const base: Box = twoLine
+    ? { x0, x1: x0 + w, y0: y - (fs * 2.15) / 2, y1: y + (fs * 2.15) / 2 }
+    : { x0, x1: x0 + w, y0: y - ASCENT * fs, y1: y + DESCENT * fs };
+  if (!rotation) return base;
+  const rad = (rotation * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const corners = [
+    [base.x0 - x, base.y0 - y],
+    [base.x1 - x, base.y0 - y],
+    [base.x1 - x, base.y1 - y],
+    [base.x0 - x, base.y1 - y],
+  ].map(([dx, dy]) => [x + dx! * cos - dy! * sin, y + dx! * sin + dy! * cos] as const);
+  return {
+    x0: Math.min(...corners.map((c) => c[0])),
+    x1: Math.max(...corners.map((c) => c[0])),
+    y0: Math.min(...corners.map((c) => c[1])),
+    y1: Math.max(...corners.map((c) => c[1])),
+  };
 }
 
 function lineBoxesFor(
@@ -199,7 +221,11 @@ function lineBoxesFor(
   ls: number,
   anchor: Anchor,
   twoLine: boolean,
+  rotation = 0,
 ): Box[] {
+  if (rotation !== 0) {
+    return [boxFor(x, y, textWidth(texts, fs, ls, twoLine), fs, anchor, isMultiLine(texts, twoLine), rotation)];
+  }
   const split = twoLine ? texts.map(splitTwoLines) : texts.map((t) => [t] as [string]);
   if (!twoLine || !split.some((l) => l.length === 2)) {
     const w = Math.max(...texts.map((t) => [...t].length * (CHAR_W * fs + ls)));
@@ -372,11 +398,14 @@ async function buildMap(cfgPath: string): Promise<void> {
 
   /* label placement */
   const fur = cfg.furniture;
+  const MAX_LEGEND_HEIGHT = 52 + 9 * 18; // worst-case 9-row print-bw legend (214px)
+  const legendBottom = fur.legend.y + fur.legend.height;
+  const legendTop = Math.min(fur.legend.y, legendBottom - MAX_LEGEND_HEIGHT);
   const fixedBoxes: Box[] = [
-    { x0: fur.title.x - 6, y0: fur.title.y - 32, x1: fur.title.x + 450, y1: fur.title.y + 10 },
+    { x0: Math.min(fur.title.x - 6, 34), y0: Math.min(fur.title.y - 32, 34), x1: Math.max(fur.title.x + 450, 484), y1: Math.max(fur.title.y + 10, 78) },
     { x0: fur.northArrow.x - 30, y0: fur.northArrow.y - 40, x1: fur.northArrow.x + 30, y1: fur.northArrow.y + 40 },
     { x0: fur.scaleBar.x - 8, y0: fur.scaleBar.y - 26, x1: fur.scaleBar.x + 260, y1: fur.scaleBar.y + 36 },
-    { x0: fur.legend.x, y0: fur.legend.y, x1: fur.legend.x + fur.legend.width, y1: fur.legend.y + fur.legend.height },
+    { x0: fur.legend.x, y0: legendTop, x1: fur.legend.x + fur.legend.width, y1: legendBottom },
   ];
   const placedBoxes: PlacedBox[] = [];
   const labelOf = new Map<string, LabelPos>();
@@ -484,7 +513,9 @@ async function buildMap(cfgPath: string): Promise<void> {
       }
     return water / Math.max(n, 1);
   };
-  const outside = (box: Box) => box.x0 < 4 || box.x1 > W - 4 || box.y0 < 4 || box.y1 > H - 4;
+  const FRAME_INSET = 22;
+  const outside = (box: Box) =>
+    box.x0 < FRAME_INSET || box.x1 > W - FRAME_INSET || box.y0 < FRAME_INSET || box.y1 > H - FRAME_INSET;
 
   // 1) Region + water labels: searched on a small grid around their anchor point, avoiding
   //    markers, map furniture, roads and each other. `labelOverrides` bypass the search.
@@ -508,7 +539,7 @@ async function buildMap(cfgPath: string): Promise<void> {
       const anchor: Anchor = ov.anchor ?? "center";
       const x = it.x + ov.dx;
       const y = it.y + ov.dy + (multi ? 0 : fs * 0.35);
-      chosen = { x, y, anchor, box: boxFor(x, y, w, fs, anchor, multi) };
+      chosen = { x, y, anchor, box: boxFor(x, y, w, fs, anchor, multi, ov.rotation ?? 0) };
     } else {
       const R = isRegion ? 80 : 100;
       const STEP = 8;
@@ -543,8 +574,16 @@ async function buildMap(cfgPath: string): Promise<void> {
     if (ov?.rotation !== undefined) lp.rotation = ov.rotation;
     if (ov?.twoLine) lp.twoLine = ov.twoLine;
     labelOf.set(`${it.layerId}:${id}`, lp);
-    if (outside(chosen.box)) warnings.push(`${ov ? "override" : "fixed"} label ${id} outside viewport`);
-    for (const fb of fixedBoxes) if (overlaps(chosen.box, fb, 0)) warnings.push(`${ov ? "override" : "fixed"} label ${id} overlaps map furniture`);
+    if (outside(chosen.box)) {
+      collisions++;
+      warnings.push(`${ov ? "override" : "fixed"} label ${id} outside viewport`);
+    }
+    for (const fb of fixedBoxes) {
+      if (overlaps(chosen.box, fb, 0)) {
+        collisions++;
+        warnings.push(`${ov ? "override" : "fixed"} label ${id} overlaps map furniture`);
+      }
+    }
     for (const pb of placedBoxes) {
       if (overlaps(chosen.box, pb.box, 0)) {
         collisions++;
@@ -592,15 +631,21 @@ async function buildMap(cfgPath: string): Promise<void> {
       const anchor: Anchor = ov.anchor ?? "left";
       const x = it.x + ov.dx;
       const y = it.y + ov.dy;
-      const box = boxFor(x, y, w, fs, anchor, multi);
+      const box = boxFor(x, y, w, fs, anchor, multi, ov.rotation ?? 0);
       const lp: LabelPos = { x: num1(x), y: num1(y), anchor };
       if (ov.rotation !== undefined) lp.rotation = ov.rotation;
       if (ov.twoLine) lp.twoLine = ov.twoLine;
       labelOf.set(`${it.layerId}:${id}`, lp);
       if (active) {
-        if (outside(box)) warnings.push(`override label ${id} outside viewport`);
+        if (outside(box)) {
+          collisions++;
+          warnings.push(`override label ${id} outside viewport`);
+        }
         for (const fb of fixedBoxes) {
-          if (overlaps(box, fb, 0)) warnings.push(`override label ${id} overlaps map furniture`);
+          if (overlaps(box, fb, 0)) {
+            collisions++;
+            warnings.push(`override label ${id} overlaps map furniture`);
+          }
         }
         for (const pb of placedBoxes) {
           if (overlaps(box, pb.box, 0)) {
@@ -671,7 +716,7 @@ async function buildMap(cfgPath: string): Promise<void> {
     const ns = isRegion ? "regions" : "places";
     const names = namesFor(i18n, ns, id, cfg.era, false, isRegion ? "high" : it.confidence);
     const twoLine = lp.twoLine ?? false;
-    const boxes = lineBoxesFor(lp.x, lp.y, names, fs, ls, lp.anchor, twoLine);
+    const boxes = lineBoxesFor(lp.x, lp.y, names, fs, ls, lp.anchor, twoLine, lp.rotation ?? 0);
     if (boxes.some(outside)) {
       allVariantCollisions++;
       warnings.push(`[all-variants] label ${id} outside viewport`);
@@ -892,6 +937,38 @@ async function buildMap(cfgPath: string): Promise<void> {
   if (regionGaps > 0) warnings.push(`regionGaps=${regionGaps}`);
   if (regionOverlaps > 0) warnings.push(`regionOverlaps=${regionOverlaps}`);
 
+  // 4) Region-label containment check: center and +/-42% English label span must lie inside own region polygon.
+  let regionOutside = 0;
+  if (clippedRegions && clippedRegions.features.length > 0) {
+    const regionMaskById = new Map<string, Mask>(
+      clippedRegions.features.map((f) => [String(f.properties?.id ?? ""), new Mask(polyRings(f.geometry, project))]),
+    );
+    const enTr = i18n.get("en");
+    for (const it of fixedLabels) {
+      if (it.f.properties.category !== "region_label") continue;
+      const id = String(it.f.properties.id);
+      const mask = regionMaskById.get(id);
+      const lp = labelOf.get(`${it.layerId}:${id}`);
+      if (!mask || !lp) continue;
+      const fs = cfg.typography.region;
+      const cy = lp.y - fs * 0.35;
+      const rawEn = resolveName(enTr?.regions[id], cfg.era, false) ?? id;
+      const estW = [...rawEn.toUpperCase()].length * (CHAR_W * fs + 3.5);
+      const rad = ((lp.rotation ?? 0) * Math.PI) / 180;
+      const dx = Math.cos(rad) * (estW * 0.42);
+      const dy = Math.sin(rad) * (estW * 0.42);
+      const samples: Pos[] = [
+        [lp.x - dx, cy - dy],
+        [lp.x, cy],
+        [lp.x + dx, cy + dy],
+      ];
+      if (samples.some(([sx, sy]) => !mask.contains(sx, sy))) {
+        regionOutside++;
+        warnings.push(`region label ${id} extends outside its own region polygon`);
+      }
+    }
+  }
+
   /* variants (points and lines) */
   const variants: Record<string, { options: string[]; default: string }> = {};
   const addVariant = (g: string | undefined, v: string | undefined) => {
@@ -1001,7 +1078,7 @@ async function buildMap(cfgPath: string): Promise<void> {
     `  line crossings (diagnostic): roads=${roadCrossingIds.length} [${roadCrossingIds.join(", ")}]; rivers=${riverCrossingIds.length} [${riverCrossingIds.join(", ")}]`,
   );
   console.log(
-    `  geometry QC: roadWaterHits=${roadWaterHits}; offshoreRiverEnds=${offshoreRiverEnds}; regionGaps=${regionGaps}; regionOverlaps=${regionOverlaps}`,
+    `  geometry QC: roadWaterHits=${roadWaterHits}; offshoreRiverEnds=${offshoreRiverEnds}; regionGaps=${regionGaps}; regionOverlaps=${regionOverlaps}; regionOutside=${regionOutside}`,
   );
   for (const w of warnings) console.warn(`  warning: ${w}`);
   if (
@@ -1012,10 +1089,11 @@ async function buildMap(cfgPath: string): Promise<void> {
       roadWaterHits > 0 ||
       offshoreRiverEnds > 0 ||
       regionGaps > 0 ||
-      regionOverlaps > 0)
+      regionOverlaps > 0 ||
+      regionOutside > 0)
   ) {
     throw new Error(
-      `${cfg.id} failed layout/geometry audit (collisions=${collisions}, allVariantCollisions=${allVariantCollisions}, underwater=${underwaterCount}, roadWaterHits=${roadWaterHits}, offshoreRiverEnds=${offshoreRiverEnds}, regionGaps=${regionGaps}, regionOverlaps=${regionOverlaps})`,
+      `${cfg.id} failed layout/geometry audit (collisions=${collisions}, allVariantCollisions=${allVariantCollisions}, underwater=${underwaterCount}, roadWaterHits=${roadWaterHits}, offshoreRiverEnds=${offshoreRiverEnds}, regionGaps=${regionGaps}, regionOverlaps=${regionOverlaps}, regionOutside=${regionOutside})`,
     );
   }
 }

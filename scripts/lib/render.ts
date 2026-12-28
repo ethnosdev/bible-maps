@@ -508,7 +508,8 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" fill="none" stroke="${theme.regions.stroke}" stroke-width="${theme.regions.strokeWidth}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round"/>`,
       });
     }
-    const lgHeight = 46 + items.length * 20 + 8;
+    const lgRowPitch = 18;
+    const lgHeight = 52 + items.length * lgRowPitch;
     const lgY = lg.y + lg.height - lgHeight;
     rows.push(
       `<g id="legend"><rect x="${lg.x}" y="${lgY}" width="${lg.width}" height="${lgHeight}" rx="6" fill="${ui.panel}" fill-opacity="${ui.panelOpacity}" stroke="${ui.panelStroke}" stroke-width="1"/>`,
@@ -517,9 +518,9 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     const txtX = rtl ? lg.x + lg.width - 52 : lg.x + 52;
     const titleX = rtl ? lg.x + lg.width - 14 : lg.x + 14;
     const lgAnchor: LabelPos["anchor"] = rtl ? "right" : "left";
-    rows.push(text(names.ui("legend_title"), titleX, lgY + 24, lgAnchor, 14, ` font-weight="700" fill="${ui.text}"`));
+    rows.push(text(names.ui("legend_title"), titleX, lgY + 23, lgAnchor, 14, ` font-weight="700" fill="${ui.text}"`));
     items.forEach((it, i) => {
-      const cy = lgY + 46 + i * 20;
+      const cy = lgY + 42 + i * lgRowPitch;
       rows.push(it.sym(symX, cy));
       rows.push(text(names.ui(it.key), txtX, cy + 4, lgAnchor, 12, ` fill="${ui.text}"`));
     });
