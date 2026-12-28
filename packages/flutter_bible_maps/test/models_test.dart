@@ -260,9 +260,31 @@ void main() {
     final light = BibleMapTheme.fromJsonString(
       File('../../themes/app-light.json').readAsStringSync(),
     );
+    final dark = BibleMapTheme.fromJsonString(
+      File('../../themes/app-dark.json').readAsStringSync(),
+    );
+    final printColor = BibleMapTheme.fromJsonString(
+      File('../../themes/print-color.json').readAsStringSync(),
+    );
     final printBw = BibleMapTheme.fromJsonString(
       File('../../themes/print-bw.json').readAsStringSync(),
     );
+
+    final regions = bundle.layers.firstWhere((l) => l.id == 'regions');
+    expect(regions.innerBorders, isNotNull);
+    expect(regions.innerBorders, isNotEmpty);
+
+    expect(printBw.roadCasing, const Color(0xFF444444));
+    expect(printBw.roadCasingWidth, 2.3);
+    expect(printBw.uiTitlePanel, isTrue);
+    expect(printBw.frameOuterBg, const Color(0xFFFFFFFF));
+    expect(printBw.frameDouble, isTrue);
+
+    expect(printColor.uiTitlePanel, isTrue);
+    expect(printColor.frameOuterBg, const Color(0xFFFFFFFF));
+    expect(printColor.frameDouble, isTrue);
+
+    expect(dark.waterLabelHalo, const Color(0xFF172431));
 
     final compiled = CompiledBibleMap(bundle);
 
@@ -297,6 +319,8 @@ void main() {
     }
 
     smokePaint(en, light, bundle.defaultVariants);
+    smokePaint(en, dark, bundle.defaultVariants);
+    smokePaint(en, printColor, bundle.defaultVariants);
     smokePaint(ar, printBw, const {'cana': 'all', 'emmaus': 'all'});
   });
 }

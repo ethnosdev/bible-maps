@@ -259,6 +259,7 @@ class BibleMapLayer {
     required this.kind,
     required this.defaultVisible,
     this.future = false,
+    this.innerBorders,
     this.polygons = const [],
     this.lines = const [],
     this.points = const [],
@@ -269,6 +270,7 @@ class BibleMapLayer {
   final BibleMapLayerKind kind;
   final bool defaultVisible;
   final bool future;
+  final String? innerBorders;
   final List<BibleMapPolygonFeature> polygons;
   final List<BibleMapLineFeature> lines;
   final List<BibleMapPointFeature> points;
@@ -282,6 +284,7 @@ class BibleMapLayer {
       kind: kind,
       defaultVisible: json['defaultVisible'] as bool,
       future: (json['future'] as bool?) ?? false,
+      innerBorders: json['innerBorders'] as String?,
       polygons: kind == BibleMapLayerKind.polygon
           ? raw
               .map((e) =>
@@ -653,6 +656,8 @@ class BibleMapTheme {
     required this.modernBorderDash,
     required this.roadStroke,
     required this.roadStrokeWidth,
+    this.roadCasing,
+    this.roadCasingWidth = 0.0,
     required this.roadDash,
     required this.roadUncertainDash,
     required this.markerFill,
@@ -670,13 +675,17 @@ class BibleMapTheme {
     required this.regionLabelLetterSpacing,
     this.regionLabelUppercase = false,
     required this.waterLabelFill,
+    this.waterLabelHalo,
     required this.uiText,
     required this.uiPanel,
     required this.uiPanelStroke,
     required this.uiPanelOpacity,
+    this.uiTitlePanel = false,
     this.frameStroke,
     this.frameStrokeWidth = 1.0,
     this.frameInset = 0.0,
+    this.frameOuterBg,
+    this.frameDouble = false,
   });
 
   final String id;
@@ -706,6 +715,8 @@ class BibleMapTheme {
   final List<double> modernBorderDash;
   final Color roadStroke;
   final double roadStrokeWidth;
+  final Color? roadCasing;
+  final double roadCasingWidth;
   final List<double> roadDash;
   final List<double> roadUncertainDash;
   final Color markerFill;
@@ -723,13 +734,17 @@ class BibleMapTheme {
   final double regionLabelLetterSpacing;
   final bool regionLabelUppercase;
   final Color waterLabelFill;
+  final Color? waterLabelHalo;
   final Color uiText;
   final Color uiPanel;
   final Color uiPanelStroke;
   final double uiPanelOpacity;
+  final bool uiTitlePanel;
   final Color? frameStroke;
   final double frameStrokeWidth;
   final double frameInset;
+  final Color? frameOuterBg;
+  final bool frameDouble;
 
   factory BibleMapTheme.fromJson(Map<String, dynamic> json) {
     final land = json['land'] as Map<String, dynamic>;
@@ -782,6 +797,10 @@ class BibleMapTheme {
       modernBorderDash: _parseDash(borders['dash'] as String?),
       roadStroke: _parseHexColor(roads['stroke'] as String),
       roadStrokeWidth: (roads['strokeWidth'] as num).toDouble(),
+      roadCasing: roads['casing'] == null
+          ? null
+          : _parseHexColor(roads['casing'] as String),
+      roadCasingWidth: (roads['casingWidth'] as num?)?.toDouble() ?? 0.0,
       roadDash: _parseDash(roads['dash'] as String?),
       roadUncertainDash: _parseDash(roads['uncertainDash'] as String?),
       markerFill: _parseHexColor(marker['fill'] as String),
@@ -799,15 +818,23 @@ class BibleMapTheme {
       regionLabelLetterSpacing: (regionLabel['letterSpacing'] as num).toDouble(),
       regionLabelUppercase: (regionLabel['uppercase'] as bool?) ?? false,
       waterLabelFill: _parseHexColor(waterLabel['fill'] as String),
+      waterLabelHalo: waterLabel['halo'] == null
+          ? null
+          : _parseHexColor(waterLabel['halo'] as String),
       uiText: _parseHexColor(ui['text'] as String),
       uiPanel: _parseHexColor(ui['panel'] as String),
       uiPanelStroke: _parseHexColor(ui['panelStroke'] as String),
       uiPanelOpacity: (ui['panelOpacity'] as num).toDouble(),
+      uiTitlePanel: (ui['titlePanel'] as bool?) ?? false,
       frameStroke: frame == null
           ? null
           : _parseHexColor(frame['stroke'] as String),
       frameStrokeWidth: (frame?['strokeWidth'] as num?)?.toDouble() ?? 1.0,
       frameInset: (frame?['inset'] as num?)?.toDouble() ?? 0.0,
+      frameOuterBg: frame?['outerBg'] == null
+          ? null
+          : _parseHexColor(frame!['outerBg'] as String),
+      frameDouble: (frame?['double'] as bool?) ?? false,
     );
   }
 

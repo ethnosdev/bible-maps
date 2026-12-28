@@ -91,3 +91,65 @@ test("renderSvg emits coastal water-lining, scale midpoints, secondary water lab
   );
   assert.ok(svg.includes('<g id="graticule-ticks">'), "print theme should render neatline graticule ticks");
 });
+
+test("renderSvg emits clipPath, double neatline, title cartouche, 3-step waterline, and all graticule labels", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const light = Theme.parse(loadJson("themes/app-light.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  assert.ok(renderSvg(bundle, en, light).includes('<clipPath id="map-clip">'));
+
+  for (const theme of [printColor, printBw]) {
+    const svg = renderSvg(bundle, en, theme);
+    assert.ok(svg.includes('<clipPath id="map-clip">'), `${theme.id}: missing map-clip`);
+    assert.ok(svg.includes('id="page-bg"'), `${theme.id}: missing page-bg`);
+    assert.ok(svg.includes('id="map-frame-outer"'), `${theme.id}: missing double neatline`);
+    assert.ok(svg.includes('id="title-cartouche"'), `${theme.id}: missing title cartouche`);
+    for (const lbl of ["31°N", "32°N", "33°N", "34°E", "35°E", "36°E"]) {
+      assert.ok(svg.includes(`>${lbl}</text>`), `${theme.id}: missing graticule label ${lbl}`);
+    }
+    const wlStroke = theme.waterline!.stroke;
+    const landStart = svg.indexOf('<g id="layer-land">');
+    const landFillIdx = svg.indexOf(`fill="${theme.land.fill}"`, landStart);
+    const wlCount = svg.slice(landStart, landFillIdx).split(`stroke="${wlStroke}"`).length - 1;
+    assert.equal(wlCount, 3, `${theme.id}: expected 3 stepped waterline strokes before land fill`);
+  }
+});
+
+test("print-bw renders interior region borders, cased roads, and legend_region_border while print-color omits it", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  const bwSvg = renderSvg(bundle, en, printBw);
+  assert.ok(bwSvg.includes('data-id="region-inner-borders"'), "print-bw should emit region-inner-borders");
+  const casingIdx = bwSvg.indexOf('stroke="#444444"');
+  const coreIdx = bwSvg.indexOf('stroke="#ffffff"', casingIdx);
+  assert.ok(casingIdx > 0 && coreIdx > casingIdx, "print-bw should emit road casing before white core");
+  assert.ok(bwSvg.includes(">Region boundary</text>"), "print-bw legend should include Region boundary");
+
+  const colorSvg = renderSvg(bundle, en, printColor);
+  assert.ok(!colorSvg.includes(">Region boundary</text>"), "print-color legend should omit Region boundary");
+});
+
+test("Hebrew retains region letter-spacing while Arabic uses 0 letter-spacing and larger region font, and river_kishon is excluded", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const he = I18n.parse(loadJson("i18n/he.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+
+  const heSvg = renderSvg(bundle, he, printColor, {}, en);
+  assert.ok(heSvg.includes('letter-spacing="3.5"'), "Hebrew region labels should retain letter-spacing 3.5");
+
+  const arSvg = renderSvg(bundle, ar, printColor, {}, en);
+  assert.ok(arSvg.includes('letter-spacing="0"'), "Arabic region labels must use letter-spacing 0");
+  assert.ok(arSvg.includes(`font-size="${bundle.typography.region + 2}"`), "Arabic region labels should use ty.region + 2");
+
+  const rivers = bundle.layers.find((l) => l.id === "rivers");
+  assert.ok(rivers && rivers.kind === "line");
+  assert.ok(!rivers.features.some((f) => f.id === "river_kishon"), "nt-palestine bundle must exclude river_kishon");
+});

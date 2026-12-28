@@ -108,6 +108,7 @@
     "legend_river": "River",
     "legend_road": "Ancient road",
     "legend_road_uncertain": "Uncertain route",
+    "legend_region_border": "Region boundary",
     "scale_km": "km",
     "scale_mi": "mi",
     "ui_map": "Map",

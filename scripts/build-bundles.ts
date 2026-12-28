@@ -433,18 +433,30 @@ async function buildMap(cfgPath: string): Promise<void> {
     }
   }
   // River segments (clipped & projected; cached in geoByLayer so layer assembly reuses them).
+  const filterByExcludeIds = (fc: Fc, excludeIds?: string[]): Fc => {
+    if (!excludeIds?.length) return fc;
+    const drop = new Set(excludeIds);
+    return {
+      ...fc,
+      features: fc.features.filter((f) => !drop.has(String(f.properties?.id ?? ""))),
+    };
+  };
+  const smoothRiver = (coords: Pos[]): Pos[] => smoothLine(coords.map(project), new Set(), 1);
   const riverSegs: Seg[] = [];
   const riversLayer = cfg.layers.find((l) => l.id === "rivers");
   if (riversLayer?.source) {
-    const riversFc = await clipSimplify(
-      await loadSource(riversLayer.source),
-      clipBox,
-      cfg.simplification.rivers_percent,
-      { polygons: false },
+    const riversFc = filterByExcludeIds(
+      await clipSimplify(
+        await loadSource(riversLayer.source),
+        clipBox,
+        cfg.simplification.rivers_percent,
+        { polygons: false },
+      ),
+      riversLayer.filter?.excludeIds,
     );
     geoByLayer.set("rivers", riversFc);
     const pushLine = (coords: Pos[]) => {
-      const line = coords.map(project);
+      const line = smoothRiver(coords);
       for (let i = 1; i < line.length; i++) riverSegs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
     };
     for (const f of riversFc.features) {
@@ -721,8 +733,23 @@ async function buildMap(cfgPath: string): Promise<void> {
           innerlines: layer.transform === "innerlines",
           polygons: layer.type === "polygon",
         });
+        fc = filterByExcludeIds(fc, layer.filter?.excludeIds);
         if (layer.clipToLand) fc = await clipToLand(fc, landFc);
         geoByLayer.set(layer.id, fc);
+      } else {
+        fc = filterByExcludeIds(fc, layer.filter?.excludeIds);
+      }
+      let innerBorders: string | undefined;
+      if (layer.id === "regions" && fc.features.length > 1) {
+        const ibOut = await ms(
+          "-i in.json -innerlines -o out.json format=geojson precision=0.0001",
+          { "in.json": JSON.stringify(fc) },
+        );
+        const ibFc = toFc(JSON.parse(ibOut["out.json"]!));
+        const parts = ibFc.features
+          .map((f) => geometryPath(f.geometry, project))
+          .filter(Boolean);
+        if (parts.length > 0) innerBorders = parts.join("");
       }
       const features: any[] = [];
       fc.features.forEach((f, i) => {
@@ -736,6 +763,12 @@ async function buildMap(cfgPath: string): Promise<void> {
               const { pts, pinned } = snapLineToPlaces(seg, placeSnapCoords);
               return ringPath(smoothLine(pts.map(project), pinned), false);
             })
+            .join("");
+        } else if (layer.id === "rivers" && f.geometry.type === "LineString") {
+          d = ringPath(smoothRiver(f.geometry.coordinates as Pos[]), false);
+        } else if (layer.id === "rivers" && f.geometry.type === "MultiLineString") {
+          d = (f.geometry.coordinates as Pos[][])
+            .map((seg) => ringPath(smoothRiver(seg), false))
             .join("");
         } else {
           d = geometryPath(f.geometry, project);
@@ -754,7 +787,9 @@ async function buildMap(cfgPath: string): Promise<void> {
         }
         features.push(base);
       });
-      bundleLayers.push({ id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, features });
+      const layerObj: any = { id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, features };
+      if (innerBorders) layerObj.innerBorders = innerBorders;
+      bundleLayers.push(layerObj);
       continue;
     }
     // point / label layers
@@ -779,6 +814,83 @@ async function buildMap(cfgPath: string): Promise<void> {
     });
     bundleLayers.push({ id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, features });
   }
+
+  /* automated cartographic QC gates */
+  // 1) Compiled road-in-water check (3px intervals, skipping coastal markers within 2.5px)
+  let roadWaterHits = 0;
+  let firstRoadWater: string | undefined;
+  const settlementPts = activePointItems
+    .filter((it) => ["city", "town", "site"].includes(it.f.properties.category))
+    .map((it) => [it.x, it.y] as Pos);
+  const nearSettlement = (x: number, y: number): boolean =>
+    settlementPts.some(([sx, sy]) => Math.hypot(x - sx, y - sy) <= 2.5);
+  for (const [x1, y1, x2, y2] of roadSegs) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.ceil(len / 3));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const x = x1 + (x2 - x1) * t;
+      const y = y1 + (y2 - y1) * t;
+      if (x <= 4 || x >= W - 4 || y <= 4 || y >= H - 4) continue;
+      if (nearSettlement(x, y)) continue;
+      if (isWater(x, y)) {
+        roadWaterHits++;
+        if (!firstRoadWater) firstRoadWater = `(${r1(x)}, ${r1(y)})`;
+      }
+    }
+  }
+  if (roadWaterHits > 0) {
+    warnings.push(`roadWaterHits=${roadWaterHits}, first at ${firstRoadWater}`);
+  }
+
+  // 2) Offshore river-endpoint check
+  let offshoreRiverEnds = 0;
+  const clippedRivers = geoByLayer.get("rivers");
+  if (clippedRivers) {
+    const checkEnd = (id: string, coord: Pos) => {
+      const [x, y] = project(coord);
+      if (x > 4 && x < W - 4 && y > 4 && y < H - 4 && !landMask.contains(x, y)) {
+        offshoreRiverEnds++;
+        warnings.push(`offshore river endpoint for ${id} at (${r1(x)}, ${r1(y)})`);
+      }
+    };
+    for (const f of clippedRivers.features) {
+      const id = String(f.properties?.id ?? "unknown");
+      if (f.geometry.type === "LineString") {
+        const coords = f.geometry.coordinates as Pos[];
+        if (coords.length >= 2) {
+          checkEnd(id, coords[0]!);
+          checkEnd(id, coords[coords.length - 1]!);
+        }
+      } else if (f.geometry.type === "MultiLineString") {
+        for (const seg of f.geometry.coordinates as Pos[][]) {
+          if (seg.length >= 2) {
+            checkEnd(id, seg[0]!);
+            checkEnd(id, seg[seg.length - 1]!);
+          }
+        }
+      }
+    }
+  }
+
+  // 3) Interior region gap/overlap check (12px grid)
+  let regionGaps = 0;
+  let regionOverlaps = 0;
+  const clippedRegions = geoByLayer.get("regions");
+  if (clippedRegions && clippedRegions.features.length > 0) {
+    const regionMasks = clippedRegions.features.map((f) => new Mask(polyRings(f.geometry, project)));
+    for (let x = 30; x <= W - 30; x += 12) {
+      for (let y = 30; y <= H - 30; y += 12) {
+        if (isWater(x, y)) continue;
+        let count = 0;
+        for (const m of regionMasks) if (m.contains(x, y)) count++;
+        if (count === 0) regionGaps++;
+        else if (count > 1) regionOverlaps++;
+      }
+    }
+  }
+  if (regionGaps > 0) warnings.push(`regionGaps=${regionGaps}`);
+  if (regionOverlaps > 0) warnings.push(`regionOverlaps=${regionOverlaps}`);
 
   /* variants (points and lines) */
   const variants: Record<string, { options: string[]; default: string }> = {};
@@ -832,21 +944,22 @@ async function buildMap(cfgPath: string): Promise<void> {
     }
     return (lo + hi) / 2;
   };
+  const TICK_INSET = 22;
   for (let lat = Math.ceil(vs / degStep) * degStep; lat < vn; lat += degStep) {
     if (lat <= vs) continue;
     const label = `${Math.abs(lat)}°${lat >= 0 ? "N" : "S"}`;
-    const yl = solveY(0, lat);
-    if (yl > 60 && yl < H - 60) graticuleTicks.push({ edge: "left", pos: num1(yl), label });
-    const yr = solveY(W, lat);
-    if (yr > 60 && yr < H - 60) graticuleTicks.push({ edge: "right", pos: num1(yr), label });
+    const yl = solveY(TICK_INSET, lat);
+    if (yl > TICK_INSET + 24 && yl < H - TICK_INSET - 24) graticuleTicks.push({ edge: "left", pos: num1(yl), label });
+    const yr = solveY(W - TICK_INSET, lat);
+    if (yr > TICK_INSET + 24 && yr < H - TICK_INSET - 24) graticuleTicks.push({ edge: "right", pos: num1(yr), label });
   }
   for (let lon = Math.ceil(vw / degStep) * degStep; lon < ve; lon += degStep) {
     if (lon <= vw) continue;
     const label = `${Math.abs(lon)}°${lon >= 0 ? "E" : "W"}`;
-    const xt = solveX(0, lon);
-    if (xt > 60 && xt < W - 60) graticuleTicks.push({ edge: "top", pos: num1(xt), label });
-    const xb = solveX(H, lon);
-    if (xb > 60 && xb < W - 60) graticuleTicks.push({ edge: "bottom", pos: num1(xb), label });
+    const xt = solveX(TICK_INSET, lon);
+    if (xt > TICK_INSET + 24 && xt < W - TICK_INSET - 24) graticuleTicks.push({ edge: "top", pos: num1(xt), label });
+    const xb = solveX(H - TICK_INSET, lon);
+    if (xb > TICK_INSET + 24 && xb < W - TICK_INSET - 24) graticuleTicks.push({ edge: "bottom", pos: num1(xb), label });
   }
 
   const bundle = Bundle.parse({
@@ -887,10 +1000,22 @@ async function buildMap(cfgPath: string): Promise<void> {
   console.log(
     `  line crossings (diagnostic): roads=${roadCrossingIds.length} [${roadCrossingIds.join(", ")}]; rivers=${riverCrossingIds.length} [${riverCrossingIds.join(", ")}]`,
   );
+  console.log(
+    `  geometry QC: roadWaterHits=${roadWaterHits}; offshoreRiverEnds=${offshoreRiverEnds}; regionGaps=${regionGaps}; regionOverlaps=${regionOverlaps}`,
+  );
   for (const w of warnings) console.warn(`  warning: ${w}`);
-  if (!process.argv.includes("--allow-warnings") && (collisions > 0 || allVariantCollisions > 0 || underwaterCount > 0)) {
+  if (
+    !process.argv.includes("--allow-warnings") &&
+    (collisions > 0 ||
+      allVariantCollisions > 0 ||
+      underwaterCount > 0 ||
+      roadWaterHits > 0 ||
+      offshoreRiverEnds > 0 ||
+      regionGaps > 0 ||
+      regionOverlaps > 0)
+  ) {
     throw new Error(
-      `${cfg.id} failed layout audit (collisions=${collisions}, allVariantCollisions=${allVariantCollisions}, underwater=${underwaterCount})`,
+      `${cfg.id} failed layout/geometry audit (collisions=${collisions}, allVariantCollisions=${allVariantCollisions}, underwater=${underwaterCount}, roadWaterHits=${roadWaterHits}, offshoreRiverEnds=${offshoreRiverEnds}, regionGaps=${regionGaps}, regionOverlaps=${regionOverlaps})`,
     );
   }
 }

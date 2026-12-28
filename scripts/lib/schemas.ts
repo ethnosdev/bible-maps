@@ -15,6 +15,7 @@ const LayerFilter = z
     categories: z.array(z.string()).optional(),
     minImportance: z.number().int().optional(),
     maxImportance: z.number().int().optional(),
+    excludeIds: z.array(z.string()).optional(),
   })
   .strict();
 
@@ -115,7 +116,12 @@ export const Theme = z
     }),
     routeColors: z.record(z.string(), z.string()).optional(),
     modernBorders: Stroke.extend({ dash: z.string() }),
-    roads: Stroke.extend({ dash: z.string().nullable(), uncertainDash: z.string() }),
+    roads: Stroke.extend({
+      dash: z.string().nullable(),
+      uncertainDash: z.string(),
+      casing: z.string().optional(),
+      casingWidth: z.number().optional(),
+    }),
     marker: z.object({
       fill: z.string(),
       stroke: z.string(),
@@ -131,13 +137,21 @@ export const Theme = z
       letterSpacing: z.number(),
       uppercase: z.boolean().optional(),
     }),
-    waterLabel: z.object({ fill: z.string() }),
-    ui: z.object({ text: z.string(), panel: z.string(), panelStroke: z.string(), panelOpacity: z.number() }),
+    waterLabel: z.object({ fill: z.string(), halo: z.string().optional() }),
+    ui: z.object({
+      text: z.string(),
+      panel: z.string(),
+      panelStroke: z.string(),
+      panelOpacity: z.number(),
+      titlePanel: z.boolean().optional(),
+    }),
     frame: z
       .object({
         stroke: z.string(),
         strokeWidth: z.number(),
         inset: z.number(),
+        outerBg: z.string().optional(),
+        double: z.boolean().optional(),
       })
       .optional(),
   })
@@ -265,7 +279,14 @@ export const Bundle = z
     layers: z.array(
       z.discriminatedUnion("kind", [
         z.object({ id: z.string(), kind: z.literal("background"), defaultVisible: z.boolean() }),
-        z.object({ id: z.string(), kind: z.literal("polygon"), defaultVisible: z.boolean(), future: z.boolean().optional(), features: z.array(PolygonFeature) }),
+        z.object({
+          id: z.string(),
+          kind: z.literal("polygon"),
+          defaultVisible: z.boolean(),
+          future: z.boolean().optional(),
+          innerBorders: z.string().optional(),
+          features: z.array(PolygonFeature),
+        }),
         z.object({ id: z.string(), kind: z.literal("line"), defaultVisible: z.boolean(), features: z.array(LineFeature) }),
         z.object({ id: z.string(), kind: z.literal("point"), defaultVisible: z.boolean(), features: z.array(PointFeature) }),
         z.object({ id: z.string(), kind: z.literal("label"), defaultVisible: z.boolean(), features: z.array(LabelFeature) }),

@@ -206,14 +206,25 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     return `<text x="${x}" y="${y}" text-anchor="${ta}" font-size="${size}"${rot}${extra}>${esc(s)}</text>`;
   };
 
-  const haloAttrs = (fill: string) =>
-    ` fill="${fill}" stroke="${theme.label.halo}" stroke-width="${theme.label.haloWidth}" stroke-linejoin="round" paint-order="stroke"`;
+  const haloAttrs = (fill: string, halo = theme.label.halo) =>
+    ` fill="${fill}" stroke="${halo}" stroke-width="${theme.label.haloWidth}" stroke-linejoin="round" paint-order="stroke"`;
+
+  const inset = theme.frame?.outerBg ? theme.frame.inset : 0;
+  const clipW = W - inset * 2;
+  const clipH = H - inset * 2;
 
   const out: string[] = [];
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" lang="${esc(tr._meta.lang)}" font-family="${fontFamily}"${rtl ? ' direction="rtl"' : ""}>`,
   );
   out.push(`<title>${esc(tr.maps[bundle.id]?.title ?? bundle.id)}</title>`);
+  out.push(
+    `<defs><clipPath id="map-clip"><rect x="${inset}" y="${inset}" width="${clipW}" height="${clipH}"/></clipPath></defs>`,
+  );
+  if (theme.frame?.outerBg) {
+    out.push(`<rect id="page-bg" width="${W}" height="${H}" fill="${theme.frame.outerBg}"/>`);
+  }
+  out.push(`<g id="map-content" clip-path="url(#map-clip)">`);
 
   for (const layer of bundle.layers) {
     if (!visible.has(layer.id)) continue;
@@ -226,8 +237,17 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       const rows: string[] = [];
       if (layer.id === "land" && theme.waterline) {
         const wl = theme.waterline;
-        for (const f of layer.features) {
-          rows.push(`<path d="${f.d}" fill="none" stroke="${wl.stroke}" stroke-width="${wl.width * 2}" stroke-opacity="${wl.opacity}" stroke-linejoin="round"/>`);
+        const steps: [number, number][] = [
+          [wl.width * 2.8, wl.opacity * 0.28],
+          [wl.width * 1.8, wl.opacity * 0.55],
+          [wl.width * 0.9, wl.opacity],
+        ];
+        for (const [sw, op] of steps) {
+          for (const f of layer.features) {
+            rows.push(
+              `<path d="${f.d}" fill="none" stroke="${wl.stroke}" stroke-width="${r1(sw)}" stroke-opacity="${Number(op.toFixed(2))}" stroke-linejoin="round"/>`,
+            );
+          }
         }
       }
       for (const f of layer.features) {
@@ -238,62 +258,99 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         } else if (layer.id === "regions") {
           const r = theme.regions;
           const idx = (f.fillIndex ?? 0) % r.fills.length;
-          const stroke = f.confidence === "disputed" || !r.stroke ? "none" : r.stroke;
           rows.push(
-            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${r.fills[idx]}" fill-opacity="${r.opacity}" stroke="${stroke}" stroke-width="${r.strokeWidth}"${r.strokeDash ? ` stroke-dasharray="${r.strokeDash}"` : ""} stroke-linejoin="round"/>`,
+            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${r.fills[idx]}" fill-opacity="${r.opacity}" stroke="none"/>`,
           );
         } else {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
         }
       }
+      if (layer.id === "regions" && theme.regions.stroke && layer.innerBorders) {
+        rows.push(
+          `<path data-id="region-inner-borders" d="${layer.innerBorders}" fill="none" stroke="${theme.regions.stroke}" stroke-width="${theme.regions.strokeWidth}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round" stroke-linejoin="round"/>`,
+        );
+      }
       g(rows);
     } else if (layer.kind === "line") {
       const rows: string[] = [];
-      for (const f of layer.features) {
-        if (!variantOk(f.group, f.variant)) continue;
-        if (!showUncertain && isUncertain(f.confidence)) continue;
-        if (layer.id === "rivers") {
-          const rw =
-            f.riverClass === "tributary"
-              ? (theme.rivers.tributaryWidth ?? theme.rivers.strokeWidth * 0.65)
-              : theme.rivers.strokeWidth;
-          rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${rw}" stroke-linecap="round" stroke-linejoin="round"/>`);
-        } else if (layer.id === "modern_borders") {
-          const b = theme.modernBorders;
-          rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${b.stroke}" stroke-width="${b.strokeWidth}" stroke-dasharray="${b.dash}" stroke-linejoin="round"/>`);
-        } else if (layer.id === "roads" || layer.id === "routes" || (f.group && theme.routeColors?.[f.group])) {
-          const ro = theme.roads;
-          const dash = isUncertain(f.confidence) || f.confidence === "disputed" ? ro.uncertainDash : ro.dash;
-          const stroke =
-            layer.id === "routes" || (f.group && theme.routeColors?.[f.group])
-              ? (theme.routeColors?.[f.group ?? ""] ?? ro.stroke)
-              : ro.stroke;
-          const sw = layer.id === "routes" ? Math.max(ro.strokeWidth, 2) : ro.strokeWidth;
+      if (layer.id === "roads" && theme.roads.casing && theme.roads.casingWidth) {
+        const ro = theme.roads;
+        const solid: { id: string; d: string; direction?: "forward" | "backward" | "both" }[] = [];
+        const uncertain: { id: string; d: string; direction?: "forward" | "backward" | "both" }[] = [];
+        for (const f of layer.features) {
+          if (!variantOk(f.group, f.variant)) continue;
+          if (!showUncertain && isUncertain(f.confidence)) continue;
+          if (isUncertain(f.confidence) || f.confidence === "disputed") uncertain.push(f);
+          else solid.push(f);
+        }
+        for (const f of solid) {
           rows.push(
-            `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`,
+            `<path data-id="${esc(f.id)}-casing" d="${f.d}" fill="none" stroke="${ro.casing}" stroke-width="${ro.casingWidth}" stroke-linecap="round" stroke-linejoin="round"/>`,
           );
-          if (f.direction) rows.push(...routeArrows(f.d, f.direction, stroke, sw));
-        } else {
-          rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
+        }
+        for (const f of solid) {
+          rows.push(
+            `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${ro.stroke}" stroke-width="${ro.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`,
+          );
+          if (f.direction) rows.push(...routeArrows(f.d, f.direction, ro.casing!, ro.strokeWidth));
+        }
+        const uw = Math.max(1.1, ro.strokeWidth + 0.3);
+        for (const f of uncertain) {
+          rows.push(
+            `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${ro.casing}" stroke-width="${uw}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${ro.uncertainDash}"/>`,
+          );
+          if (f.direction) rows.push(...routeArrows(f.d, f.direction, ro.casing!, uw));
+        }
+      } else {
+        for (const f of layer.features) {
+          if (!variantOk(f.group, f.variant)) continue;
+          if (!showUncertain && isUncertain(f.confidence)) continue;
+          if (layer.id === "rivers") {
+            const rw =
+              f.riverClass === "tributary"
+                ? (theme.rivers.tributaryWidth ?? theme.rivers.strokeWidth * 0.65)
+                : theme.rivers.strokeWidth;
+            rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${rw}" stroke-linecap="round" stroke-linejoin="round"/>`);
+          } else if (layer.id === "modern_borders") {
+            const b = theme.modernBorders;
+            rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${b.stroke}" stroke-width="${b.strokeWidth}" stroke-dasharray="${b.dash}" stroke-linejoin="round"/>`);
+          } else if (layer.id === "roads" || layer.id === "routes" || (f.group && theme.routeColors?.[f.group])) {
+            const ro = theme.roads;
+            const dash = isUncertain(f.confidence) || f.confidence === "disputed" ? ro.uncertainDash : ro.dash;
+            const stroke =
+              layer.id === "routes" || (f.group && theme.routeColors?.[f.group])
+                ? (theme.routeColors?.[f.group ?? ""] ?? ro.stroke)
+                : ro.stroke;
+            const sw = layer.id === "routes" ? Math.max(ro.strokeWidth, 2) : ro.strokeWidth;
+            rows.push(
+              `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`,
+            );
+            if (f.direction) rows.push(...routeArrows(f.d, f.direction, stroke, sw));
+          } else {
+            rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
+          }
         }
       }
       if (rows.length) g(rows);
     } else if (layer.kind === "label") {
       const rows: string[] = [];
+      const isArabic = tr._meta.lang === "ar";
       for (const f of layer.features) {
         const isRegion = f.style === "region";
         const name = f.ns === "regions" ? names.regions(f.id) : names.places(f.id);
         const label = isUncertain(f.confidence) && !isRegion ? uncertainTag(name, tr._meta.lang) : name;
         const size = isRegion
-          ? ty.region
+          ? (isArabic ? ty.region + 2 : ty.region)
           : f.importance === 3
             ? Number((ty.water * 0.8).toFixed(1))
             : ty.water;
         if (isRegion) {
-          const ls = rtl ? 0 : theme.regionLabel.letterSpacing; // letter-spacing breaks Arabic joining
+          const ls = isArabic ? 0 : theme.regionLabel.letterSpacing;
+          const fw = isArabic ? "700" : "600";
+          const op = isArabic ? Number((theme.regionLabel.opacity * 0.85).toFixed(2)) : theme.regionLabel.opacity;
           const regionText = theme.regionLabel.uppercase && !rtl ? label.toLocaleUpperCase(tr._meta.lang) : label;
           rows.push(
-            text(regionText, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" fill="${theme.regionLabel.fill}" fill-opacity="${theme.regionLabel.opacity}" font-weight="600" letter-spacing="${ls}"`, f.label.rotation, f.label.twoLine),
+            text(regionText, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" fill="${theme.regionLabel.fill}" fill-opacity="${op}" font-weight="${fw}" letter-spacing="${ls}"`, f.label.rotation, f.label.twoLine),
           );
         } else {
           rows.push(
@@ -303,7 +360,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
               f.label.y,
               f.label.anchor,
               size,
-              ` data-id="${esc(f.id)}"${rtl ? "" : ' font-style="italic"'}${haloAttrs(theme.waterLabel.fill)}`,
+              ` data-id="${esc(f.id)}"${rtl ? "" : ' font-style="italic"'}${haloAttrs(theme.waterLabel.fill, theme.waterLabel.halo ?? theme.label.halo)}`,
               f.label.rotation,
               f.label.twoLine,
             ),
@@ -341,10 +398,11 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         let label = names.places(f.id, useShort);
         if (hollow) label = uncertainTag(label, tr._meta.lang);
         else if (opts.strictCertainty && f.confidence === "moderate") label += ` ${qMark(tr._meta.lang)}`;
+        const labelX = rtl && hollow && f.label.anchor === "left" ? Number((f.label.x + 5).toFixed(1)) : f.label.x;
         labels.push(
           text(
             label,
-            f.label.x,
+            labelX,
             f.label.y,
             f.label.anchor,
             size,
@@ -358,16 +416,34 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     }
   }
 
-  if (showFurniture) out.push(...furniture());
+  if (showFurniture) out.push(...innerFurniture());
+  out.push("</g>");
+  if (showFurniture) out.push(...frameFurniture());
 
-  function furniture(): string[] {
+  function innerFurniture(): string[] {
     const f = bundle.furniture;
     const ui = theme.ui;
     const rows: string[] = [`<g id="layer-furniture">`];
     // title
-    rows.push(
-      text(tr.maps[bundle.id]?.title ?? bundle.id, f.title.x, f.title.y, "left", 24, ` font-weight="700" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`),
-    );
+    const titleStr = tr.maps[bundle.id]?.title ?? bundle.id;
+    if (ui.titlePanel) {
+      const padX = 18;
+      const estW = Math.round(Math.max(220, Math.min(W - 150, [...titleStr].length * (rtl ? 10.5 : 11.6) + padX * 2)));
+      const boxX = inset + 12;
+      const boxY = inset + 12;
+      const boxH = 44;
+      const tx = rtl ? boxX + estW - padX : boxX + padX;
+      const tAnchor: LabelPos["anchor"] = rtl ? "right" : "left";
+      rows.push(
+        `<g id="title-cartouche"><rect x="${boxX}" y="${boxY}" width="${estW}" height="${boxH}" rx="4" fill="${ui.panel}" fill-opacity="${ui.panelOpacity}" stroke="${ui.panelStroke}" stroke-width="1"/>` +
+          text(titleStr, tx, boxY + 29, tAnchor, 21, ` font-weight="700" fill="${ui.text}"`) +
+          `</g>`,
+      );
+    } else {
+      rows.push(
+        text(titleStr, f.title.x, f.title.y, "left", 24, ` font-weight="700" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`),
+      );
+    }
     // north arrow
     const { x: nx, y: ny } = f.northArrow;
     rows.push(
@@ -393,6 +469,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     );
     // legend
     const lg = f.legend;
+    const roadDash = theme.roads.dash ? ` stroke-dasharray="${theme.roads.dash}"` : "";
     const items: { key: string; sym: (cx: number, cy: number) => string }[] = [
       { key: "legend_city", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["1"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>` },
       { key: "legend_town", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["3"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>` },
@@ -410,67 +487,97 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         sym: (cx, cy) =>
           `<path d="M${cx - 14},${cy} Q${cx - 5},${cy - 3} ${cx},${cy} T${cx + 14},${cy}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${theme.rivers.strokeWidth}" stroke-linecap="round"/>`,
       },
-      { key: "legend_road", sym: (cx, cy) => `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${theme.roads.dash ? ` stroke-dasharray="${theme.roads.dash}"` : ""}/>` },
-      { key: "legend_road_uncertain", sym: (cx, cy) => `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round" stroke-dasharray="${theme.roads.uncertainDash}"/>` },
+      {
+        key: "legend_road",
+        sym: (cx, cy) =>
+          theme.roads.casing && theme.roads.casingWidth
+            ? `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.casing}" stroke-width="${theme.roads.casingWidth}" stroke-linecap="round"/>` +
+              `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`
+            : `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`,
+      },
+      {
+        key: "legend_road_uncertain",
+        sym: (cx, cy) =>
+          `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.casing ?? theme.roads.stroke}" stroke-width="${theme.roads.casing ? Math.max(1.1, theme.roads.strokeWidth + 0.3) : theme.roads.strokeWidth}" stroke-linecap="round" stroke-dasharray="${theme.roads.uncertainDash}"/>`,
+      },
     ];
+    if (theme.regions.stroke) {
+      items.push({
+        key: "legend_region_border",
+        sym: (cx, cy) =>
+          `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" fill="none" stroke="${theme.regions.stroke}" stroke-width="${theme.regions.strokeWidth}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round"/>`,
+      });
+    }
+    const lgHeight = 46 + items.length * 20 + 8;
+    const lgY = lg.y + lg.height - lgHeight;
     rows.push(
-      `<g id="legend"><rect x="${lg.x}" y="${lg.y}" width="${lg.width}" height="${lg.height}" rx="6" fill="${ui.panel}" fill-opacity="${ui.panelOpacity}" stroke="${ui.panelStroke}" stroke-width="1"/>`,
+      `<g id="legend"><rect x="${lg.x}" y="${lgY}" width="${lg.width}" height="${lgHeight}" rx="6" fill="${ui.panel}" fill-opacity="${ui.panelOpacity}" stroke="${ui.panelStroke}" stroke-width="1"/>`,
     );
     const symX = rtl ? lg.x + lg.width - 26 : lg.x + 26;
     const txtX = rtl ? lg.x + lg.width - 52 : lg.x + 52;
     const titleX = rtl ? lg.x + lg.width - 14 : lg.x + 14;
     const lgAnchor: LabelPos["anchor"] = rtl ? "right" : "left";
-    rows.push(text(names.ui("legend_title"), titleX, lg.y + 24, lgAnchor, 14, ` font-weight="700" fill="${ui.text}"`));
+    rows.push(text(names.ui("legend_title"), titleX, lgY + 24, lgAnchor, 14, ` font-weight="700" fill="${ui.text}"`));
     items.forEach((it, i) => {
-      const cy = lg.y + 46 + i * 20;
+      const cy = lgY + 46 + i * 20;
       rows.push(it.sym(symX, cy));
       rows.push(text(names.ui(it.key), txtX, cy + 4, lgAnchor, 12, ` fill="${ui.text}"`));
     });
     rows.push(`</g>`);
-    if (theme.frame) {
-      const { stroke, strokeWidth, inset } = theme.frame;
-      rows.push(
-        `<rect id="map-frame" x="${inset}" y="${inset}" width="${W - inset * 2}" height="${H - inset * 2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"/>`,
+    rows.push(`</g>`);
+    return rows;
+  }
+
+  function frameFurniture(): string[] {
+    if (!theme.frame) return [];
+    const f = bundle.furniture;
+    const { stroke, strokeWidth, inset: fi, outerBg, double } = theme.frame;
+    const fRows: string[] = [`<g id="layer-frame">`];
+    fRows.push(
+      `<rect id="map-frame" x="${fi}" y="${fi}" width="${W - fi * 2}" height="${H - fi * 2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"/>`,
+    );
+    if (double && fi >= 6) {
+      const o = fi - 3.5;
+      fRows.push(
+        `<rect id="map-frame-outer" x="${o}" y="${o}" width="${W - o * 2}" height="${H - o * 2}" fill="none" stroke="${stroke}" stroke-width="0.7"/>`,
       );
-      if (theme.print && f.graticuleTicks?.length) {
-        const furBoxes = [
-          { x0: f.title.x - 6, y0: f.title.y - 32, x1: f.title.x + 450, y1: f.title.y + 10 },
-          { x0: f.northArrow.x - 30, y0: f.northArrow.y - 40, x1: f.northArrow.x + 30, y1: f.northArrow.y + 40 },
-          { x0: f.scaleBar.x - 8, y0: f.scaleBar.y - 26, x1: f.scaleBar.x + 260, y1: f.scaleBar.y + 36 },
-          { x0: f.legend.x, y0: f.legend.y, x1: f.legend.x + f.legend.width, y1: f.legend.y + f.legend.height },
-        ];
-        const hitsFur = (x0: number, y0: number, x1: number, y1: number) =>
-          furBoxes.some((b) => x0 < b.x1 + 2 && x1 > b.x0 - 2 && y0 < b.y1 + 2 && y1 > b.y0 - 2);
-        const tickParts: string[] = [];
-        for (const t of f.graticuleTicks) {
-          const txHalo = `fill="${stroke}" fill-opacity="0.75" stroke="${theme.label.halo}" stroke-width="2" stroke-linejoin="round" paint-order="stroke" direction="ltr"`;
-          if (t.edge === "left" && !hitsFur(inset + 6, t.pos - 6, inset + 36, t.pos + 6)) {
+    }
+    if (theme.print && f.graticuleTicks?.length) {
+      const tickParts: string[] = [];
+      const outerEdge = double && fi >= 6 ? fi - 3.5 : fi;
+      const tAttr = `fill="${stroke}" fill-opacity="0.85" direction="ltr"`;
+      for (const t of f.graticuleTicks) {
+        if (outerBg && fi >= 18) {
+          if (t.edge === "left") {
             tickParts.push(
-              `<line x1="${inset}" y1="${t.pos}" x2="${inset + 4.5}" y2="${t.pos}" stroke="${stroke}" stroke-width="0.9"/>`,
-              `<text x="${inset + 7}" y="${t.pos + 3}" text-anchor="start" font-size="8.5" ${txHalo}>${esc(t.label)}</text>`,
+              `<line x1="${outerEdge}" y1="${t.pos}" x2="${outerEdge - 3.5}" y2="${t.pos}" stroke="${stroke}" stroke-width="0.8"/>`,
+              `<text x="${r1(outerEdge / 2 - 1)}" y="${t.pos}" text-anchor="middle" font-size="8" transform="rotate(-90 ${r1(outerEdge / 2 - 1)} ${t.pos})" ${tAttr}>${esc(t.label)}</text>`,
             );
-          } else if (t.edge === "right" && !hitsFur(W - inset - 36, t.pos - 6, W - inset - 6, t.pos + 6)) {
+          } else if (t.edge === "right") {
+            const rx = W - outerEdge;
+            const lx = W - outerEdge / 2 + 1;
             tickParts.push(
-              `<line x1="${W - inset}" y1="${t.pos}" x2="${W - inset - 4.5}" y2="${t.pos}" stroke="${stroke}" stroke-width="0.9"/>`,
-              `<text x="${W - inset - 7}" y="${t.pos + 3}" text-anchor="end" font-size="8.5" ${txHalo}>${esc(t.label)}</text>`,
+              `<line x1="${rx}" y1="${t.pos}" x2="${rx + 3.5}" y2="${t.pos}" stroke="${stroke}" stroke-width="0.8"/>`,
+              `<text x="${r1(lx)}" y="${t.pos}" text-anchor="middle" font-size="8" transform="rotate(90 ${r1(lx)} ${t.pos})" ${tAttr}>${esc(t.label)}</text>`,
             );
-          } else if (t.edge === "top" && !hitsFur(t.pos - 16, inset + 5, t.pos + 16, inset + 17)) {
+          } else if (t.edge === "top") {
             tickParts.push(
-              `<line x1="${t.pos}" y1="${inset}" x2="${t.pos}" y2="${inset + 4.5}" stroke="${stroke}" stroke-width="0.9"/>`,
-              `<text x="${t.pos}" y="${inset + 14}" text-anchor="middle" font-size="8.5" ${txHalo}>${esc(t.label)}</text>`,
+              `<line x1="${t.pos}" y1="${outerEdge}" x2="${t.pos}" y2="${outerEdge - 3.5}" stroke="${stroke}" stroke-width="0.8"/>`,
+              `<text x="${t.pos}" y="${r1(outerEdge - 6)}" text-anchor="middle" font-size="8" ${tAttr}>${esc(t.label)}</text>`,
             );
-          } else if (t.edge === "bottom" && !hitsFur(t.pos - 16, H - inset - 17, t.pos + 16, H - inset - 5)) {
+          } else if (t.edge === "bottom") {
+            const by = H - outerEdge;
             tickParts.push(
-              `<line x1="${t.pos}" y1="${H - inset}" x2="${t.pos}" y2="${H - inset - 4.5}" stroke="${stroke}" stroke-width="0.9"/>`,
-              `<text x="${t.pos}" y="${H - inset - 7}" text-anchor="middle" font-size="8.5" ${txHalo}>${esc(t.label)}</text>`,
+              `<line x1="${t.pos}" y1="${by}" x2="${t.pos}" y2="${by + 3.5}" stroke="${stroke}" stroke-width="0.8"/>`,
+              `<text x="${t.pos}" y="${r1(by + 11.5)}" text-anchor="middle" font-size="8" ${tAttr}>${esc(t.label)}</text>`,
             );
           }
         }
-        if (tickParts.length) rows.push(`<g id="graticule-ticks">${tickParts.join("")}</g>`);
       }
+      if (tickParts.length) fRows.push(`<g id="graticule-ticks">${tickParts.join("")}</g>`);
     }
-    rows.push(`</g>`);
-    return rows;
+    fRows.push(`</g>`);
+    return fRows;
   }
 
   out.push("</svg>");
