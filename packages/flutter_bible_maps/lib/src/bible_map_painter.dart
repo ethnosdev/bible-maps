@@ -610,11 +610,16 @@ class BibleMapPainter extends CustomPainter {
       } else if (layer.id == 'roads' ||
           layer.id == 'routes' ||
           layer.role == 'route' ||
+          (f.variant != null && theme.routeColors.containsKey(f.variant)) ||
           (f.group != null && theme.routeColors.containsKey(f.group))) {
+        final hasVariantStyle = f.variant != null &&
+            (theme.routeColors.containsKey(f.variant) ||
+                theme.routeDashes.containsKey(f.variant));
         final isRoute = layer.id == 'routes' ||
             layer.role == 'route' ||
+            hasVariantStyle ||
             (f.group != null && theme.routeColors.containsKey(f.group));
-        final routeKey = f.group ?? layer.id;
+        final routeKey = hasVariantStyle ? f.variant! : (f.group ?? layer.id);
         final strokeColor = isRoute
             ? (theme.routeColors[routeKey] ?? theme.roadStroke)
             : theme.roadStroke;
@@ -627,11 +632,17 @@ class BibleMapPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke;
-        final dash = f.confidence.isUncertain
-            ? theme.roadUncertainDash
-            : (isRoute && theme.routeDashes.containsKey(routeKey)
-                ? theme.routeDashes[routeKey]!
-                : theme.roadDash);
+        final List<double> dash;
+        if (isRoute && theme.routeDashes.containsKey(routeKey)) {
+          final customDash = theme.routeDashes[routeKey]!;
+          dash = customDash.isNotEmpty
+              ? customDash
+              : (f.confidence.isUncertain ? theme.roadUncertainDash : const []);
+        } else if (f.confidence.isUncertain) {
+          dash = theme.roadUncertainDash;
+        } else {
+          dash = theme.roadDash;
+        }
         _drawDashedPath(canvas, path, paint, dash);
 
         if (f.direction != null) {

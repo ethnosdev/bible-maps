@@ -182,7 +182,7 @@ Fills the entire viewport rectangle with `theme.background`.
 }
 ```
 - `d`: SVG path data string (`M`/`L` polylines in viewport coordinates).
-- `role` (optional): `"route"`. Renders the layer using route stroke width (`>= 2`), `theme.routeColors[key]`, and `theme.routeDashes[key]` (where `key = feature.group ?? layer.id`).
+- `role` (optional): `"route"`. Renders the layer using route stroke width (`>= 2`), `theme.routeColors[key]`, and `theme.routeDashes[key]`, where `key` resolves from `feature.variant` (when present in `routeColors` or `routeDashes`), else `feature.group`, else `layer.id`.
 - `confidence` (optional): `"disputed"` or `"traditional"` uses `theme.roads.uncertainDash`.
 - `group` (optional): Variant group ID (for filtering) and/or route color key in `theme.routeColors`.
 - `variant` (optional): Variant option within `group`.
@@ -265,7 +265,7 @@ When present, both SVG and Flutter renderers draw a **3-step feathered waterline
 }
 ```
 
-Maps a route key (`feature.group ?? layer.id`) to an SVG `stroke-dasharray` pattern (empty string `""` for solid). Used by `print-bw` so overlapping journeys remain distinguishable without color.
+Maps a route style key (`feature.variant` if styled, else `feature.group ?? layer.id`) to an SVG `stroke-dasharray` pattern (empty string `""` for solid). When present for a route key, a non-empty `routeDashes` pattern takes precedence over `roads.uncertainDash` so competing uncertain routes (such as Exodus hypotheses) keep distinct patterns matching the legend across all themes. Used by `print-bw` so overlapping journeys remain distinguishable without color.
 
 ### `empireColors` (optional)
 

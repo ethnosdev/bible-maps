@@ -1,0 +1,201 @@
+{
+  "id": "exodus",
+  "era": "exodus",
+  "viewport": {
+    "width": 1100,
+    "height": 900
+  },
+  "bounds": {
+    "west": 29.6,
+    "east": 37.6,
+    "south": 27.2,
+    "north": 32.5
+  },
+  "projection": {
+    "type": "conicConformal",
+    "parallels": [28.5, 31.5],
+    "rotate": [-33.6, 0]
+  },
+  "simplification": {
+    "coastline_percent": 35,
+    "rivers_percent": 35,
+    "lakes_percent": 40,
+    "borders_percent": 35,
+    "smooth_coastline": false
+  },
+  "typography": {
+    "place": {
+      "1": 13.5,
+      "2": 12,
+      "3": 10.5
+    },
+    "region": 14,
+    "water": 13,
+    "marker": {
+      "1": 4.5,
+      "2": 3.5,
+      "3": 2.8
+    }
+  },
+  "qc": {
+    "requireFullRegionCoverage": false,
+    "checkRegionOverlaps": true,
+    "checkRegionLabelContainment": true,
+    "regionLabelAllowOffshoreIds": [],
+    "checkOffshoreRiverEnds": true,
+    "clipRiversToLand": true
+  },
+  "legendItems": [
+    { "key": "legend_city", "symbol": "city" },
+    { "key": "legend_town", "symbol": "town" },
+    { "key": "legend_site", "symbol": "site" },
+    { "key": "legend_mountain", "symbol": "mountain" },
+    { "key": "legend_uncertain", "symbol": "uncertain" },
+    { "key": "legend_river", "symbol": "river" },
+    { "key": "legend_exodus_south", "symbol": "route", "group": "exodus_south", "direction": "forward" },
+    { "key": "legend_exodus_north", "symbol": "route", "group": "exodus_north", "direction": "forward" },
+    { "key": "legend_exodus_midian", "symbol": "route", "group": "exodus_midian", "direction": "forward" },
+    { "key": "legend_exodus_canaan", "symbol": "route", "group": "exodus_canaan", "direction": "forward" }
+  ],
+  "layers": [
+    { "id": "water_bg", "type": "background", "defaultVisible": true },
+    { "id": "land", "type": "polygon", "source": "physical/land-10m.geojson", "defaultVisible": true },
+    { "id": "terrain", "type": "polygon", "source": null, "defaultVisible": false, "future": true },
+    {
+      "id": "regions",
+      "type": "polygon",
+      "role": "regions",
+      "source": "eras/exodus/regions.geojson",
+      "clipToLand": true,
+      "noInnerBorders": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "rivers",
+      "type": "line",
+      "source": "physical/rivers-10m.geojson",
+      "filter": {
+        "includeIds": [
+          "river_nile",
+          "river_rosetta_branch",
+          "river_damietta_branch",
+          "river_jordan",
+          "river_arnon",
+          "river_jabbok"
+        ]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "water",
+      "type": "polygon",
+      "source": "physical/lakes-ancient.geojson",
+      "filter": {
+        "includeIds": ["lake_dead_sea"]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "modern_borders",
+      "type": "line",
+      "source": "physical/modern-borders.geojson",
+      "transform": "innerlines",
+      "defaultVisible": false
+    },
+    {
+      "id": "routes",
+      "type": "line",
+      "role": "route",
+      "source": "eras/exodus/routes.geojson",
+      "smooth": true,
+      "snapToPlaces": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "region_labels",
+      "type": "label",
+      "source": "places.geojson",
+      "filter": { "categories": ["region_label"] },
+      "defaultVisible": true
+    },
+    {
+      "id": "water_labels",
+      "type": "label",
+      "source": "places.geojson",
+      "filter": { "categories": ["water_label"] },
+      "defaultVisible": true
+    },
+    {
+      "id": "minor_places",
+      "type": "point",
+      "source": "places.geojson",
+      "filter": { "categories": ["city", "town", "mountain", "site"], "minImportance": 3 },
+      "defaultVisible": true
+    },
+    {
+      "id": "major_places",
+      "type": "point",
+      "source": "places.geojson",
+      "filter": { "categories": ["city", "town", "mountain", "site"], "maxImportance": 2 },
+      "defaultVisible": true
+    }
+  ],
+  "defaultVariants": {
+    "exodus_route": "all"
+  },
+  "labelOverrides": {
+    "mediterranean_sea": { "anchor": "center", "dx": -170, "dy": 96 },
+    "nile_river": { "anchor": "center", "dx": -16, "dy": 0, "rotation": -84 },
+    "red_sea": { "anchor": "center", "dx": 18, "dy": 0 },
+    "gulf_of_suez": { "anchor": "center", "dx": -2, "dy": 8, "rotation": 54 },
+    "gulf_of_aqaba": { "anchor": "center", "dx": 2, "dy": 10, "rotation": -70 },
+    "dead_sea": { "anchor": "center", "dx": 4, "dy": 18, "rotation": -86 },
+    "jordan_river": { "anchor": "center", "dx": -7, "dy": -34, "rotation": -84 },
+    "river_arnon": { "anchor": "left", "dx": -10, "dy": 13 },
+    "river_jabbok": { "anchor": "left", "dx": 10, "dy": -18 },
+    "aegyptus": { "anchor": "center", "dx": 140, "dy": 132 },
+    "goshen": { "anchor": "center", "dx": 0, "dy": 0 },
+    "canaan": { "anchor": "center", "dx": -4, "dy": 6 },
+    "sinai_wilderness": { "anchor": "center", "dx": 0, "dy": 0, "twoLine": true },
+    "edom": { "anchor": "center", "dx": 16, "dy": 8 },
+    "moab": { "anchor": "center", "dx": 30, "dy": 4 },
+    "ammon": { "anchor": "center", "dx": 12, "dy": -4 },
+    "midian": { "anchor": "center", "dx": 0, "dy": 0 },
+    "ramses": { "anchor": "right", "dx": -8, "dy": -2 },
+    "pithom": { "anchor": "right", "dx": -8, "dy": 5 },
+    "succoth": { "anchor": "center", "dx": -4, "dy": 16 },
+    "on_heliopolis": { "anchor": "right", "dx": -8, "dy": 3 },
+    "memphis": { "anchor": "right", "dx": -8, "dy": 5 },
+    "etham": { "anchor": "left", "dx": 7, "dy": 4 },
+    "migdol": { "anchor": "center", "dx": 6, "dy": -12 },
+    "pi_hahiroth": { "anchor": "right", "dx": -7, "dy": 5 },
+    "marah": { "anchor": "left", "dx": 8, "dy": -4 },
+    "elim": { "anchor": "left", "dx": 8, "dy": 8 },
+    "rephidim": { "anchor": "left", "dx": 7, "dy": -8 },
+    "mount_sinai_jebel_musa": { "anchor": "center", "dx": -6, "dy": 28, "twoLine": true },
+    "mount_sinai_jebel_helal": { "anchor": "right", "dx": -12, "dy": 10, "twoLine": true },
+    "mount_sinai_jabal_al_lawz": { "anchor": "left", "dx": 10, "dy": 4, "twoLine": true },
+    "kadesh_barnea": { "anchor": "center", "dx": 6, "dy": -14 },
+    "ezion_geber": { "anchor": "right", "dx": -8, "dy": -6 },
+    "mount_hor": { "anchor": "right", "dx": -8, "dy": 4 },
+    "gaza": { "anchor": "right", "dx": -8, "dy": 3 },
+    "beersheba": { "anchor": "right", "dx": -7, "dy": 6 },
+    "hebron": { "anchor": "right", "dx": -8, "dy": 4 },
+    "jerusalem": { "anchor": "right", "dx": -8, "dy": 6 },
+    "jericho": { "anchor": "right", "dx": -8, "dy": -8 },
+    "arad": { "anchor": "center", "dx": 6, "dy": 16 },
+    "punon": { "anchor": "left", "dx": 7, "dy": 5 },
+    "bozrah": { "anchor": "left", "dx": 7, "dy": 3 },
+    "kir_hareseth": { "anchor": "left", "dx": 7, "dy": 8 },
+    "dibon": { "anchor": "left", "dx": 7, "dy": -4 },
+    "heshbon": { "anchor": "left", "dx": 8, "dy": -4 },
+    "mount_nebo": { "anchor": "left", "dx": 10, "dy": 14 },
+    "philadelphia": { "anchor": "left", "dx": 8, "dy": 4 }
+  },
+  "furniture": {
+    "title": { "x": 38, "y": 54 },
+    "northArrow": { "x": 1038, "y": 86 },
+    "scaleBar": { "x": 342, "y": 830, "kmChoices": [50, 100, 150, 200] },
+    "legend": { "x": 36, "y": 634, "width": 286, "height": 232 }
+  }
+}

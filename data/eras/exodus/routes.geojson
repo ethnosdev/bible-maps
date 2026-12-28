@@ -1,0 +1,123 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "route_exodus_south",
+        "alternate_group": "exodus_route",
+        "variant": "exodus_south",
+        "direction": "forward",
+        "confidence": "traditional",
+        "source": "original-cc0"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [31.833, 30.799],
+          [32.16, 30.55],
+          [32.42, 30.44],
+          [32.5, 30.08],
+          [32.68, 29.92],
+          [32.78, 29.62],
+          [32.92, 29.36],
+          [33.05, 29.15],
+          [33.32, 28.9],
+          [33.63, 28.72],
+          [33.975, 28.539],
+          [34.26, 28.88],
+          [34.48, 29.22],
+          [34.82, 29.52],
+          [34.98, 29.58],
+          [34.75, 29.98],
+          [34.56, 30.35],
+          [34.421, 30.648]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "route_exodus_north",
+        "alternate_group": "exodus_route",
+        "variant": "exodus_north",
+        "direction": "forward",
+        "confidence": "disputed",
+        "source": "original-cc0"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [31.833, 30.799],
+          [32.16, 30.88],
+          [32.48, 30.92],
+          [32.98, 31.02],
+          [33.52, 30.96],
+          [33.85, 30.82],
+          [34.03, 30.65],
+          [34.23, 30.65],
+          [34.421, 30.648]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "route_exodus_midian",
+        "alternate_group": "exodus_route",
+        "variant": "exodus_midian",
+        "direction": "forward",
+        "confidence": "disputed",
+        "source": "original-cc0"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [31.833, 30.799],
+          [32.16, 30.55],
+          [32.56, 30.28],
+          [33.15, 29.98],
+          [33.85, 29.6],
+          [34.38, 29.22],
+          [34.65, 29.02],
+          [34.86, 28.98],
+          [35.06, 28.86],
+          [35.305, 28.654],
+          [35.15, 29.02],
+          [35.04, 29.36],
+          [34.98, 29.58]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "route_exodus_canaan",
+        "group": "exodus_canaan",
+        "direction": "forward",
+        "confidence": "traditional",
+        "source": "original-cc0"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [34.421, 30.648],
+          [34.72, 30.48],
+          [35.05, 30.22],
+          [35.22, 29.92],
+          [34.98, 29.58],
+          [35.42, 29.68],
+          [35.85, 29.98],
+          [36.02, 30.42],
+          [36.1, 30.88],
+          [36.14, 31.32],
+          [35.98, 31.52],
+          [35.783, 31.501],
+          [35.809, 31.801],
+          [35.725, 31.768],
+          [35.58, 31.83]
+        ]
+      }
+    }
+  ]
+}

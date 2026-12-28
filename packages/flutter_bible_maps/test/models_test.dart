@@ -449,4 +449,60 @@ void main() {
     smokePaint(en, printBw);
     smokePaint(ar, printColor);
   });
+
+  test('BibleMapPainter smoke-paints exodus bundle across themes, RTL, and variant filter', () {
+    final bundle = BibleMapBundle.fromJsonString(
+      File('../../dist/bundles/exodus.bundle.json').readAsStringSync(),
+    );
+    final en = BibleMapTranslations.fromJsonString(
+      File('../../i18n/en.json').readAsStringSync(),
+    );
+    final ar = BibleMapTranslations.fromJsonString(
+      File('../../i18n/ar.json').readAsStringSync(),
+    );
+    final printColor = BibleMapTheme.fromJsonString(
+      File('../../themes/print-color.json').readAsStringSync(),
+    );
+    final printBw = BibleMapTheme.fromJsonString(
+      File('../../themes/print-bw.json').readAsStringSync(),
+    );
+
+    final compiled = CompiledBibleMap(bundle);
+
+    void smokePaint(
+      BibleMapTranslations tr,
+      BibleMapTheme theme, {
+      Map<String, String>? variants,
+    }) {
+      final activeVariants = variants ?? bundle.defaultVariants;
+      final textCache = BibleMapTextCache.build(
+        bundle: bundle,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        showUncertain: true,
+        strictCertainty: false,
+        variants: activeVariants,
+      );
+      final painter = BibleMapPainter(
+        compiled: compiled,
+        textCache: textCache,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        visibleLayers: bundle.defaultVisibleLayers,
+        variants: activeVariants,
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      painter.paint(canvas, bundle.viewport);
+      final picture = recorder.endRecording();
+      picture.dispose();
+    }
+
+    smokePaint(en, printColor);
+    smokePaint(en, printBw);
+    smokePaint(ar, printColor);
+    smokePaint(en, printColor, variants: const {'exodus_route': 'exodus_midian'});
+  });
 }

@@ -10,6 +10,9 @@
     },
     "pauls-journeys": {
       "title": "Paul's Missionary Journeys"
+    },
+    "exodus": {
+      "title": "The Exodus and Wilderness Wanderings"
     }
   },
   "places": {
@@ -22,8 +25,14 @@
     "caesarea_philippi": "Caesarea Philippi",
     "tiberias": "Tiberias",
     "sepphoris": "Sepphoris",
-    "cana_kafr_kanna": { "default": "Cana (Kafr Kanna)", "short": "Cana" },
-    "cana_khirbet_qana": { "default": "Cana (Khirbet Qana)", "short": "Cana" },
+    "cana_kafr_kanna": {
+      "default": "Cana (Kafr Kanna)",
+      "short": "Cana"
+    },
+    "cana_khirbet_qana": {
+      "default": "Cana (Khirbet Qana)",
+      "short": "Cana"
+    },
     "bethany": "Bethany",
     "bethsaida": "Bethsaida",
     "chorazin": "Chorazin",
@@ -48,7 +57,12 @@
     "bethany_beyond_jordan": "Bethany beyond the Jordan",
     "gadara": "Gadara",
     "gerasa": "Gerasa",
-    "philadelphia": "Philadelphia",
+    "philadelphia": {
+      "default": "Philadelphia",
+      "eras": {
+        "exodus": "Rabbah"
+      }
+    },
     "scythopolis": "Scythopolis",
     "pella": "Pella",
     "hippos": "Hippos",
@@ -56,9 +70,18 @@
     "tyre": "Tyre",
     "sidon": "Sidon",
     "ptolemais": "Ptolemais",
-    "emmaus_qubeibeh": { "default": "Emmaus (Qubeibeh)", "short": "Emmaus" },
-    "emmaus_nicopolis": { "default": "Emmaus (Nicopolis)", "short": "Emmaus" },
-    "emmaus_motza": { "default": "Emmaus (Motza)", "short": "Emmaus" },
+    "emmaus_qubeibeh": {
+      "default": "Emmaus (Qubeibeh)",
+      "short": "Emmaus"
+    },
+    "emmaus_nicopolis": {
+      "default": "Emmaus (Nicopolis)",
+      "short": "Emmaus"
+    },
+    "emmaus_motza": {
+      "default": "Emmaus (Motza)",
+      "short": "Emmaus"
+    },
     "mount_tabor": "Mount Tabor",
     "mount_hermon": "Mount Hermon",
     "mount_carmel": "Mount Carmel",
@@ -115,7 +138,44 @@
     "aegean_sea": "Aegean Sea",
     "adriatic_sea": "Adriatic Sea",
     "ionian_sea": "Ionian Sea",
-    "black_sea": "Black Sea"
+    "black_sea": "Black Sea",
+    "ramses": "Ramses",
+    "pithom": "Pithom",
+    "succoth": "Succoth",
+    "on_heliopolis": "On (Heliopolis)",
+    "memphis": "Memphis",
+    "etham": "Etham",
+    "migdol": "Migdol",
+    "pi_hahiroth": "Pi-hahiroth",
+    "marah": "Marah",
+    "elim": "Elim",
+    "rephidim": "Rephidim",
+    "mount_sinai_jebel_musa": {
+      "default": "Mount Sinai (Jebel Musa)",
+      "short": "Mount Sinai"
+    },
+    "mount_sinai_jebel_helal": {
+      "default": "Mount Sinai (Jebel Helal)",
+      "short": "Mount Sinai"
+    },
+    "mount_sinai_jabal_al_lawz": {
+      "default": "Mount Sinai (Jabal al-Lawz)",
+      "short": "Mount Sinai"
+    },
+    "kadesh_barnea": "Kadesh-barnea",
+    "ezion_geber": "Ezion-geber",
+    "mount_hor": "Mount Hor",
+    "arad": "Arad",
+    "punon": "Punon",
+    "bozrah": "Bozrah",
+    "kir_hareseth": "Kir-hareseth",
+    "dibon": "Dibon",
+    "heshbon": "Heshbon",
+    "mount_nebo": "Mount Nebo",
+    "nile_river": "Nile River",
+    "red_sea": "Red Sea",
+    "gulf_of_suez": "Gulf of Suez",
+    "gulf_of_aqaba": "Gulf of Aqaba"
   },
   "regions": {
     "galilee": "Galilee",
@@ -141,7 +201,14 @@
     "cyprus": "Cyprus",
     "creta": "Crete",
     "aegyptus": "Egypt",
-    "cyrenaica": "Cyrenaica"
+    "cyrenaica": "Cyrenaica",
+    "goshen": "Goshen",
+    "canaan": "Canaan",
+    "sinai_wilderness": "Wilderness of Sinai",
+    "edom": "Edom",
+    "moab": "Moab",
+    "ammon": "Ammon",
+    "midian": "Midian"
   },
   "ui": {
     "layer_land": "Land",
@@ -199,6 +266,15 @@
     "theme_app-dark": "App Dark",
     "theme_print-color": "Print Color",
     "theme_print-bw": "Print Black & White",
-    "north_letter": "N"
+    "north_letter": "N",
+    "layer_routes": "Exodus Routes",
+    "legend_exodus_south": "Traditional Route (Southern Sinai)",
+    "legend_exodus_north": "Northern Route (Way of Shur)",
+    "legend_exodus_midian": "Arabian Route (Midian)",
+    "legend_exodus_canaan": "Journey to Canaan (Num 20–21)",
+    "variant_group_exodus_route": "Exodus Route & Mt. Sinai",
+    "variant_exodus_south": "Traditional (Jebel Musa)",
+    "variant_exodus_north": "Northern (Jebel Helal)",
+    "variant_exodus_midian": "Midian (Jabal al-Lawz)"
   }
 }

@@ -10,6 +10,9 @@
     },
     "pauls-journeys": {
       "title": "Viajes misioneros de Pablo"
+    },
+    "exodus": {
+      "title": "El Éxodo y la travesía por el desierto"
     }
   },
   "places": {
@@ -22,8 +25,14 @@
     "caesarea_philippi": "Cesarea de Filipo",
     "tiberias": "Tiberíades",
     "sepphoris": "Séforis",
-    "cana_kafr_kanna": { "default": "Caná (Kafr Kanna)", "short": "Caná" },
-    "cana_khirbet_qana": { "default": "Caná (Khirbet Qana)", "short": "Caná" },
+    "cana_kafr_kanna": {
+      "default": "Caná (Kafr Kanna)",
+      "short": "Caná"
+    },
+    "cana_khirbet_qana": {
+      "default": "Caná (Khirbet Qana)",
+      "short": "Caná"
+    },
     "bethany": "Betania",
     "bethsaida": "Betsaida",
     "chorazin": "Corazín",
@@ -48,7 +57,12 @@
     "bethany_beyond_jordan": "Betania al otro lado del Jordán",
     "gadara": "Gádara",
     "gerasa": "Gerasa",
-    "philadelphia": "Filadelfia",
+    "philadelphia": {
+      "default": "Filadelfia",
+      "eras": {
+        "exodus": "Rabá"
+      }
+    },
     "scythopolis": "Escitópolis",
     "pella": "Pela",
     "hippos": "Hipos",
@@ -56,9 +70,18 @@
     "tyre": "Tiro",
     "sidon": "Sidón",
     "ptolemais": "Tolemaida",
-    "emmaus_qubeibeh": { "default": "Emaús (Qubeibeh)", "short": "Emaús" },
-    "emmaus_nicopolis": { "default": "Emaús (Nicópolis)", "short": "Emaús" },
-    "emmaus_motza": { "default": "Emaús (Motza)", "short": "Emaús" },
+    "emmaus_qubeibeh": {
+      "default": "Emaús (Qubeibeh)",
+      "short": "Emaús"
+    },
+    "emmaus_nicopolis": {
+      "default": "Emaús (Nicópolis)",
+      "short": "Emaús"
+    },
+    "emmaus_motza": {
+      "default": "Emaús (Motza)",
+      "short": "Emaús"
+    },
     "mount_tabor": "Monte Tabor",
     "mount_hermon": "Monte Hermón",
     "mount_carmel": "Monte Carmelo",
@@ -115,7 +138,44 @@
     "aegean_sea": "Mar Egeo",
     "adriatic_sea": "Mar Adriático",
     "ionian_sea": "Mar Jónico",
-    "black_sea": "Mar Negro"
+    "black_sea": "Mar Negro",
+    "ramses": "Ramsés",
+    "pithom": "Pitón",
+    "succoth": "Sucot",
+    "on_heliopolis": "On (Heliópolis)",
+    "memphis": "Menfis",
+    "etham": "Etam",
+    "migdol": "Migdol",
+    "pi_hahiroth": "Pi-hahirot",
+    "marah": "Mara",
+    "elim": "Elim",
+    "rephidim": "Refidim",
+    "mount_sinai_jebel_musa": {
+      "default": "Monte Sinaí (Yebel Musa)",
+      "short": "Monte Sinaí"
+    },
+    "mount_sinai_jebel_helal": {
+      "default": "Monte Sinaí (Yebel Helal)",
+      "short": "Monte Sinaí"
+    },
+    "mount_sinai_jabal_al_lawz": {
+      "default": "Monte Sinaí (Yabal al-Lawz)",
+      "short": "Monte Sinaí"
+    },
+    "kadesh_barnea": "Cades-barnea",
+    "ezion_geber": "Ezión-geber",
+    "mount_hor": "Monte Hor",
+    "arad": "Arad",
+    "punon": "Punón",
+    "bozrah": "Bosra",
+    "kir_hareseth": "Kir-hareset",
+    "dibon": "Dibón",
+    "heshbon": "Hesbón",
+    "mount_nebo": "Monte Nebo",
+    "nile_river": "Río Nilo",
+    "red_sea": "Mar Rojo",
+    "gulf_of_suez": "Golfo de Suez",
+    "gulf_of_aqaba": "Golfo de Áqaba"
   },
   "regions": {
     "galilee": "Galilea",
@@ -141,7 +201,14 @@
     "cyprus": "Chipre",
     "creta": "Creta",
     "aegyptus": "Egipto",
-    "cyrenaica": "Cirenaica"
+    "cyrenaica": "Cirenaica",
+    "goshen": "Gosén",
+    "canaan": "Canaán",
+    "sinai_wilderness": "Desierto de Sinaí",
+    "edom": "Edom",
+    "moab": "Moab",
+    "ammon": "Amón",
+    "midian": "Madián"
   },
   "ui": {
     "layer_land": "Tierra",
@@ -199,6 +266,15 @@
     "theme_app-dark": "Aplicación oscura",
     "theme_print-color": "Impresión en color",
     "theme_print-bw": "Impresión en blanco y negro",
-    "north_letter": "N"
+    "north_letter": "N",
+    "layer_routes": "Rutas del Éxodo",
+    "legend_exodus_south": "Ruta tradicional (Sinaí sur)",
+    "legend_exodus_north": "Ruta norte (Camino de Shur)",
+    "legend_exodus_midian": "Ruta árabe (Madián)",
+    "legend_exodus_canaan": "Hacia Canaán (Nm 20–21)",
+    "variant_group_exodus_route": "Ruta del Éxodo y Sinaí",
+    "variant_exodus_south": "Tradicional (Yebel Musa)",
+    "variant_exodus_north": "Norte (Yebel Helal)",
+    "variant_exodus_midian": "Madián (Yabal al-Lawz)"
   }
 }

@@ -249,3 +249,75 @@ test("Phase 2.1: pauls-journeys renders 4 toggleable directional routes, distinc
   assert.ok(svgJ1.includes('id="layer-journey_1"'));
   assert.ok(!svgJ1.includes('id="layer-journey_2"'));
 });
+
+test("Phase 2.2: exodus renders unified route/Mt. Sinai hypotheses, distinct route dashes, era name override, and 10-row legend across all 4 languages", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/exodus.bundle.json"));
+  const ntBundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const es = I18n.parse(loadJson("i18n/es.json"));
+  const he = I18n.parse(loadJson("i18n/he.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  assert.equal(bundle.viewport.width, 1100);
+  assert.equal(bundle.viewport.height, 900);
+  assert.ok(bundle.legendItems && bundle.legendItems.length === 10);
+  assert.equal(bundle.variants.exodus_route?.default, "all");
+  assert.deepEqual(bundle.variants.exodus_route?.options, [
+    "exodus_south",
+    "exodus_north",
+    "exodus_midian",
+    "all",
+  ]);
+
+  // Default print export ("all") shows all 3 competing routes + shared Journey to Canaan + all 3 Mt. Sinai candidates
+  const colorEn = renderSvg(bundle, en, printColor);
+  assert.ok(colorEn.includes('data-id="route_exodus_south"'));
+  assert.ok(colorEn.includes('data-id="route_exodus_north"'));
+  assert.ok(colorEn.includes('data-id="route_exodus_midian"'));
+  assert.ok(colorEn.includes('data-id="route_exodus_canaan"'));
+  assert.ok(colorEn.includes('stroke="#a83318"') && colorEn.includes('stroke-dasharray="6 3"'));
+  assert.ok(colorEn.includes('stroke="#1d5c85"') && colorEn.includes('stroke-dasharray="2.5 3"'));
+  assert.ok(colorEn.includes('stroke="#2d6a36"') && colorEn.includes('stroke-dasharray="8 3 1.5 3"'));
+  assert.ok(colorEn.includes('stroke="#6b4423"') && colorEn.includes('stroke-dasharray="10 3.5"'));
+  assert.ok(colorEn.includes("(Jebel Musa)?"));
+  assert.ok(colorEn.includes("(Jebel Helal)?"));
+  assert.ok(colorEn.includes("(Jabal al-Lawz)?"));
+
+  // Era-specific override: philadelphia -> Rabbah in exodus, Philadelphia in nt-palestine
+  assert.ok(colorEn.includes(">Rabbah</text>"));
+  assert.ok(!colorEn.includes(">Philadelphia</text>"));
+  const ntEn = renderSvg(ntBundle, en, printColor);
+  assert.ok(ntEn.includes(">Philadelphia</text>"));
+
+  // Print B&W retains all 4 distinct dash patterns and does NOT append Region boundary (noInnerBorders: true)
+  const bwEn = renderSvg(bundle, en, printBw);
+  assert.ok(bwEn.includes('stroke-dasharray="6 3"'));
+  assert.ok(bwEn.includes('stroke-dasharray="2.5 3"'));
+  assert.ok(bwEn.includes('stroke-dasharray="8 3 1.5 3"'));
+  assert.ok(bwEn.includes('stroke-dasharray="10 3.5"'));
+  assert.ok(!bwEn.includes(">Region boundary</text>"));
+
+  for (const tr of [en, es, he, ar]) {
+    const svg = renderSvg(bundle, tr, printBw, {}, en);
+    const lgMatch = svg.match(/<g id="legend"><rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/);
+    assert.ok(lgMatch, `${tr._meta.lang}: missing legend rect`);
+    assert.equal(Number(lgMatch[2]), 232, `${tr._meta.lang}: 10-row exodus legend height should be 232`);
+  }
+
+  // Unified variant filtering: selecting exodus_midian isolates Midian route + Jabal al-Lawz (short name) + keeps shared Canaan leg
+  const midianOnly = renderSvg(bundle, en, printColor, { variants: { exodus_route: "exodus_midian" } });
+  assert.ok(midianOnly.includes('data-id="route_exodus_midian"'));
+  assert.ok(midianOnly.includes('data-id="route_exodus_canaan"'));
+  assert.ok(!midianOnly.includes('data-id="route_exodus_south"'));
+  assert.ok(!midianOnly.includes('data-id="route_exodus_north"'));
+  assert.ok(midianOnly.includes('data-id="mount_sinai_jabal_al_lawz"'));
+  assert.ok(!midianOnly.includes('data-id="mount_sinai_jebel_musa"'));
+  assert.ok(!midianOnly.includes('data-id="mount_sinai_jebel_helal"'));
+  assert.ok(!midianOnly.includes("Jabal al-Lawz"));
+  assert.ok(
+    midianOnly.includes(">Mount Sinai (?)</text>") ||
+      (midianOnly.includes(">Mount</tspan>") && midianOnly.includes(">Sinai (?)</tspan>")),
+  );
+});

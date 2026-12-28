@@ -275,6 +275,21 @@ async function checkMapRefsAndI18n(): Promise<void> {
       }
     }
   }
+  if (en) {
+    for (const file of await walk(path.join(ROOT, "dist", "bundles"), ".bundle.json")) {
+      const parsed = Bundle.safeParse(JSON.parse(await readFile(file, "utf8")));
+      if (!parsed.success) continue;
+      const b = parsed.data;
+      for (const [group, v] of Object.entries(b.variants)) {
+        const gk = `variant_group_${group}`;
+        if (!(gk in en.ui)) fail(`i18n/en.json: missing ui.${gk} used by ${b.id} variants`);
+        for (const opt of v.options) {
+          const ok = `variant_${opt}`;
+          if (!(ok in en.ui)) fail(`i18n/en.json: missing ui.${ok} used by ${b.id} variants`);
+        }
+      }
+    }
+  }
 }
 
 async function checkBudgets(): Promise<void> {

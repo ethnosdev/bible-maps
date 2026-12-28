@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "aegyptus", "fill_index": 1, "source": "original-cc0" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[28.5, 32.0], [32.35, 32.0], [32.42, 31.1], [32.48, 30.55], [32.55, 29.95], [33.15, 28.5], [33.8, 26.5], [28.5, 26.5], [28.5, 32.0]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "canaan", "fill_index": 2, "source": "original-cc0" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[34.1, 33.2], [35.62, 33.2], [35.56, 32.1], [35.55, 31.76], [35.42, 31.05], [35.02, 31.0], [34.65, 31.12], [34.35, 31.28], [34.1, 31.45], [34.1, 33.2]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "ammon", "fill_index": 4, "source": "original-cc0" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[35.56, 32.52], [36.05, 32.55], [36.48, 32.45], [36.75, 32.22], [36.82, 31.95], [36.68, 31.78], [36.2, 31.82], [35.88, 31.85], [35.56, 31.92], [35.56, 32.52]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "moab", "fill_index": 6, "source": "original-cc0" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[35.55, 31.92], [35.88, 31.85], [36.2, 31.82], [36.68, 31.72], [36.82, 31.42], [36.74, 31.1], [36.42, 30.92], [35.95, 30.95], [35.42, 31.02], [35.55, 31.76], [35.55, 31.92]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "edom", "fill_index": 0, "source": "original-cc0" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[35.02, 31.0], [35.42, 31.02], [35.95, 30.95], [36.42, 30.92], [36.72, 30.52], [36.68, 30.05], [36.35, 29.72], [35.65, 29.66], [35.12, 29.66], [34.92, 29.75], [34.98, 30.35], [35.02, 31.0]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "midian", "fill_index": 3, "source": "original-cc0" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[34.7, 29.66], [35.65, 29.66], [36.35, 29.72], [37.05, 29.62], [37.95, 29.45], [37.95, 26.5], [34.4, 26.5], [34.7, 29.66]]]
+      }
+    }
+  ]
+}

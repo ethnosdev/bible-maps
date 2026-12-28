@@ -22,7 +22,14 @@
     "voyage_rome": "#b98ad1",
     "exodus_south": "#e07a5f",
     "exodus_north": "#6db1d8",
-    "exodus_midian": "#7ec487"
+    "exodus_midian": "#7ec487",
+    "exodus_canaan": "#c9a075"
+  },
+  "routeDashes": {
+    "exodus_south": "6 3",
+    "exodus_north": "2.5 3",
+    "exodus_midian": "8 3 1.5 3",
+    "exodus_canaan": "10 3.5"
   },
   "empireColors": {
     "empire_assyria": { "fill": "#b5644b", "stroke": "#e07a5f", "opacity": 0.30 },

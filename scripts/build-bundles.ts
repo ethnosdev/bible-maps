@@ -663,7 +663,8 @@ async function buildMap(cfgPath: string): Promise<void> {
     const active = isDefaultActive(it);
     const fs = cfg.typography.place[String(it.importance) as "1" | "2" | "3"];
     const r = cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + 1.5;
-    const useShort = Boolean(it.f.properties.alternate_group) && active;
+    const altGroup = it.f.properties.alternate_group as string | undefined;
+    const useShort = Boolean(altGroup) && active && cfg.defaultVariants[altGroup!] !== "all";
     const names = namesFor(i18n, "places", id, cfg.era, useShort, it.confidence);
     const ov = cfg.labelOverrides[id];
     const twoLine = ov?.twoLine ?? false;

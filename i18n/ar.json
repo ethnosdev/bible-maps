@@ -10,10 +10,18 @@
     },
     "pauls-journeys": {
       "title": "رحلات بولس التبشيرية"
+    },
+    "exodus": {
+      "title": "الخروج والتيه في البرية"
     }
   },
   "places": {
-    "jerusalem": { "default": "القدس", "eras": { "nt-palestine": "أورشليم" } },
+    "jerusalem": {
+      "default": "القدس",
+      "eras": {
+        "nt-palestine": "أورشليم"
+      }
+    },
     "bethlehem": "بيت لحم",
     "nazareth": "الناصرة",
     "capernaum": "كفرناحوم",
@@ -22,8 +30,14 @@
     "caesarea_philippi": "قيصرية فيلبس",
     "tiberias": "طبريا",
     "sepphoris": "صفورية",
-    "cana_kafr_kanna": { "default": "قانا (كفر كنا)", "short": "قانا" },
-    "cana_khirbet_qana": { "default": "قانا (خربة قانا)", "short": "قانا" },
+    "cana_kafr_kanna": {
+      "default": "قانا (كفر كنا)",
+      "short": "قانا"
+    },
+    "cana_khirbet_qana": {
+      "default": "قانا (خربة قانا)",
+      "short": "قانا"
+    },
     "bethany": "بيت عنيا",
     "bethsaida": "بيت صيدا",
     "chorazin": "كورازيم",
@@ -39,7 +53,12 @@
     "ashkelon": "عسقلان",
     "gaza": "غزة",
     "beersheba": "بئر السبع",
-    "hebron": { "default": "الخليل", "eras": { "nt-palestine": "حبرون" } },
+    "hebron": {
+      "default": "الخليل",
+      "eras": {
+        "nt-palestine": "حبرون"
+      }
+    },
     "masada": "مسعدة",
     "herodium": "هيروديوم",
     "machaerus": "مكاور",
@@ -48,7 +67,12 @@
     "bethany_beyond_jordan": "بيت عنيا عبر الأردن",
     "gadara": "جدارا",
     "gerasa": "جرش",
-    "philadelphia": "فيلادلفيا",
+    "philadelphia": {
+      "default": "فيلادلفيا",
+      "eras": {
+        "exodus": "ربة عمون"
+      }
+    },
     "scythopolis": "سكيثوبوليس",
     "pella": "بيلا",
     "hippos": "هيبوس",
@@ -56,9 +80,18 @@
     "tyre": "صور",
     "sidon": "صيدا",
     "ptolemais": "بتولمايس",
-    "emmaus_qubeibeh": { "default": "عمواس (القبيبة)", "short": "عمواس" },
-    "emmaus_nicopolis": { "default": "عمواس (نيقوبوليس)", "short": "عمواس" },
-    "emmaus_motza": { "default": "عمواس (موتسا)", "short": "عمواس" },
+    "emmaus_qubeibeh": {
+      "default": "عمواس (القبيبة)",
+      "short": "عمواس"
+    },
+    "emmaus_nicopolis": {
+      "default": "عمواس (نيقوبوليس)",
+      "short": "عمواس"
+    },
+    "emmaus_motza": {
+      "default": "عمواس (موتسا)",
+      "short": "عمواس"
+    },
     "mount_tabor": "جبل طابور",
     "mount_hermon": "جبل حرمون",
     "mount_carmel": "جبل الكرمل",
@@ -115,7 +148,44 @@
     "aegean_sea": "بحر إيجه",
     "adriatic_sea": "البحر الأدرياتيكي",
     "ionian_sea": "البحر الأيوني",
-    "black_sea": "البحر الأسود"
+    "black_sea": "البحر الأسود",
+    "ramses": "رعمسيس",
+    "pithom": "فيثوم",
+    "succoth": "سكوت",
+    "on_heliopolis": "أون (هليوبوليس)",
+    "memphis": "منف",
+    "etham": "إيثام",
+    "migdol": "مجدل",
+    "pi_hahiroth": "فم الحيروث",
+    "marah": "مارة",
+    "elim": "إيليم",
+    "rephidim": "رفيديم",
+    "mount_sinai_jebel_musa": {
+      "default": "جبل سيناء (جبل موسى)",
+      "short": "جبل سيناء"
+    },
+    "mount_sinai_jebel_helal": {
+      "default": "جبل سيناء (جبل حلال)",
+      "short": "جبل سيناء"
+    },
+    "mount_sinai_jabal_al_lawz": {
+      "default": "جبل سيناء (جبل اللوز)",
+      "short": "جبل سيناء"
+    },
+    "kadesh_barnea": "قادش برنيع",
+    "ezion_geber": "عصيون جابر",
+    "mount_hor": "جبل هور",
+    "arad": "عراد",
+    "punon": "فونون",
+    "bozrah": "بصرة",
+    "kir_hareseth": "قير حارسة",
+    "dibon": "ديبون",
+    "heshbon": "حشبون",
+    "mount_nebo": "جبل نبو",
+    "nile_river": "نهر النيل",
+    "red_sea": "البحر الأحمر",
+    "gulf_of_suez": "خليج السويس",
+    "gulf_of_aqaba": "خليج العقبة"
   },
   "regions": {
     "galilee": "الجليل",
@@ -141,7 +211,14 @@
     "cyprus": "قبرص",
     "creta": "كريت",
     "aegyptus": "مصر",
-    "cyrenaica": "القيروان"
+    "cyrenaica": "القيروان",
+    "goshen": "جاسان",
+    "canaan": "كنعان",
+    "sinai_wilderness": "برية سيناء",
+    "edom": "أدوم",
+    "moab": "مؤاب",
+    "ammon": "عمون",
+    "midian": "مديان"
   },
   "ui": {
     "layer_land": "اليابسة",
@@ -199,6 +276,15 @@
     "theme_app-dark": "تطبيق داكن",
     "theme_print-color": "طباعة ملونة",
     "theme_print-bw": "طباعة بالأبيض والأسود",
-    "north_letter": "ش"
+    "north_letter": "ش",
+    "layer_routes": "مسارات الخروج",
+    "legend_exodus_south": "المسار التقليدي (جنوب سيناء)",
+    "legend_exodus_north": "المسار الشمالي (طريق شور)",
+    "legend_exodus_midian": "المسار العربي (مديان)",
+    "legend_exodus_canaan": "نحو كنعان (عد ٢٠–٢١)",
+    "variant_group_exodus_route": "مسار الخروج وجبل سيناء",
+    "variant_exodus_south": "التقليدي (جبل موسى)",
+    "variant_exodus_north": "الشمالي (جبل حلال)",
+    "variant_exodus_midian": "مديان (جبل اللوز)"
   }
 }

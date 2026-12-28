@@ -336,21 +336,29 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
             layer.id === "roads" ||
             layer.id === "routes" ||
             layer.role === "route" ||
+            (f.variant && theme.routeColors?.[f.variant]) ||
             (f.group && theme.routeColors?.[f.group])
           ) {
             const ro = theme.roads;
+            const hasVariantStyle = Boolean(
+              f.variant &&
+                (theme.routeColors?.[f.variant] ||
+                  (theme.routeDashes && f.variant in theme.routeDashes)),
+            );
             const isRoute =
               layer.id === "routes" ||
               layer.role === "route" ||
+              hasVariantStyle ||
               Boolean(f.group && theme.routeColors?.[f.group]);
-            const routeKey = f.group ?? layer.id;
+            const routeKey = hasVariantStyle ? f.variant! : (f.group ?? layer.id);
             const stroke = isRoute ? (theme.routeColors?.[routeKey] ?? ro.stroke) : ro.stroke;
             const sw = isRoute ? Math.max(ro.strokeWidth, 2) : ro.strokeWidth;
             let dash: string | null;
-            if (isUncertain(f.confidence) || f.confidence === "disputed") {
+            if (isRoute && theme.routeDashes && routeKey in theme.routeDashes) {
+              const customDash = theme.routeDashes[routeKey];
+              dash = customDash || (isUncertain(f.confidence) ? ro.uncertainDash : null);
+            } else if (isUncertain(f.confidence) || f.confidence === "disputed") {
               dash = ro.uncertainDash;
-            } else if (isRoute && theme.routeDashes && routeKey in theme.routeDashes) {
-              dash = theme.routeDashes[routeKey] || null;
             } else {
               dash = ro.dash;
             }

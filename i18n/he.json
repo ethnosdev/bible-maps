@@ -10,6 +10,9 @@
     },
     "pauls-journeys": {
       "title": "מסעות השליחות של שאול"
+    },
+    "exodus": {
+      "title": "יציאת מצרים והנדודים במדבר"
     }
   },
   "places": {
@@ -22,8 +25,14 @@
     "caesarea_philippi": "קיסריה פיליפי",
     "tiberias": "טבריה",
     "sepphoris": "ציפורי",
-    "cana_kafr_kanna": { "default": "קנה (כפר כנא)", "short": "קנה" },
-    "cana_khirbet_qana": { "default": "קנה (ח׳רבת קנה)", "short": "קנה" },
+    "cana_kafr_kanna": {
+      "default": "קנה (כפר כנא)",
+      "short": "קנה"
+    },
+    "cana_khirbet_qana": {
+      "default": "קנה (ח׳רבת קנה)",
+      "short": "קנה"
+    },
     "bethany": "בית עניה",
     "bethsaida": "בית צידה",
     "chorazin": "כורזים",
@@ -48,7 +57,12 @@
     "bethany_beyond_jordan": "בית עניה מעבר לירדן",
     "gadara": "גדר",
     "gerasa": "ג׳רש",
-    "philadelphia": "פילדלפיה",
+    "philadelphia": {
+      "default": "פילדלפיה",
+      "eras": {
+        "exodus": "רבה"
+      }
+    },
     "scythopolis": "בית שאן",
     "pella": "פחל",
     "hippos": "סוסיתא",
@@ -56,9 +70,18 @@
     "tyre": "צור",
     "sidon": "צידון",
     "ptolemais": "עכו",
-    "emmaus_qubeibeh": { "default": "אמאוס (קובייבה)", "short": "אמאוס" },
-    "emmaus_nicopolis": { "default": "אמאוס (ניקופוליס)", "short": "אמאוס" },
-    "emmaus_motza": { "default": "אמאוס (מוצא)", "short": "אמאוס" },
+    "emmaus_qubeibeh": {
+      "default": "אמאוס (קובייבה)",
+      "short": "אמאוס"
+    },
+    "emmaus_nicopolis": {
+      "default": "אמאוס (ניקופוליס)",
+      "short": "אמאוס"
+    },
+    "emmaus_motza": {
+      "default": "אמאוס (מוצא)",
+      "short": "אמאוס"
+    },
     "mount_tabor": "הר תבור",
     "mount_hermon": "הר חרמון",
     "mount_carmel": "הכרמל",
@@ -115,7 +138,44 @@
     "aegean_sea": "הים האגאי",
     "adriatic_sea": "הים האדריאטי",
     "ionian_sea": "הים היוני",
-    "black_sea": "הים השחור"
+    "black_sea": "הים השחור",
+    "ramses": "רעמסס",
+    "pithom": "פיתום",
+    "succoth": "סוכות",
+    "on_heliopolis": "און (הליופוליס)",
+    "memphis": "נוף (ממפיס)",
+    "etham": "אתם",
+    "migdol": "מגדול",
+    "pi_hahiroth": "פי החירות",
+    "marah": "מרה",
+    "elim": "אילים",
+    "rephidim": "רפידים",
+    "mount_sinai_jebel_musa": {
+      "default": "הר סיני (ג׳בל מוסא)",
+      "short": "הר סיני"
+    },
+    "mount_sinai_jebel_helal": {
+      "default": "הר סיני (ג׳בל הלאל)",
+      "short": "הר סיני"
+    },
+    "mount_sinai_jabal_al_lawz": {
+      "default": "הר סיני (ג׳בל א-לוז)",
+      "short": "הר סיני"
+    },
+    "kadesh_barnea": "קדש ברנע",
+    "ezion_geber": "עציון גבר",
+    "mount_hor": "הר ההר",
+    "arad": "ערד",
+    "punon": "פונון",
+    "bozrah": "בצרה",
+    "kir_hareseth": "קיר חרשת",
+    "dibon": "דיבון",
+    "heshbon": "חשבון",
+    "mount_nebo": "הר נבו",
+    "nile_river": "נהר הנילוס",
+    "red_sea": "ים סוף",
+    "gulf_of_suez": "מפרץ סואץ",
+    "gulf_of_aqaba": "מפרץ אילת"
   },
   "regions": {
     "galilee": "הגליל",
@@ -141,7 +201,14 @@
     "cyprus": "קפריסין",
     "creta": "כרתים",
     "aegyptus": "מצרים",
-    "cyrenaica": "קירנאיקה"
+    "cyrenaica": "קירנאיקה",
+    "goshen": "גושן",
+    "canaan": "כנען",
+    "sinai_wilderness": "מדבר סיני",
+    "edom": "אדום",
+    "moab": "מואב",
+    "ammon": "עמון",
+    "midian": "מדין"
   },
   "ui": {
     "layer_land": "יבשה",
@@ -199,6 +266,15 @@
     "theme_app-dark": "אפליקציה כהה",
     "theme_print-color": "הדפסה בצבע",
     "theme_print-bw": "הדפסה בשחור-לבן",
-    "north_letter": "צ"
+    "north_letter": "צ",
+    "layer_routes": "מסלולי יציאת מצרים",
+    "legend_exodus_south": "מסלול מסורתי (דרום סיני)",
+    "legend_exodus_north": "מסלול צפוני (דרך שור)",
+    "legend_exodus_midian": "מסלול ערבי (מדין)",
+    "legend_exodus_canaan": "המסע לכנען (במדבר כ׳–כ״א)",
+    "variant_group_exodus_route": "מסלול יציאת מצרים והר סיני",
+    "variant_exodus_south": "מסורתי (ג׳בל מוסא)",
+    "variant_exodus_north": "צפוני (ג׳בל הלאל)",
+    "variant_exodus_midian": "מדין (ג׳בל א-לוז)"
   }
 }
