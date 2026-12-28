@@ -206,6 +206,7 @@ class BibleMapLabelFeature {
     required this.y,
     required this.style,
     required this.ns,
+    this.importance,
     required this.confidence,
     required this.label,
   });
@@ -215,6 +216,7 @@ class BibleMapLabelFeature {
   final double y;
   final String style; // 'region' | 'water'
   final String ns; // 'places' | 'regions'
+  final int? importance;
   final BibleMapConfidence confidence;
   final BibleMapLabelPos label;
 
@@ -225,6 +227,7 @@ class BibleMapLabelFeature {
       y: (json['y'] as num).toDouble(),
       style: json['style'] as String,
       ns: json['ns'] as String,
+      importance: json['importance'] as int?,
       confidence: BibleMapConfidence.fromJson(json['confidence'] as String?),
       label: BibleMapLabelPos.fromJson(json['label'] as Map<String, dynamic>),
     );
@@ -379,6 +382,26 @@ class BibleMapScaleUnit {
   }
 }
 
+class BibleMapGraticuleTick {
+  const BibleMapGraticuleTick({
+    required this.edge,
+    required this.pos,
+    required this.label,
+  });
+
+  final String edge; // 'top' | 'bottom' | 'left' | 'right'
+  final double pos;
+  final String label;
+
+  factory BibleMapGraticuleTick.fromJson(Map<String, dynamic> json) {
+    return BibleMapGraticuleTick(
+      edge: json['edge'] as String,
+      pos: (json['pos'] as num).toDouble(),
+      label: json['label'] as String,
+    );
+  }
+}
+
 class BibleMapFurniture {
   const BibleMapFurniture({
     required this.titleOffset,
@@ -387,6 +410,7 @@ class BibleMapFurniture {
     required this.scaleKm,
     required this.scaleMi,
     required this.legendRect,
+    this.graticuleTicks = const [],
   });
 
   final Offset titleOffset;
@@ -395,12 +419,14 @@ class BibleMapFurniture {
   final BibleMapScaleUnit scaleKm;
   final BibleMapScaleUnit scaleMi;
   final Rect legendRect;
+  final List<BibleMapGraticuleTick> graticuleTicks;
 
   factory BibleMapFurniture.fromJson(Map<String, dynamic> json) {
     final title = json['title'] as Map<String, dynamic>;
     final arrow = json['northArrow'] as Map<String, dynamic>;
     final bar = json['scaleBar'] as Map<String, dynamic>;
     final legend = json['legend'] as Map<String, dynamic>;
+    final rawTicks = (json['graticuleTicks'] as List<dynamic>?) ?? const [];
     return BibleMapFurniture(
       titleOffset: Offset(
         (title['x'] as num).toDouble(),
@@ -422,6 +448,9 @@ class BibleMapFurniture {
         (legend['width'] as num).toDouble(),
         (legend['height'] as num).toDouble(),
       ),
+      graticuleTicks: rawTicks
+          .map((e) => BibleMapGraticuleTick.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false),
     );
   }
 }
@@ -607,6 +636,9 @@ class BibleMapTheme {
     required this.lakeFill,
     required this.lakeStroke,
     required this.lakeStrokeWidth,
+    this.waterlineStroke,
+    this.waterlineWidth = 0.0,
+    this.waterlineOpacity = 0.0,
     required this.riverStroke,
     required this.riverStrokeWidth,
     this.riverTributaryWidth,
@@ -657,6 +689,9 @@ class BibleMapTheme {
   final Color lakeFill;
   final Color lakeStroke;
   final double lakeStrokeWidth;
+  final Color? waterlineStroke;
+  final double waterlineWidth;
+  final double waterlineOpacity;
   final Color riverStroke;
   final double riverStrokeWidth;
   final double? riverTributaryWidth;
@@ -699,6 +734,7 @@ class BibleMapTheme {
   factory BibleMapTheme.fromJson(Map<String, dynamic> json) {
     final land = json['land'] as Map<String, dynamic>;
     final lakes = json['lakes'] as Map<String, dynamic>;
+    final waterline = json['waterline'] as Map<String, dynamic>?;
     final rivers = json['rivers'] as Map<String, dynamic>;
     final regions = json['regions'] as Map<String, dynamic>;
     final borders = json['modernBorders'] as Map<String, dynamic>;
@@ -722,6 +758,11 @@ class BibleMapTheme {
       lakeFill: _parseHexColor(lakes['fill'] as String),
       lakeStroke: _parseHexColor(lakes['stroke'] as String),
       lakeStrokeWidth: (lakes['strokeWidth'] as num).toDouble(),
+      waterlineStroke: waterline == null
+          ? null
+          : _parseHexColor(waterline['stroke'] as String),
+      waterlineWidth: (waterline?['width'] as num?)?.toDouble() ?? 0.0,
+      waterlineOpacity: (waterline?['opacity'] as num?)?.toDouble() ?? 0.0,
       riverStroke: _parseHexColor(rivers['stroke'] as String),
       riverStrokeWidth: (rivers['strokeWidth'] as num).toDouble(),
       riverTributaryWidth: (rivers['tributaryWidth'] as num?)?.toDouble(),

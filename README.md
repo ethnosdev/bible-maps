@@ -12,6 +12,7 @@ Phase 1 complete: **`nt-palestine` (Judea and Galilee in the Time of Jesus)** ve
 
 ```sh
 npm install
+npm run fetch:levant     # download NASA NASADEM 30m Levant tiles and build high-res coastline/Galilee
 npm run fetch:physical   # download Natural Earth 1:10m data and build data/physical/*.geojson
 npm run fetch:i18n       # bootstrap missing translations from Wikidata QIDs (CC0)
 npm run build            # compile bundles, render SVGs and sync consumer assets

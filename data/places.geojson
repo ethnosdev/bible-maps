@@ -260,7 +260,7 @@
         "id": "bethany",
         "wikidata_qid": "Q831190",
         "category": "town",
-        "importance": 2,
+        "importance": 3,
         "eras": [
           "nt-palestine"
         ],
@@ -890,8 +890,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          35.2,
-          33.2667
+          35.201,
+          33.27
         ]
       },
       "properties": {
@@ -1411,6 +1411,86 @@
         "confidence": "moderate",
         "source": "original-cc0",
         "notes": "Roman province of Syria."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.92,
+          32.725
+        ]
+      },
+      "properties": {
+        "id": "river_yarmuk",
+        "category": "water_label",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.8,
+          32.195
+        ]
+      },
+      "properties": {
+        "id": "river_jabbok",
+        "category": "water_label",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.82,
+          31.46
+        ]
+      },
+      "properties": {
+        "id": "river_arnon",
+        "category": "water_label",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.61,
+          33.07
+        ]
+      },
+      "properties": {
+        "id": "lake_hula",
+        "category": "water_label",
+        "importance": 3,
+        "eras": [
+          "nt-palestine"
+        ],
+        "confidence": "high",
+        "source": "original-cc0"
       }
     }
   ]

@@ -10,6 +10,7 @@
   },
   "scripts": {
     "fetch:physical": "tsx scripts/fetch-physical.ts",
+    "fetch:levant": "tsx scripts/fetch-nasadem-levant.ts",
     "fetch:i18n": "tsx scripts/fetch-wikidata-i18n.ts",
     "validate": "tsx scripts/validate.ts",
     "build:bundles": "tsx scripts/build-bundles.ts",

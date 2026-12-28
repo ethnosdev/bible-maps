@@ -138,3 +138,48 @@ export function smoothLandFc<T extends GeoFc>(fc: T): T {
     }),
   };
 }
+
+export interface Aabb {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export type Seg = [number, number, number, number];
+
+/** Exact Liang-Barsky test: true if segment (x1,y1)-(x2,y2) intersects axis-aligned box `b`. */
+export function segmentIntersectsBox(seg: Seg, b: Aabb): boolean {
+  const [x1, y1, x2, y2] = seg;
+  if (Math.max(x1, x2) < b.x0 || Math.min(x1, x2) > b.x1) return false;
+  if (Math.max(y1, y2) < b.y0 || Math.min(y1, y2) > b.y1) return false;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  let t0 = 0;
+  let t1 = 1;
+  const clip = (p: number, q: number): boolean => {
+    if (p === 0) return q >= 0;
+    const r = q / p;
+    if (p < 0) {
+      if (r > t1) return false;
+      if (r > t0) t0 = r;
+    } else {
+      if (r < t0) return false;
+      if (r < t1) t1 = r;
+    }
+    return true;
+  };
+  return (
+    clip(-dx, x1 - b.x0) &&
+    clip(dx, b.x1 - x1) &&
+    clip(-dy, y1 - b.y0) &&
+    clip(dy, b.y1 - y1)
+  );
+}
+
+/** Count how many segments in `segs` intersect box `b`. */
+export function countSegHits(segs: Seg[], b: Aabb): number {
+  let hits = 0;
+  for (const s of segs) if (segmentIntersectsBox(s, b)) hits++;
+  return hits;
+}

@@ -112,6 +112,9 @@ void main() {
           'mi': {'value': 25, 'length': 150.4},
         },
         'legend': {'x': 748, 'y': 1026, 'width': 232, 'height': 196},
+        'graticuleTicks': [
+          {'edge': 'left', 'pos': 410.5, 'label': '32°N'},
+        ],
       },
       'layers': [
         {'id': 'water_bg', 'kind': 'background', 'defaultVisible': true},
@@ -151,11 +154,31 @@ void main() {
             },
           ],
         },
+        {
+          'id': 'water_labels',
+          'kind': 'label',
+          'defaultVisible': true,
+          'features': [
+            {
+              'id': 'river_yarmuk',
+              'x': 751.8,
+              'y': 428.3,
+              'style': 'water',
+              'ns': 'places',
+              'importance': 3,
+              'label': {'x': 751.8, 'y': 418.3, 'anchor': 'center'},
+            },
+          ],
+        },
       ],
     });
 
-    expect(bundle.defaultVisibleLayers, {'water_bg', 'routes', 'major_places'});
+    expect(bundle.defaultVisibleLayers, {'water_bg', 'routes', 'major_places', 'water_labels'});
     expect(bundle.defaultVariants, {'emmaus': 'nicopolis'});
+    expect(bundle.furniture.graticuleTicks, hasLength(1));
+    expect(bundle.furniture.graticuleTicks.single.edge, 'left');
+    expect(bundle.furniture.graticuleTicks.single.label, '32°N');
+    expect(bundle.layers.last.labels.single.importance, 3);
 
     final route = bundle.layers[1].lines.single;
     expect(route.group, 'journey_1');
@@ -163,7 +186,7 @@ void main() {
     expect(route.direction, 'forward');
     expect(route.riverClass, 'tributary');
 
-    final jerusalem = bundle.layers.last.points.single;
+    final jerusalem = bundle.layers[2].points.single;
     expect(jerusalem.id, 'jerusalem');
     expect(jerusalem.label.anchor, BibleMapAnchor.right);
     expect(jerusalem.label.rotation, -45);
@@ -179,6 +202,7 @@ void main() {
       'background': '#cde2ee',
       'land': {'fill': '#f7f2e7', 'stroke': '#b8ae98', 'strokeWidth': 0.8},
       'lakes': {'fill': '#cde2ee', 'stroke': '#7aa8c4', 'strokeWidth': 0.9},
+      'waterline': {'stroke': '#8ab9d6', 'width': 7, 'opacity': 0.3},
       'rivers': {'stroke': '#649ec2', 'strokeWidth': 1.8, 'tributaryWidth': 1.1},
       'regions': {
         'fills': ['#e9b9a3'],
@@ -208,6 +232,9 @@ void main() {
     });
 
     expect(theme.regionStroke, isNull);
+    expect(theme.waterlineStroke, const Color(0xFF8AB9D6));
+    expect(theme.waterlineWidth, 7.0);
+    expect(theme.waterlineOpacity, 0.3);
     expect(theme.regionStrokeDash, isEmpty);
     expect(theme.routeColors['journey_1'], const Color(0xFFB8472A));
     expect(theme.roadDash, isEmpty);

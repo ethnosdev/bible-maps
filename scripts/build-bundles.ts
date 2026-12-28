@@ -13,7 +13,7 @@ import { geoAlbers, geoConicConformal, geoDistance } from "d3-geo";
 import mapshaper from "mapshaper";
 import { Bundle, I18n, MapConfig, resolveName, type Anchor, type Confidence, type LabelPos } from "./lib/schemas.js";
 import { splitTwoLines } from "./lib/render.js";
-import { smoothLandFc, smoothLine, snapLineToPlaces, type Pos } from "./lib/geom.js";
+import { countSegHits, smoothLandFc, smoothLine, snapLineToPlaces, type Pos, type Seg } from "./lib/geom.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = path.join(ROOT, "data");
@@ -407,7 +407,7 @@ async function buildMap(cfgPath: string): Promise<void> {
     .map((it) => it.f.geometry.coordinates as Pos);
 
   // Road polylines (projected, snapped & smoothed) are soft obstacles: labels prefer not to sit on top of them.
-  const roadSegs: [number, number, number, number][] = [];
+  const roadSegs: Seg[] = [];
   const roadsLayer = cfg.layers.find((l) => l.id === "roads");
   if (roadsLayer?.source) {
     for (const f of (await loadSource(roadsLayer.source)).features) {
@@ -417,22 +417,44 @@ async function buildMap(cfgPath: string): Promise<void> {
       for (let i = 1; i < line.length; i++) roadSegs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
     }
   }
-  const roadHits = (box: Box): number => {
-    let hits = 0;
-    for (const [x1, y1, x2, y2] of roadSegs) {
-      const len = Math.hypot(x2 - x1, y2 - y1);
-      const n = Math.max(1, Math.ceil(len / 3));
-      for (let i = 0; i <= n; i++) {
-        const x = x1 + ((x2 - x1) * i) / n;
-        const y = y1 + ((y2 - y1) * i) / n;
-        if (x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1) {
-          hits++;
-          break;
+  // Coastline and lake shore segments (skipping outer clip-box edges outside [2, W-2] x [2, H-2]).
+  const inInnerView = (x: number, y: number) => x >= 2 && x <= W - 2 && y >= 2 && y <= H - 2;
+  const coastSegs: Seg[] = [];
+  for (const fc of [landFc, lakeFc]) {
+    for (const f of fc.features) {
+      for (const ring of polyRings(f.geometry, project)) {
+        for (let i = 1; i < ring.length; i++) {
+          const [x1, y1] = ring[i - 1]!;
+          const [x2, y2] = ring[i]!;
+          if (!inInnerView(x1, y1) && !inInnerView(x2, y2)) continue;
+          coastSegs.push([x1, y1, x2, y2]);
         }
       }
     }
-    return hits;
-  };
+  }
+  // River segments (clipped & projected; cached in geoByLayer so layer assembly reuses them).
+  const riverSegs: Seg[] = [];
+  const riversLayer = cfg.layers.find((l) => l.id === "rivers");
+  if (riversLayer?.source) {
+    const riversFc = await clipSimplify(
+      await loadSource(riversLayer.source),
+      clipBox,
+      cfg.simplification.rivers_percent,
+      { polygons: false },
+    );
+    geoByLayer.set("rivers", riversFc);
+    const pushLine = (coords: Pos[]) => {
+      const line = coords.map(project);
+      for (let i = 1; i < line.length; i++) riverSegs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
+    };
+    for (const f of riversFc.features) {
+      if (f.geometry.type === "LineString") pushLine(f.geometry.coordinates as Pos[]);
+      else if (f.geometry.type === "MultiLineString") (f.geometry.coordinates as Pos[][]).forEach(pushLine);
+    }
+  }
+  const roadHits = (box: Box): number => countSegHits(roadSegs, box);
+  const riverHits = (box: Box): number => countSegHits(riverSegs, box);
+  const coastHits = (box: Box): number => countSegHits(coastSegs, box);
   const markerHits = (box: Box, self?: PlaceItem): number => {
     let hits = 0;
     markerBoxes.forEach((mb, mi) => {
@@ -492,7 +514,9 @@ async function buildMap(cfgPath: string): Promise<void> {
           for (const fb of fixedBoxes) if (overlaps(box, fb, 2)) score += 1000;
           for (const pb of placedBoxes) if (overlaps(box, pb.box, 4)) score += 1000;
           if (outside(box)) score += 5000;
-          score += roadHits(box) * (isRegion ? 60 : 30);
+          score += roadHits(box) * (isRegion ? 140 : 60);
+          score += riverHits(box) * (isRegion ? 180 : 40);
+          if (isRegion) score += coastHits(box) * 220;
           const wf = waterFraction(box);
           if (isRegion) score += wf * 300;
           else if (id === "mediterranean_sea") score += (1 - wf) * 500;
@@ -598,7 +622,13 @@ async function buildMap(cfgPath: string): Promise<void> {
       for (const o of fixedBoxes) if (overlaps(box, o)) hits++;
       hits += markerHits(box, it);
       if (outside(box)) hits += 3;
-      const score = hits * 1000 + waterFraction(box) * 600 + roadHits(box) * 25 + idx * 3;
+      const score =
+        hits * 1000 +
+        waterFraction(box) * 600 +
+        coastHits(box) * 200 +
+        riverHits(box) * 220 +
+        roadHits(box) * 140 +
+        idx * 4;
       if (!best || score < best.score) best = { score, c, box, hits };
     });
     const chosen = best!;
@@ -653,6 +683,18 @@ async function buildMap(cfgPath: string): Promise<void> {
       }
     });
     for (const b of boxes) allBoxes.push({ id, box: b });
+  }
+
+  // 5) Line-crossing diagnostic audit (non-fatal) over active point + fixed labels.
+  const roadCrossingIds: string[] = [];
+  const riverCrossingIds: string[] = [];
+  const crossingExclude = new Set(["jordan_river", "dead_sea"]);
+  for (const pb of placedBoxes) {
+    if (crossingExclude.has(pb.id)) continue;
+    const shrunk: Box = { x0: pb.box.x0 + 1, y0: pb.box.y0 + 1, x1: pb.box.x1 - 1, y1: pb.box.y1 - 1 };
+    if (shrunk.x1 <= shrunk.x0 || shrunk.y1 <= shrunk.y0) continue;
+    if (roadHits(shrunk) > 0) roadCrossingIds.push(pb.id);
+    if (riverHits(shrunk) > 0) riverCrossingIds.push(pb.id);
   }
 
   /* assemble layers */
@@ -724,6 +766,7 @@ async function buildMap(cfgPath: string): Promise<void> {
         const isRegion = p.category === "region_label";
         const o: any = { id: p.id, x: num1(it.x), y: num1(it.y), style: isRegion ? "region" : "water", ns: isRegion ? "regions" : "places", label };
         if (it.confidence !== "high") o.confidence = it.confidence;
+        if (it.importance !== 1) o.importance = it.importance;
         return o;
       }
       const o: any = { id: p.id, x: num1(it.x), y: num1(it.y), category: p.category, importance: p.importance, label };
@@ -763,7 +806,48 @@ async function buildMap(cfgPath: string): Promise<void> {
     return { value: best, length: num1((best * unitM) / scaleMetersPerUnit) };
   };
   const km = pick(fur.scaleBar.kmChoices, 1000);
-  const mi = pick([5, 10, 20, 25, 50, 100], 1609.344);
+  const mi = pick([5, 10, 20, 30, 50, 100], 1609.344);
+
+  /* neatline graticule ticks */
+  const degSpan = Math.max(ve - vw, vn - vs);
+  const degStep = degSpan <= 6 ? 1 : degSpan <= 15 ? 2 : 5;
+  const graticuleTicks: { edge: "top" | "bottom" | "left" | "right"; pos: number; label: string }[] = [];
+  const solveY = (x: number, targetLat: number): number => {
+    let lo = 0;
+    let hi = H;
+    for (let i = 0; i < 32; i++) {
+      const mid = (lo + hi) / 2;
+      if (projection.invert!([x, mid])![1] > targetLat) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  const solveX = (y: number, targetLon: number): number => {
+    let lo = 0;
+    let hi = W;
+    for (let i = 0; i < 32; i++) {
+      const mid = (lo + hi) / 2;
+      if (projection.invert!([mid, y])![0] < targetLon) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  for (let lat = Math.ceil(vs / degStep) * degStep; lat < vn; lat += degStep) {
+    if (lat <= vs) continue;
+    const label = `${Math.abs(lat)}°${lat >= 0 ? "N" : "S"}`;
+    const yl = solveY(0, lat);
+    if (yl > 60 && yl < H - 60) graticuleTicks.push({ edge: "left", pos: num1(yl), label });
+    const yr = solveY(W, lat);
+    if (yr > 60 && yr < H - 60) graticuleTicks.push({ edge: "right", pos: num1(yr), label });
+  }
+  for (let lon = Math.ceil(vw / degStep) * degStep; lon < ve; lon += degStep) {
+    if (lon <= vw) continue;
+    const label = `${Math.abs(lon)}°${lon >= 0 ? "E" : "W"}`;
+    const xt = solveX(0, lon);
+    if (xt > 60 && xt < W - 60) graticuleTicks.push({ edge: "top", pos: num1(xt), label });
+    const xb = solveX(H, lon);
+    if (xb > 60 && xb < W - 60) graticuleTicks.push({ edge: "bottom", pos: num1(xb), label });
+  }
 
   const bundle = Bundle.parse({
     id: cfg.id,
@@ -778,6 +862,7 @@ async function buildMap(cfgPath: string): Promise<void> {
       northArrow: fur.northArrow,
       scaleBar: { x: fur.scaleBar.x, y: fur.scaleBar.y, km, mi },
       legend: fur.legend,
+      graticuleTicks,
     },
     layers: bundleLayers,
   });
@@ -798,6 +883,9 @@ async function buildMap(cfgPath: string): Promise<void> {
   );
   console.log(
     `  scale: ${scaleMetersPerUnit.toFixed(1)} m/unit; labels placed: ${order.length}; collisions: ${collisions}; all-variant collisions: ${allVariantCollisions}; underwater: ${underwaterCount}`,
+  );
+  console.log(
+    `  line crossings (diagnostic): roads=${roadCrossingIds.length} [${roadCrossingIds.join(", ")}]; rivers=${riverCrossingIds.length} [${riverCrossingIds.join(", ")}]`,
   );
   for (const w of warnings) console.warn(`  warning: ${w}`);
   if (!process.argv.includes("--allow-warnings") && (collisions > 0 || allVariantCollisions > 0 || underwaterCount > 0)) {

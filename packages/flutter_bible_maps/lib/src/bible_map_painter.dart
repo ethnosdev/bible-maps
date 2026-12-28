@@ -158,7 +158,9 @@ class BibleMapTextCache {
                 )
               : layout(
                   text,
-                  fontSize: ty.waterSize,
+                  fontSize: f.importance == 3
+                      ? double.parse((ty.waterSize * 0.8).toStringAsFixed(1))
+                      : ty.waterSize,
                   color: theme.waterLabelFill,
                   haloColor: theme.labelHalo,
                   haloWidth: theme.labelHaloWidth,
@@ -235,6 +237,16 @@ class BibleMapTextCache {
       haloColor: theme.labelHalo,
       haloWidth: theme.labelHaloWidth,
     );
+    if (bundle.furniture.scaleKm.value % 2 == 0) {
+      final mid = (bundle.furniture.scaleKm.value / 2).round().toString();
+      entries['ui:scale_km_mid'] = layout(
+        mid,
+        fontSize: 11,
+        color: theme.uiText,
+        haloColor: theme.labelHalo,
+        haloWidth: theme.labelHaloWidth,
+      );
+    }
     entries['ui:scale_mi'] = layout(
       '${bundle.furniture.scaleMi.formattedValue} ${translations.uiLabel('scale_mi', fallbackTranslations)}',
       fontSize: 11,
@@ -242,6 +254,16 @@ class BibleMapTextCache {
       haloColor: theme.labelHalo,
       haloWidth: theme.labelHaloWidth,
     );
+    if (bundle.furniture.scaleMi.value % 2 == 0) {
+      final mid = (bundle.furniture.scaleMi.value / 2).round().toString();
+      entries['ui:scale_mi_mid'] = layout(
+        mid,
+        fontSize: 11,
+        color: theme.uiText,
+        haloColor: theme.labelHalo,
+        haloWidth: theme.labelHaloWidth,
+      );
+    }
     entries['ui:legend_title'] = layout(
       translations.uiLabel('legend_title', fallbackTranslations),
       fontSize: 14,
@@ -350,6 +372,17 @@ class BibleMapPainter extends CustomPainter {
   }
 
   void _paintPolygons(Canvas canvas, BibleMapLayer layer) {
+    if (layer.id == 'land' && theme.waterlineStroke != null) {
+      final wlPaint = Paint()
+        ..color = _withAlpha(theme.waterlineStroke!, theme.waterlineOpacity)
+        ..strokeWidth = theme.waterlineWidth * 2
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+      for (final f in layer.polygons) {
+        final path = compiled.polygonPaths['${layer.id}:${f.id}'];
+        if (path != null) canvas.drawPath(path, wlPaint);
+      }
+    }
     for (final f in layer.polygons) {
       final path = compiled.polygonPaths['${layer.id}:${f.id}'];
       if (path == null) continue;
@@ -649,7 +682,12 @@ class BibleMapPainter extends CustomPainter {
     }
 
     // Scale bar
-    void drawScale(double y, BibleMapScaleUnit unit, String labelKey) {
+    void drawScale(
+      double y,
+      BibleMapScaleUnit unit,
+      String labelKey,
+      String midKey,
+    ) {
       final x = f.scaleBarOffset.dx;
       final len = unit.length;
       final bar = Path()
@@ -657,7 +695,7 @@ class BibleMapPainter extends CustomPainter {
         ..lineTo(x, y)
         ..lineTo(x + len, y)
         ..lineTo(x + len, y - 5)
-        ..moveTo(x + len / 2, y - 3)
+        ..moveTo(x + len / 2, y - 4)
         ..lineTo(x + len / 2, y);
       canvas.drawPath(
         bar,
@@ -674,6 +712,14 @@ class BibleMapPainter extends CustomPainter {
           BibleMapLabelPos(x: x, y: y + 14, anchor: BibleMapAnchor.center),
         );
       }
+      final mid = textCache._get(midKey);
+      if (mid != null) {
+        _paintCachedLabel(
+          canvas,
+          mid,
+          BibleMapLabelPos(x: x + len / 2, y: y + 14, anchor: BibleMapAnchor.center),
+        );
+      }
       final val = textCache._get(labelKey);
       if (val != null) {
         _paintCachedLabel(
@@ -684,8 +730,8 @@ class BibleMapPainter extends CustomPainter {
       }
     }
 
-    drawScale(f.scaleBarOffset.dy, f.scaleKm, 'ui:scale_km');
-    drawScale(f.scaleBarOffset.dy + 30, f.scaleMi, 'ui:scale_mi');
+    drawScale(f.scaleBarOffset.dy, f.scaleKm, 'ui:scale_km', 'ui:scale_km_mid');
+    drawScale(f.scaleBarOffset.dy + 30, f.scaleMi, 'ui:scale_mi', 'ui:scale_mi_mid');
 
     // Legend
     final lg = f.legendRect;
@@ -872,7 +918,7 @@ class BibleMapPainter extends CustomPainter {
       }
     }
 
-    // Neatline map frame
+    // Neatline map frame + print graticule ticks
     final frameStroke = theme.frameStroke;
     if (frameStroke != null) {
       final vp = bundle.viewport;
@@ -884,6 +930,108 @@ class BibleMapPainter extends CustomPainter {
           ..strokeWidth = theme.frameStrokeWidth
           ..style = PaintingStyle.stroke,
       );
+      if (theme.isPrint && f.graticuleTicks.isNotEmpty) {
+        final furBoxes = [
+          Rect.fromLTRB(
+            f.titleOffset.dx - 6,
+            f.titleOffset.dy - 32,
+            f.titleOffset.dx + 450,
+            f.titleOffset.dy + 10,
+          ),
+          Rect.fromLTRB(
+            f.northArrowOffset.dx - 30,
+            f.northArrowOffset.dy - 40,
+            f.northArrowOffset.dx + 30,
+            f.northArrowOffset.dy + 40,
+          ),
+          Rect.fromLTRB(
+            f.scaleBarOffset.dx - 8,
+            f.scaleBarOffset.dy - 26,
+            f.scaleBarOffset.dx + 260,
+            f.scaleBarOffset.dy + 36,
+          ),
+          f.legendRect,
+        ];
+        bool hitsFur(Rect r) => furBoxes.any((b) => r.inflate(2).overlaps(b));
+        final tickPaint = Paint()
+          ..color = frameStroke
+          ..strokeWidth = 0.9
+          ..style = PaintingStyle.stroke;
+
+        void paintTickLabel(String text, Offset pos, BibleMapAnchor anchor) {
+          final haloTp = TextPainter(
+            text: TextSpan(
+              text: text,
+              style: TextStyle(
+                fontFamily: fontFamily,
+                fontSize: 8.5,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = 2
+                  ..strokeJoin = StrokeJoin.round
+                  ..color = theme.labelHalo,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          final fillTp = TextPainter(
+            text: TextSpan(
+              text: text,
+              style: TextStyle(
+                fontFamily: fontFamily,
+                fontSize: 8.5,
+                color: _withAlpha(frameStroke, 0.75),
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          final baseline = fillTp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+          final dx = switch (anchor) {
+            BibleMapAnchor.left => pos.dx,
+            BibleMapAnchor.center => pos.dx - fillTp.width / 2,
+            BibleMapAnchor.right => pos.dx - fillTp.width,
+          };
+          final topLeft = Offset(dx, pos.dy - baseline);
+          haloTp.paint(canvas, topLeft);
+          fillTp.paint(canvas, topLeft);
+        }
+
+        for (final t in f.graticuleTicks) {
+          if (t.edge == 'left' &&
+              !hitsFur(Rect.fromLTRB(inset + 6, t.pos - 6, inset + 36, t.pos + 6))) {
+            canvas.drawLine(Offset(inset, t.pos), Offset(inset + 4.5, t.pos), tickPaint);
+            paintTickLabel(t.label, Offset(inset + 7, t.pos + 3), BibleMapAnchor.left);
+          } else if (t.edge == 'right' &&
+              !hitsFur(Rect.fromLTRB(vp.width - inset - 36, t.pos - 6, vp.width - inset - 6, t.pos + 6))) {
+            canvas.drawLine(
+              Offset(vp.width - inset, t.pos),
+              Offset(vp.width - inset - 4.5, t.pos),
+              tickPaint,
+            );
+            paintTickLabel(
+              t.label,
+              Offset(vp.width - inset - 7, t.pos + 3),
+              BibleMapAnchor.right,
+            );
+          } else if (t.edge == 'top' &&
+              !hitsFur(Rect.fromLTRB(t.pos - 16, inset + 5, t.pos + 16, inset + 17))) {
+            canvas.drawLine(Offset(t.pos, inset), Offset(t.pos, inset + 4.5), tickPaint);
+            paintTickLabel(t.label, Offset(t.pos, inset + 14), BibleMapAnchor.center);
+          } else if (t.edge == 'bottom' &&
+              !hitsFur(Rect.fromLTRB(t.pos - 16, vp.height - inset - 17, t.pos + 16, vp.height - inset - 5))) {
+            canvas.drawLine(
+              Offset(t.pos, vp.height - inset),
+              Offset(t.pos, vp.height - inset - 4.5),
+              tickPaint,
+            );
+            paintTickLabel(
+              t.label,
+              Offset(t.pos, vp.height - inset - 7),
+              BibleMapAnchor.center,
+            );
+          }
+        }
+      }
     }
   }
 

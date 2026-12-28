@@ -1,0 +1,98 @@
+{
+  "output": "data/physical/land-levant-pd.geojson",
+  "dataset": "NASA NASADEM_HGT v001 (OpenTopography S3 mirror)",
+  "license": "Public Domain (US Government / NASA)",
+  "bbox": [
+    33,
+    30,
+    37,
+    35
+  ],
+  "tiles": [
+    {
+      "tile": "NASADEM_HGT_n30e033.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n30e033.tif",
+      "sha256": "deae7cd33eb68164a246b10fbb2a1745cdc398096a24f55604642b66f6f7619b"
+    },
+    {
+      "tile": "NASADEM_HGT_n30e034.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n30e034.tif",
+      "sha256": "4df04b2ec70cc99a8da426d3917c7586260cd35cf0da93a9f2730d1310769e9b"
+    },
+    {
+      "tile": "NASADEM_HGT_n30e035.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n30e035.tif",
+      "sha256": "2e216c34771e9f95ad162f678791416ab4649c1eb600ed97beb231677ccf6bc5"
+    },
+    {
+      "tile": "NASADEM_HGT_n30e036.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n30e036.tif",
+      "sha256": "7e6681db264284112738d51b2e8863b0c9bdf4a82a1c575ae16c5e99895b9ba6"
+    },
+    {
+      "tile": "NASADEM_HGT_n31e033.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n31e033.tif",
+      "sha256": "ecbdb478d066b223e4e33e9301aa1c088af2fb0f05ea1d7bbf5c67b7156de74a"
+    },
+    {
+      "tile": "NASADEM_HGT_n31e034.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n31e034.tif",
+      "sha256": "94c32e0af843e6eb39cb8d9c8c12a9e0a700c406f17095b15d5e31e5b517466a"
+    },
+    {
+      "tile": "NASADEM_HGT_n31e035.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n31e035.tif",
+      "sha256": "5f02b244262667c1cf0c6f3f55f0c75b96eb3db1ff388b7bc782e62f38d40c21"
+    },
+    {
+      "tile": "NASADEM_HGT_n31e036.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n31e036.tif",
+      "sha256": "f8ab3d04d2965802c81aea3a5d58694be8bee6028321f4d571e29c72f2daa516"
+    },
+    {
+      "tile": "NASADEM_HGT_n32e034.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n32e034.tif",
+      "sha256": "86568f01dd674b36128d1cc2ad9acc99fc1b61293ea0881a4f6f86df48c3885b"
+    },
+    {
+      "tile": "NASADEM_HGT_n32e035.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n32e035.tif",
+      "sha256": "a13bf9f7cea729409e0bcb9554b13ac508cad5c4fe9fbb1105f0aeaef1a1fd19"
+    },
+    {
+      "tile": "NASADEM_HGT_n32e036.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n32e036.tif",
+      "sha256": "01af12564fdcadda0cd517f8148dddedc0e0e6e2b651f693180ef13302121802"
+    },
+    {
+      "tile": "NASADEM_HGT_n33e035.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n33e035.tif",
+      "sha256": "04177b1bff641039bd0a0561025ff651d7c7be7ac64ff0386c5c3bf307a6da6e"
+    },
+    {
+      "tile": "NASADEM_HGT_n33e036.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n33e036.tif",
+      "sha256": "578c82b508cd7cff3f510541d8dab67a3a18cabbde2f8edc3c2aad3b671e9317"
+    },
+    {
+      "tile": "NASADEM_HGT_n34e033.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n34e033.tif",
+      "sha256": "8fe614fb35be9916e609b01a5ca68afc54eb5d697df3cccba0458c92223dd38a"
+    },
+    {
+      "tile": "NASADEM_HGT_n34e034.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n34e034.tif",
+      "sha256": "c2f85d0ccdbbab253590b3791f62f43cae0346a1ed97c75ce86b38af76d4cede"
+    },
+    {
+      "tile": "NASADEM_HGT_n34e035.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n34e035.tif",
+      "sha256": "000f2319b3024edbf0edac55f817a75e0b5cacdb02c7eb62d28270269eabcc51"
+    },
+    {
+      "tile": "NASADEM_HGT_n34e036.tif",
+      "url": "https://opentopography.s3.sdsc.edu/raster/NASADEM/NASADEM_be/NASADEM_HGT_n34e036.tif",
+      "sha256": "9b38de8235c776df7f6a4c48ed8b7df6689d39dfbb8623fcf7fab3459f2b2337"
+    }
+  ]
+}

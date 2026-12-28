@@ -69,7 +69,11 @@
     },
     "dead_sea": "البحر الميت",
     "mediterranean_sea": "البحر الأبيض المتوسط",
-    "jordan_river": "نهر الأردن"
+    "jordan_river": "نهر الأردن",
+    "river_yarmuk": "نهر اليرموك",
+    "river_jabbok": "نهر يبوق",
+    "river_arnon": "نهر أرنون",
+    "lake_hula": "بحيرة الحولة"
   },
   "regions": {
     "galilee": "الجليل",

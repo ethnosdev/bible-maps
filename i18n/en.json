@@ -69,7 +69,11 @@
     },
     "dead_sea": "Dead Sea",
     "mediterranean_sea": "Mediterranean Sea",
-    "jordan_river": "Jordan River"
+    "jordan_river": "Jordan River",
+    "river_yarmuk": "Yarmuk R.",
+    "river_jabbok": "Jabbok R.",
+    "river_arnon": "Arnon R.",
+    "lake_hula": "Lake Hula"
   },
   "regions": {
     "galilee": "Galilee",

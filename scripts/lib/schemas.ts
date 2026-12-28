@@ -72,6 +72,15 @@ export const MapConfig = z
       northArrow: z.object({ x: z.number(), y: z.number() }),
       scaleBar: z.object({ x: z.number(), y: z.number(), kmChoices: z.array(z.number()) }),
       legend: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
+      graticuleTicks: z
+        .array(
+          z.object({
+            edge: z.enum(["top", "bottom", "left", "right"]),
+            pos: z.number(),
+            label: z.string(),
+          }),
+        )
+        .optional(),
     }),
   })
   .strict();
@@ -89,6 +98,13 @@ export const Theme = z
     background: z.string(),
     land: Stroke.extend({ fill: z.string() }),
     lakes: Stroke.extend({ fill: z.string() }),
+    waterline: z
+      .object({
+        stroke: z.string(),
+        width: z.number().positive(),
+        opacity: z.number().min(0).max(1),
+      })
+      .optional(),
     rivers: Stroke.extend({ tributaryWidth: z.number().optional() }),
     regions: z.object({
       fills: z.array(z.string()).min(1),
@@ -212,6 +228,7 @@ const LabelFeature = z.object({
   style: z.enum(["region", "water"]),
   /** i18n namespace holding this feature's name. */
   ns: z.enum(["places", "regions"]),
+  importance: z.number().int().min(1).max(3).optional(),
   confidence: Confidence.optional(),
   label: LabelPos,
 });
@@ -235,6 +252,15 @@ export const Bundle = z
         mi: z.object({ value: z.number(), length: z.number() }),
       }),
       legend: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
+      graticuleTicks: z
+        .array(
+          z.object({
+            edge: z.enum(["top", "bottom", "left", "right"]),
+            pos: z.number(),
+            label: z.string(),
+          }),
+        )
+        .optional(),
     }),
     layers: z.array(
       z.discriminatedUnion("kind", [

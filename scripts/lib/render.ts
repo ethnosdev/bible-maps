@@ -224,6 +224,12 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     } else if (layer.kind === "polygon") {
       if (layer.features.length === 0) continue;
       const rows: string[] = [];
+      if (layer.id === "land" && theme.waterline) {
+        const wl = theme.waterline;
+        for (const f of layer.features) {
+          rows.push(`<path d="${f.d}" fill="none" stroke="${wl.stroke}" stroke-width="${wl.width * 2}" stroke-opacity="${wl.opacity}" stroke-linejoin="round"/>`);
+        }
+      }
       for (const f of layer.features) {
         if (layer.id === "land") {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="${theme.land.fill}" stroke="${theme.land.stroke}" stroke-width="${theme.land.strokeWidth}" stroke-linejoin="round"/>`);
@@ -278,7 +284,11 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         const isRegion = f.style === "region";
         const name = f.ns === "regions" ? names.regions(f.id) : names.places(f.id);
         const label = isUncertain(f.confidence) && !isRegion ? uncertainTag(name, tr._meta.lang) : name;
-        const size = isRegion ? ty.region : ty.water;
+        const size = isRegion
+          ? ty.region
+          : f.importance === 3
+            ? Number((ty.water * 0.8).toFixed(1))
+            : ty.water;
         if (isRegion) {
           const ls = rtl ? 0 : theme.regionLabel.letterSpacing; // letter-spacing breaks Arabic joining
           const regionText = theme.regionLabel.uppercase && !rtl ? label.toLocaleUpperCase(tr._meta.lang) : label;
@@ -367,9 +377,14 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     const sb = f.scaleBar;
     const bar = (y: number, len: number, value: number, unit: string): string => {
       const x = sb.x;
+      const midLabel =
+        value % 2 === 0
+          ? text(String(value / 2), x + len / 2, y + 14, "center", 11, haloAttrs(ui.text))
+          : "";
       return (
-        `<path d="M${x},${y - 5} L${x},${y} L${x + len},${y} L${x + len},${y - 5} M${x + len / 2},${y - 3} L${x + len / 2},${y}" fill="none" stroke="${ui.text}" stroke-width="1.6" stroke-linejoin="miter"/>` +
+        `<path d="M${x},${y - 5} L${x},${y} L${x + len},${y} L${x + len},${y - 5} M${x + len / 2},${y - 4} L${x + len / 2},${y}" fill="none" stroke="${ui.text}" stroke-width="1.6" stroke-linejoin="miter"/>` +
         text("0", x, y + 14, "center", 11, haloAttrs(ui.text)) +
+        midLabel +
         text(`${value} ${unit}`, x + len, y + 14, "center", 11, haloAttrs(ui.text))
       );
     };
@@ -417,6 +432,42 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       rows.push(
         `<rect id="map-frame" x="${inset}" y="${inset}" width="${W - inset * 2}" height="${H - inset * 2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"/>`,
       );
+      if (theme.print && f.graticuleTicks?.length) {
+        const furBoxes = [
+          { x0: f.title.x - 6, y0: f.title.y - 32, x1: f.title.x + 450, y1: f.title.y + 10 },
+          { x0: f.northArrow.x - 30, y0: f.northArrow.y - 40, x1: f.northArrow.x + 30, y1: f.northArrow.y + 40 },
+          { x0: f.scaleBar.x - 8, y0: f.scaleBar.y - 26, x1: f.scaleBar.x + 260, y1: f.scaleBar.y + 36 },
+          { x0: f.legend.x, y0: f.legend.y, x1: f.legend.x + f.legend.width, y1: f.legend.y + f.legend.height },
+        ];
+        const hitsFur = (x0: number, y0: number, x1: number, y1: number) =>
+          furBoxes.some((b) => x0 < b.x1 + 2 && x1 > b.x0 - 2 && y0 < b.y1 + 2 && y1 > b.y0 - 2);
+        const tickParts: string[] = [];
+        for (const t of f.graticuleTicks) {
+          const txHalo = `fill="${stroke}" fill-opacity="0.75" stroke="${theme.label.halo}" stroke-width="2" stroke-linejoin="round" paint-order="stroke" direction="ltr"`;
+          if (t.edge === "left" && !hitsFur(inset + 6, t.pos - 6, inset + 36, t.pos + 6)) {
+            tickParts.push(
+              `<line x1="${inset}" y1="${t.pos}" x2="${inset + 4.5}" y2="${t.pos}" stroke="${stroke}" stroke-width="0.9"/>`,
+              `<text x="${inset + 7}" y="${t.pos + 3}" text-anchor="start" font-size="8.5" ${txHalo}>${esc(t.label)}</text>`,
+            );
+          } else if (t.edge === "right" && !hitsFur(W - inset - 36, t.pos - 6, W - inset - 6, t.pos + 6)) {
+            tickParts.push(
+              `<line x1="${W - inset}" y1="${t.pos}" x2="${W - inset - 4.5}" y2="${t.pos}" stroke="${stroke}" stroke-width="0.9"/>`,
+              `<text x="${W - inset - 7}" y="${t.pos + 3}" text-anchor="end" font-size="8.5" ${txHalo}>${esc(t.label)}</text>`,
+            );
+          } else if (t.edge === "top" && !hitsFur(t.pos - 16, inset + 5, t.pos + 16, inset + 17)) {
+            tickParts.push(
+              `<line x1="${t.pos}" y1="${inset}" x2="${t.pos}" y2="${inset + 4.5}" stroke="${stroke}" stroke-width="0.9"/>`,
+              `<text x="${t.pos}" y="${inset + 14}" text-anchor="middle" font-size="8.5" ${txHalo}>${esc(t.label)}</text>`,
+            );
+          } else if (t.edge === "bottom" && !hitsFur(t.pos - 16, H - inset - 17, t.pos + 16, H - inset - 5)) {
+            tickParts.push(
+              `<line x1="${t.pos}" y1="${H - inset}" x2="${t.pos}" y2="${H - inset - 4.5}" stroke="${stroke}" stroke-width="0.9"/>`,
+              `<text x="${t.pos}" y="${H - inset - 7}" text-anchor="middle" font-size="8.5" ${txHalo}>${esc(t.label)}</text>`,
+            );
+          }
+        }
+        if (tickParts.length) rows.push(`<g id="graticule-ticks">${tickParts.join("")}</g>`);
+      }
     }
     rows.push(`</g>`);
     return rows;

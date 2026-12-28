@@ -13,6 +13,7 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { injectPngDpi } from "./lib/png-dpi.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LONG_SIDE_IN = 10;
@@ -138,11 +139,11 @@ async function main(): Promise<void> {
 
       const base = `${themeId}.${lang}`;
       if (!formatFilter || formatFilter === "png") {
-        await page.screenshot({
-          path: path.join(pngDir, `${base}.png`),
+        const rawPng = await page.screenshot({
           type: "png",
           clip: { x: 0, y: 0, width: px.w, height: px.h },
         });
+        await writeFile(path.join(pngDir, `${base}.png`), injectPngDpi(rawPng, DPI));
       }
       if (!formatFilter || formatFilter === "pdf") {
         const pdf = await page.pdf({

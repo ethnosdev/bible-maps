@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const SOURCE_ALLOWLIST = [
   "natural-earth-10m",
   "natural-earth-50m",
+  "nasadem-30m",
   "srtm-swbd",
   "wikidata-cc0",
   "ohm-cc0",
@@ -72,6 +73,22 @@ const Provenance = z.array(
     bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]),
   }),
 );
+
+const NasademProvenance = z.object({
+  output: z.string(),
+  dataset: z.string(),
+  license: z.string(),
+  bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+  tiles: z
+    .array(
+      z.object({
+        tile: z.string(),
+        url: z.string().url(),
+        sha256: z.string().regex(/^[0-9a-f]{64}$/),
+      }),
+    )
+    .min(1),
+});
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -154,6 +171,23 @@ async function checkProvenance(): Promise<void> {
     if (!existsSync(path.join(ROOT, entry.output))) fail(`Provenance lists missing file ${entry.output}`);
     if (!sources.includes(entry.url)) fail(`SOURCES.md does not document ${entry.url}`);
     if (!sources.includes(entry.sha256)) fail(`SOURCES.md does not list SHA-256 for ${entry.naturalEarthFile}`);
+  }
+
+  const nasademFile = path.join(ROOT, "data", "physical", "provenance-nasadem.json");
+  if (existsSync(nasademFile)) {
+    const nasadem = NasademProvenance.safeParse(JSON.parse(await readFile(nasademFile, "utf8")));
+    if (!nasadem.success) {
+      fail(`data/physical/provenance-nasadem.json: ${nasadem.error.issues[0]?.message ?? "invalid"}`);
+    } else {
+      trackedOutputs.add(path.resolve(ROOT, nasadem.data.output));
+      if (!existsSync(path.join(ROOT, nasadem.data.output))) {
+        fail(`NASADEM provenance lists missing file ${nasadem.data.output}`);
+      }
+      for (const tile of nasadem.data.tiles) {
+        if (!sources.includes(tile.url)) fail(`SOURCES.md does not document ${tile.url}`);
+        if (!sources.includes(tile.sha256)) fail(`SOURCES.md does not list SHA-256 for ${tile.tile}`);
+      }
+    }
   }
 
   // Bidirectional check: every .geojson under data/physical/ must be in provenance.json or allowlisted & documented.

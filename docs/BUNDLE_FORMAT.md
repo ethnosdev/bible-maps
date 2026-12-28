@@ -29,9 +29,12 @@ This document describes the compiled JSON contract produced by `scripts/build-bu
       "x": 28,
       "y": 1196,
       "km": { "value": 50, "length": 182.4 },
-      "mi": { "value": 25, "length": 146.8 }
+      "mi": { "value": 30, "length": 176.2 }
     },
-    "legend": { "x": 748, "y": 1026, "width": 232, "height": 196 }
+    "legend": { "x": 748, "y": 1026, "width": 232, "height": 196 },
+    "graticuleTicks": [
+      { "edge": "left", "pos": 410.5, "label": "32°N" }
+    ]
   },
   "layers": [ /* ... */ ]
 }
@@ -46,7 +49,7 @@ This document describes the compiled JSON contract produced by `scripts/build-bu
 | `scaleMetersPerUnit` | `number` | Ground distance in meters represented by 1 viewport unit at the map center. |
 | `typography` | `object` | Font sizes by place importance (`1`, `2`, `3`), `region`, `water`, and marker radii (`1`, `2`, `3`). |
 | `variants` | `Record<string, { options: string[], default: string }>` | Alternate-hypothesis groups referenced by point or line features. |
-| `furniture` | `object` | Precomputed positions and lengths for title, north arrow, scale bar, and legend box. |
+| `furniture` | `object` | Precomputed positions and lengths for title, north arrow, scale bar (midpoint tick displays `value / 2` when even), legend box, and optional neatline `graticuleTicks` (`{ edge, pos, label }[]`, rendered on print themes only). |
 | `layers` | `Layer[]` | Ordered stack of layers rendered back-to-front. |
 
 ---
@@ -214,6 +217,7 @@ Fills the entire viewport rectangle with `theme.background`.
       "y": 760.0,
       "style": "region",
       "ns": "regions",
+      "importance": 3,
       "confidence": "high",
       "label": { "x": 446.0, "y": 754.0, "anchor": "center" }
     }
@@ -222,7 +226,20 @@ Fills the entire viewport rectangle with `theme.background`.
 ```
 - `style`: `"region" | "water"`.
 - `ns`: i18n namespace (`"places"` or `"regions"`).
+- `importance` (optional): `1 | 2 | 3`. On water labels, `importance: 3` renders at `0.8 × typography.water` (used for tributaries and minor lakes).
 - `label`: `LabelPos`.
+
+---
+
+## Theme `waterline` (optional)
+
+Themes (`themes/<theme>.json`) may include an optional `waterline` token right after `lakes`:
+
+```jsonc
+"waterline": { "stroke": "#79aed0", "width": 7, "opacity": 0.32 }
+```
+
+When present, both SVG and Flutter renderers stroke the `land` layer polygons with `stroke-width = width * 2` behind the filled land geometry so an even water-side shoreline glow of width `width` appears without extra geometry.
 
 ---
 

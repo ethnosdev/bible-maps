@@ -68,3 +68,26 @@ test("renderSvg disables faux-italic on RTL, includes legend river, rounds float
   assert.ok(svgAr.includes("حبرون"), "Arabic NT Palestine uses biblical name حبرون");
   assert.ok(svgAr.includes(">نهر</text>"), "Arabic legend includes River entry");
 });
+
+test("renderSvg emits coastal water-lining, scale midpoints, secondary water label sizing, and print graticule ticks", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+
+  const svg = renderSvg(bundle, en, printColor);
+  const wlStroke = printColor.waterline!.stroke;
+  const wlIdx = svg.indexOf(`stroke="${wlStroke}"`);
+  const landFillIdx = svg.indexOf(`fill="${printColor.land.fill}"`);
+  assert.ok(wlIdx > 0 && landFillIdx > 0 && wlIdx < landFillIdx, "waterline stroke must precede land fill");
+
+  assert.ok(svg.includes(">25</text>"), "50 km scale bar should label midpoint 25");
+  assert.ok(svg.includes(">15</text>"), "30 mi scale bar should label midpoint 15");
+
+  const expectedSecondarySize = Number((bundle.typography.water * 0.8).toFixed(1));
+  assert.match(
+    svg,
+    new RegExp(`font-size="${expectedSecondarySize}"[^>]*data-id="river_yarmuk"`),
+    "importance=3 water label should render at 0.8x water font size",
+  );
+  assert.ok(svg.includes('<g id="graticule-ticks">'), "print theme should render neatline graticule ticks");
+});

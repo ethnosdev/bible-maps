@@ -27,7 +27,7 @@
     "rivers_percent": 100,
     "lakes_percent": 100,
     "borders_percent": 50,
-    "smooth_coastline": true
+    "smooth_coastline": false
   },
   "typography": {
     "place": {
@@ -52,7 +52,7 @@
     {
       "id": "land",
       "type": "polygon",
-      "source": "physical/land-10m.geojson",
+      "source": "physical/land-levant-pd.geojson",
       "defaultVisible": true
     },
     {
@@ -154,21 +154,24 @@
   "labelOverrides": {
     "jordan_river": { "anchor": "center", "dx": -14, "dy": 4, "rotation": -86 },
     "dead_sea": { "anchor": "center", "dx": 0, "dy": 0, "twoLine": true },
-    "sea_of_galilee": { "anchor": "left", "dx": 10, "dy": -4, "twoLine": true },
+    "sea_of_galilee": { "anchor": "center", "dx": 22, "dy": -6, "twoLine": true },
+    "river_yarmuk": { "anchor": "center", "dx": 42, "dy": -16, "rotation": -3 },
+    "river_jabbok": { "anchor": "center", "dx": -8, "dy": -12, "rotation": 6 },
+    "river_arnon": { "anchor": "center", "dx": 4, "dy": -14 },
+    "lake_hula": { "anchor": "right", "dx": -10, "dy": 4 },
     "galilee": { "anchor": "center", "dx": 4, "dy": -28 },
     "phoenicia": { "anchor": "center", "dx": 62, "dy": 20 },
-    "gaulanitis": { "anchor": "center", "dx": -30, "dy": -2 },
+    "gaulanitis": { "anchor": "center", "dx": -14, "dy": -24 },
     "samaria": { "anchor": "center", "dx": -24, "dy": 29 },
     "judea": { "anchor": "center", "dx": -80, "dy": 28 },
     "syria": { "anchor": "center", "dx": -32, "dy": -4 },
     "nabatea": { "anchor": "center", "dx": 16, "dy": -55 },
-    "damascus": { "anchor": "right", "dx": -10, "dy": 4 },
     "tyre": { "anchor": "right", "dx": -8, "dy": 4 },
     "joppa": { "anchor": "right", "dx": -9, "dy": 4 },
     "azotus": { "anchor": "right", "dx": -8, "dy": 4 },
     "caesarea": { "anchor": "right", "dx": -10, "dy": 4 },
-    "mount_carmel": { "anchor": "right", "dx": -10, "dy": 4 },
-    "chorazin": { "anchor": "center", "dx": -4, "dy": -9 },
+    "mount_carmel": { "anchor": "right", "dx": -24, "dy": 4 },
+    "chorazin": { "anchor": "right", "dx": -8, "dy": -7 },
     "capernaum": { "anchor": "right", "dx": -9, "dy": -1 },
     "magdala": { "anchor": "right", "dx": -8, "dy": 0 },
     "tiberias": { "anchor": "right", "dx": -8, "dy": 3 },
@@ -177,19 +180,18 @@
     "cana_khirbet_qana": { "anchor": "right", "dx": -9, "dy": -12, "twoLine": true },
     "sepphoris": { "anchor": "right", "dx": -8, "dy": 3 },
     "nazareth": { "anchor": "right", "dx": -9, "dy": 5 },
-    "mount_tabor": { "anchor": "left", "dx": 7, "dy": 8 },
+    "mount_tabor": { "anchor": "center", "dx": 16, "dy": 26, "twoLine": true },
     "scythopolis": { "anchor": "right", "dx": -9, "dy": 4 },
-    "sebaste": { "anchor": "right", "dx": -8, "dy": -2 },
     "sychar": { "anchor": "left", "dx": 8, "dy": -2 },
-    "mount_gerizim": { "anchor": "left", "dx": 8, "dy": 10 },
+    "mount_gerizim": { "anchor": "left", "dx": 8, "dy": 12, "twoLine": true },
     "jericho": { "anchor": "right", "dx": -8, "dy": -6 },
-    "bethany_beyond_jordan": { "anchor": "left", "dx": 8, "dy": -6, "twoLine": true },
+    "bethany_beyond_jordan": { "anchor": "left", "dx": 8, "dy": -16, "twoLine": true },
     "emmaus_nicopolis": { "anchor": "right", "dx": -8, "dy": 4, "twoLine": true },
     "emmaus_qubeibeh": { "anchor": "center", "dx": -12, "dy": -24, "twoLine": true },
     "emmaus_motza": { "anchor": "left", "dx": 8, "dy": -13, "twoLine": true },
     "jerusalem": { "anchor": "right", "dx": -9, "dy": 10 },
     "bethlehem": { "anchor": "right", "dx": -9, "dy": 8 },
-    "bethany": { "anchor": "left", "dx": 8, "dy": 2 }
+    "bethany": { "anchor": "left", "dx": 8, "dy": 8 }
   },
   "furniture": {
     "title": { "x": 32, "y": 48 },

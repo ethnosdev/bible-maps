@@ -6,9 +6,10 @@
   "background": "#cde2ee",
   "land": { "fill": "#f7f2e7", "stroke": "#b8ae98", "strokeWidth": 0.8 },
   "lakes": { "fill": "#cde2ee", "stroke": "#7aa8c4", "strokeWidth": 0.9 },
+  "waterline": { "stroke": "#8ab9d6", "width": 7, "opacity": 0.30 },
   "rivers": { "stroke": "#649ec2", "strokeWidth": 1.8, "tributaryWidth": 1.1 },
   "regions": {
-    "fills": ["#e5b59c", "#f3d896", "#c4d7a0", "#dcd0b8", "#cfc0de", "#e5bacb", "#ecc4a8", "#e2da9d", "#c1d4c3", "#e6d8c0"],
+    "fills": ["#e5b59c", "#f3d896", "#c4d7a0", "#dcd0b8", "#cfc0de", "#e5bacb", "#ecc4a8", "#dec28c", "#c1d4c3", "#e6d8c0"],
     "opacity": 0.45,
     "stroke": null,
     "strokeWidth": 0,

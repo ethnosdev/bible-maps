@@ -69,7 +69,11 @@
     },
     "dead_sea": "ים המלח",
     "mediterranean_sea": "הים התיכון",
-    "jordan_river": "נהר הירדן"
+    "jordan_river": "נהר הירדן",
+    "river_yarmuk": "ירמוך",
+    "river_jabbok": "יבוק",
+    "river_arnon": "ארנון",
+    "lake_hula": "אגם החולה"
   },
   "regions": {
     "galilee": "הגליל",

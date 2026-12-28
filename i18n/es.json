@@ -69,7 +69,11 @@
     },
     "dead_sea": "Mar Muerto",
     "mediterranean_sea": "Mar Mediterráneo",
-    "jordan_river": "Río Jordán"
+    "jordan_river": "Río Jordán",
+    "river_yarmuk": "Río Yarmuk",
+    "river_jabbok": "Río Jaboc",
+    "river_arnon": "Río Arnón",
+    "lake_hula": "Lago Hula"
   },
   "regions": {
     "galilee": "Galilea",
