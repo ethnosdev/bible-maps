@@ -7,9 +7,9 @@
     "sha256": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416",
     "license": "Public Domain (Natural Earth)",
     "bbox": [
-      10,
+      6,
       22,
-      55,
+      56,
       46
     ]
   },
@@ -21,9 +21,9 @@
     "sha256": "bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a",
     "license": "Public Domain (Natural Earth)",
     "bbox": [
-      10,
+      6,
       22,
-      55,
+      56,
       46
     ]
   },
@@ -35,9 +35,9 @@
     "sha256": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9",
     "license": "Public Domain (Natural Earth)",
     "bbox": [
-      10,
+      6,
       22,
-      55,
+      56,
       46
     ]
   },
@@ -49,9 +49,9 @@
     "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
     "license": "Public Domain (Natural Earth)",
     "bbox": [
-      10,
+      6,
       22,
-      55,
+      56,
       46
     ]
   }

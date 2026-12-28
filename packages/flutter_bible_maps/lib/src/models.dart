@@ -253,10 +253,57 @@ enum BibleMapLayerKind {
   }
 }
 
+class BibleMapLegendItem {
+  const BibleMapLegendItem({
+    required this.key,
+    required this.symbol,
+    this.group,
+    this.direction,
+  });
+
+  final String key;
+  final String symbol;
+  final String? group;
+  final String? direction;
+
+  factory BibleMapLegendItem.fromJson(Map<String, dynamic> json) {
+    return BibleMapLegendItem(
+      key: json['key'] as String,
+      symbol: json['symbol'] as String,
+      group: json['group'] as String?,
+      direction: json['direction'] as String?,
+    );
+  }
+}
+
+class BibleMapEmpireStyle {
+  const BibleMapEmpireStyle({
+    required this.fill,
+    required this.stroke,
+    required this.opacity,
+    this.dash = const [],
+  });
+
+  final Color fill;
+  final Color stroke;
+  final double opacity;
+  final List<double> dash;
+
+  factory BibleMapEmpireStyle.fromJson(Map<String, dynamic> json) {
+    return BibleMapEmpireStyle(
+      fill: _parseHexColor(json['fill'] as String),
+      stroke: _parseHexColor(json['stroke'] as String),
+      opacity: (json['opacity'] as num).toDouble(),
+      dash: _parseDash(json['dash'] as String?),
+    );
+  }
+}
+
 class BibleMapLayer {
   const BibleMapLayer({
     required this.id,
     required this.kind,
+    this.role,
     required this.defaultVisible,
     this.future = false,
     this.innerBorders,
@@ -268,6 +315,7 @@ class BibleMapLayer {
 
   final String id;
   final BibleMapLayerKind kind;
+  final String? role;
   final bool defaultVisible;
   final bool future;
   final String? innerBorders;
@@ -282,6 +330,7 @@ class BibleMapLayer {
     return BibleMapLayer(
       id: json['id'] as String,
       kind: kind,
+      role: json['role'] as String?,
       defaultVisible: json['defaultVisible'] as bool,
       future: (json['future'] as bool?) ?? false,
       innerBorders: json['innerBorders'] as String?,
@@ -468,6 +517,7 @@ class BibleMapBundle {
     required this.typography,
     required this.variants,
     required this.furniture,
+    this.legendItems = const [],
     required this.layers,
   });
 
@@ -478,6 +528,7 @@ class BibleMapBundle {
   final BibleMapTypography typography;
   final Map<String, BibleMapVariantGroup> variants;
   final BibleMapFurniture furniture;
+  final List<BibleMapLegendItem> legendItems;
   final List<BibleMapLayer> layers;
 
   Set<String> get defaultVisibleLayers => {
@@ -512,6 +563,9 @@ class BibleMapBundle {
       furniture: BibleMapFurniture.fromJson(
         json['furniture'] as Map<String, dynamic>,
       ),
+      legendItems: ((json['legendItems'] as List<dynamic>?) ?? const [])
+          .map((e) => BibleMapLegendItem.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false),
       layers: (json['layers'] as List<dynamic>)
           .map((e) => BibleMapLayer.fromJson(e as Map<String, dynamic>))
           .toList(growable: false),
@@ -651,6 +705,8 @@ class BibleMapTheme {
     required this.regionStrokeWidth,
     required this.regionStrokeDash,
     this.routeColors = const {},
+    this.routeDashes = const {},
+    this.empireColors = const {},
     required this.modernBorderStroke,
     required this.modernBorderStrokeWidth,
     required this.modernBorderDash,
@@ -710,6 +766,8 @@ class BibleMapTheme {
   final double regionStrokeWidth;
   final List<double> regionStrokeDash;
   final Map<String, Color> routeColors;
+  final Map<String, List<double>> routeDashes;
+  final Map<String, BibleMapEmpireStyle> empireColors;
   final Color modernBorderStroke;
   final double modernBorderStrokeWidth;
   final List<double> modernBorderDash;
@@ -792,6 +850,10 @@ class BibleMapTheme {
       regionStrokeDash: _parseDash(regions['strokeDash'] as String?),
       routeColors: ((json['routeColors'] as Map<String, dynamic>?) ?? const {})
           .map((k, v) => MapEntry(k, _parseHexColor(v as String))),
+      routeDashes: ((json['routeDashes'] as Map<String, dynamic>?) ?? const {})
+          .map((k, v) => MapEntry(k, _parseDash(v as String?))),
+      empireColors: ((json['empireColors'] as Map<String, dynamic>?) ?? const {})
+          .map((k, v) => MapEntry(k, BibleMapEmpireStyle.fromJson(v as Map<String, dynamic>))),
       modernBorderStroke: _parseHexColor(borders['stroke'] as String),
       modernBorderStrokeWidth: (borders['strokeWidth'] as num).toDouble(),
       modernBorderDash: _parseDash(borders['dash'] as String?),

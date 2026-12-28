@@ -182,7 +182,9 @@ function rebuildLayerControls(bundle: Bundle): void {
 
 function rebuildVariantControls(bundle: Bundle): void {
   variantList.innerHTML = "";
-  for (const [group, cfg] of Object.entries(bundle.variants)) {
+  const entries = Object.entries(bundle.variants);
+  variantList.hidden = entries.length === 0;
+  for (const [group, cfg] of entries) {
     const wrap = document.createElement("div");
     wrap.className = "variant-item";
     const label = document.createElement("label");

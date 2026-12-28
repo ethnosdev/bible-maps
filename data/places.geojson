@@ -16,7 +16,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "nt-palestine"
+          "nt-palestine",
+          "pauls-journeys"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -126,7 +127,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "nt-palestine"
+          "nt-palestine",
+          "pauls-journeys"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -878,7 +880,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "nt-palestine"
+          "nt-palestine",
+          "pauls-journeys"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -900,7 +903,8 @@
         "category": "city",
         "importance": 2,
         "eras": [
-          "nt-palestine"
+          "nt-palestine",
+          "pauls-journeys"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -922,7 +926,8 @@
         "category": "city",
         "importance": 2,
         "eras": [
-          "nt-palestine"
+          "nt-palestine",
+          "pauls-journeys"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -1169,7 +1174,8 @@
         "category": "water_label",
         "importance": 1,
         "eras": [
-          "nt-palestine"
+          "nt-palestine",
+          "pauls-journeys"
         ],
         "confidence": "high",
         "source": "original-cc0",
@@ -1255,7 +1261,8 @@
         "category": "region_label",
         "importance": 1,
         "eras": [
-          "nt-palestine"
+          "nt-palestine",
+          "pauls-journeys"
         ],
         "confidence": "moderate",
         "source": "original-cc0"
@@ -1406,7 +1413,8 @@
         "category": "region_label",
         "importance": 1,
         "eras": [
-          "nt-palestine"
+          "nt-palestine",
+          "pauls-journeys"
         ],
         "confidence": "moderate",
         "source": "original-cc0",
@@ -1492,6 +1500,271 @@
         "confidence": "high",
         "source": "original-cc0"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [12.4964, 41.9028] },
+      "properties": { "id": "rome", "wikidata_qid": "Q220", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Capital of the Roman Empire; destination of Paul (Acts 28:14)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [14.15, 40.86] },
+      "properties": { "id": "puteoli", "wikidata_qid": "Q72426", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Italian port where Paul landed en route to Rome (Acts 28:13)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [15.6473, 38.1113] },
+      "properties": { "id": "rhegium", "wikidata_qid": "Q8471", "category": "town", "importance": 3, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Port on the Strait of Messina (Acts 28:13)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [15.2866, 37.0755] },
+      "properties": { "id": "syracuse", "wikidata_qid": "Q13670", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Sicilian port where Paul stayed three days (Acts 28:12)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [14.43, 35.91] },
+      "properties": { "id": "malta", "wikidata_qid": "Q233", "category": "site", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Island of Paul's shipwreck (Acts 28:1)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [20.7336, 39.0094] },
+      "properties": { "id": "nicopolis", "wikidata_qid": "Q956058", "category": "town", "importance": 3, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "City in Epirus where Paul planned to winter (Titus 3:12)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [24.2842, 41.0131] },
+      "properties": { "id": "philippi", "wikidata_qid": "Q276511", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Roman colony in Macedonia; first European church (Acts 16:12)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [22.9444, 40.6401] },
+      "properties": { "id": "thessalonica", "wikidata_qid": "Q17151", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Capital of Macedonia; visited on 2nd and 3rd journeys (Acts 17:1)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [22.2024, 40.5244] },
+      "properties": { "id": "berea", "wikidata_qid": "Q204964", "category": "town", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Macedonian town visited by Paul and Silas (Acts 17:10)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [23.7275, 37.9838] },
+      "properties": { "id": "athens", "wikidata_qid": "Q1524", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Site of Paul's Areopagus speech (Acts 17:15–34)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [22.8806, 37.9061] },
+      "properties": { "id": "corinth", "wikidata_qid": "Q181506", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Capital of Achaia; major Pauline ministry center (Acts 18:1)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [24.805, 34.97] },
+      "properties": { "id": "fair_havens", "wikidata_qid": "Q1722274", "category": "site", "importance": 3, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Harbor on southern Crete (Acts 27:8)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [25.57, 40.46] },
+      "properties": { "id": "samothrace", "wikidata_qid": "Q207980", "category": "site", "importance": 3, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Aegean island stop on the crossing to Macedonia (Acts 16:11)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [26.1614, 39.7544] },
+      "properties": { "id": "troas", "wikidata_qid": "Q574212", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Alexandria Troas; port of Paul's Macedonian vision (Acts 16:8; 20:6)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [26.5547, 39.11] },
+      "properties": { "id": "mitylene", "wikidata_qid": "Q189059", "category": "town", "importance": 3, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Port on Lesbos visited on Paul's 3rd journey (Acts 20:14)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [27.1842, 39.1325] },
+      "properties": { "id": "pergamum", "wikidata_qid": "Q18986", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Major Asian city; one of the seven churches (Rev 2:12)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [27.1428, 38.4192] },
+      "properties": { "id": "smyrna", "wikidata_qid": "Q35997", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Major Asian port; one of the seven churches (Rev 2:8)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [28.0403, 38.4883] },
+      "properties": { "id": "sardis", "wikidata_qid": "Q241122", "category": "city", "importance": 3, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Lydian city; one of the seven churches (Rev 3:1)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [27.3414, 37.9394] },
+      "properties": { "id": "ephesus", "wikidata_qid": "Q47611", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Capital of Roman Asia; Paul's base on the 3rd journey (Acts 19)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [27.2783, 37.5308] },
+      "properties": { "id": "miletus", "wikidata_qid": "Q169460", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Port where Paul addressed the Ephesian elders (Acts 20:17)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [29.2625, 37.7864] },
+      "properties": { "id": "colossae", "wikidata_qid": "Q911675", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Lycus Valley city addressed in Colossians (Col 1:2)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [28.14, 36.36] },
+      "properties": { "id": "rhodes", "wikidata_qid": "Q43048", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Island stop on Paul's return to Jerusalem (Acts 21:1)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [29.3142, 36.2606] },
+      "properties": { "id": "patara", "wikidata_qid": "Q912334", "category": "town", "importance": 3, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Lycian port where Paul boarded a ship to Phoenicia (Acts 21:1–2)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [29.9853, 36.2592] },
+      "properties": { "id": "myra", "wikidata_qid": "Q646421", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Lycian port where Paul boarded an Alexandrian grain ship (Acts 27:5–6)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [30.8533, 36.9608] },
+      "properties": { "id": "perga", "wikidata_qid": "Q844577", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Pamphylian city visited on the 1st journey (Acts 13:13; 14:25)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [31.1894, 38.3036] },
+      "properties": { "id": "pisidian_antioch", "wikidata_qid": "Q577500", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Antioch of Pisidia; major stop in Galatia (Acts 13:14)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [32.4846, 37.8714] },
+      "properties": { "id": "iconium", "wikidata_qid": "Q79857", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Galatian city visited on all three missionary journeys (Acts 14:1)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [32.4533, 37.5758] },
+      "properties": { "id": "lystra", "wikidata_qid": "Q1001431", "category": "town", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Lycaonian town; home of Timothy (Acts 14:6; 16:1)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [33.4283, 37.3506] },
+      "properties": { "id": "derbe", "wikidata_qid": "Q1199974", "category": "town", "importance": 2, "eras": ["pauls-journeys"], "confidence": "moderate", "source": "wikidata-cc0", "notes": "Kerti Höyük; majority scholarly identification for NT Derbe (Acts 14:6)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [32.8597, 39.9334] },
+      "properties": { "id": "ancyra", "wikidata_qid": "Q3640", "category": "city", "importance": 3, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Capital of the Roman province of Galatia." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [34.8956, 36.9165] },
+      "properties": { "id": "tarsus", "wikidata_qid": "Q192964", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Capital of Cilicia and birthplace of Paul (Acts 21:39)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [36.1604, 36.2021] },
+      "properties": { "id": "syrian_antioch", "wikidata_qid": "Q200441", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Antioch on the Orontes; sending church for Paul's journeys (Acts 11:26; 13:1)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [33.86, 35.1844] },
+      "properties": { "id": "salamis", "wikidata_qid": "Q625221", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Eastern port of Cyprus (Acts 13:5)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [32.4218, 34.7754] },
+      "properties": { "id": "paphos", "wikidata_qid": "Q180918", "category": "city", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Roman capital of Cyprus (Acts 13:6)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [29.9187, 31.2001] },
+      "properties": { "id": "alexandria", "wikidata_qid": "Q87", "category": "city", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "wikidata-cc0", "notes": "Major Mediterranean port and home of Apollos (Acts 18:24)." }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [25.1, 38.8] },
+      "properties": { "id": "aegean_sea", "wikidata_qid": "Q34575", "category": "water_label", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [16.8, 41.5] },
+      "properties": { "id": "adriatic_sea", "wikidata_qid": "Q13924", "category": "water_label", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [18.6, 37.5] },
+      "properties": { "id": "ionian_sea", "wikidata_qid": "Q37495", "category": "water_label", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [32.4, 42.3] },
+      "properties": { "id": "black_sea", "wikidata_qid": "Q166", "category": "water_label", "importance": 2, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [14.2, 41.8] },
+      "properties": { "id": "italia", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [18.8, 42.7] },
+      "properties": { "id": "illyricum", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [21.8, 41.3] },
+      "properties": { "id": "macedonia", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [25.8, 42.1] },
+      "properties": { "id": "thracia", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [22.1, 38.6] },
+      "properties": { "id": "achaia", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [28.6, 38.85] },
+      "properties": { "id": "asia_province", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [31.5, 40.7] },
+      "properties": { "id": "bithynia_pontus", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [33.0, 39.0] },
+      "properties": { "id": "galatia", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [36.2, 38.9] },
+      "properties": { "id": "cappadocia", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [33.85, 36.55] },
+      "properties": { "id": "cilicia", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [33.2, 35.1] },
+      "properties": { "id": "cyprus", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [24.9, 35.25] },
+      "properties": { "id": "creta", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [29.6, 30.2] },
+      "properties": { "id": "aegyptus", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [21.4, 31.8] },
+      "properties": { "id": "cyrenaica", "category": "region_label", "importance": 1, "eras": ["pauls-journeys"], "confidence": "high", "source": "original-cc0" }
     }
   ]
 }

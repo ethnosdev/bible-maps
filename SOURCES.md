@@ -8,7 +8,7 @@ Every upstream dataset used in this repository must be Public Domain or CC0 and 
 - **License:** Public Domain. Natural Earth's terms of use state: "All versions of Natural Earth raster + vector map data found on this website are in the public domain. You may use the maps in any manner, including modifying the content and design, electronic dissemination, and offline use. Attribution is not required." (<https://www.naturalearthdata.com/about/terms-of-use/>)
 - **Version:** 5.1.2, fetched as GeoJSON from the official `nvkelso/natural-earth-vector` repository (maintained by Natural Earth's author), tag `v5.1.2`.
 - **Fetched by:** `npm run fetch:physical` (`scripts/fetch-physical.ts`)
-- **Processing:** Clipped to the Biblical-world bounding box (west 10°E, south 22°N, east 55°E, north 46°N) with `mapshaper`. Properties were reduced to `id`, `name` and `source`. Coordinates were rounded to 4 decimals. `data/physical/provenance.json` is the machine-readable form of this table.
+- **Processing:** Clipped to the Biblical-world bounding box (west 6°E, south 22°N, east 56°E, north 46°N) with `mapshaper`. Properties were reduced to `id`, `name` and `source`. Coordinates were rounded to 4 decimals. `data/physical/provenance.json` is the machine-readable form of this table.
 
 | Output file | Natural Earth file | Download URL | SHA-256 (raw download) |
 | --- | --- | --- | --- |

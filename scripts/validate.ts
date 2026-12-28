@@ -265,6 +265,14 @@ async function checkMapRefsAndI18n(): Promise<void> {
       if (!(cfg.id in en.maps)) {
         fail(`i18n/en.json: missing maps.${cfg.id} title`);
       }
+      for (const layer of cfg.layers) {
+        if (layer.id === "water_bg" || layer.future) continue;
+        const key = `layer_${layer.id}`;
+        if (!(key in en.ui)) fail(`i18n/en.json: missing ui.${key} used by ${cfg.id}`);
+      }
+      for (const item of cfg.legendItems ?? []) {
+        if (!(item.key in en.ui)) fail(`i18n/en.json: missing ui.${item.key} used by ${cfg.id} legendItems`);
+      }
     }
   }
 }

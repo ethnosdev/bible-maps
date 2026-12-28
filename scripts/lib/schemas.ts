@@ -15,6 +15,7 @@ const LayerFilter = z
     categories: z.array(z.string()).optional(),
     minImportance: z.number().int().optional(),
     maxImportance: z.number().int().optional(),
+    includeIds: z.array(z.string()).optional(),
     excludeIds: z.array(z.string()).optional(),
   })
   .strict();
@@ -28,6 +29,31 @@ const LabelOverride = z
     twoLine: z.boolean().optional(),
   })
   .strict();
+
+export const LayerRole = z.enum(["regions", "empire", "route"]);
+export type LayerRole = z.infer<typeof LayerRole>;
+
+export const LegendItem = z
+  .object({
+    key: z.string(),
+    symbol: z.enum([
+      "city",
+      "town",
+      "site",
+      "mountain",
+      "uncertain",
+      "river",
+      "road",
+      "road_uncertain",
+      "region_border",
+      "route",
+      "empire",
+    ]),
+    group: z.string().optional(),
+    direction: z.enum(["forward", "backward", "both"]).optional(),
+  })
+  .strict();
+export type LegendItem = z.infer<typeof LegendItem>;
 
 export const MapConfig = z
   .object({
@@ -58,14 +84,30 @@ export const MapConfig = z
       z.object({
         id: z.string(),
         type: z.enum(["background", "polygon", "line", "point", "label"]),
+        role: LayerRole.optional(),
         source: z.string().nullable().optional(),
         filter: LayerFilter.optional(),
         transform: z.enum(["innerlines"]).optional(),
         clipToLand: z.boolean().optional(),
+        smooth: z.boolean().optional(),
+        snapToPlaces: z.boolean().optional(),
+        noInnerBorders: z.boolean().optional(),
         defaultVisible: z.boolean(),
         future: z.boolean().optional(),
       }),
     ),
+    qc: z
+      .object({
+        requireFullRegionCoverage: z.boolean().default(true),
+        checkRegionOverlaps: z.boolean().default(true),
+        checkRegionLabelContainment: z.boolean().default(true),
+        regionLabelAllowOffshoreIds: z.array(z.string()).default([]),
+        checkOffshoreRiverEnds: z.boolean().default(true),
+        clipRiversToLand: z.boolean().default(false),
+      })
+      .strict()
+      .optional(),
+    legendItems: z.array(LegendItem).optional(),
     defaultVariants: z.record(z.string(), z.string()).default({}),
     labelOverrides: z.record(z.string(), LabelOverride).default({}),
     furniture: z.object({
@@ -115,6 +157,18 @@ export const Theme = z
       strokeDash: z.string(),
     }),
     routeColors: z.record(z.string(), z.string()).optional(),
+    routeDashes: z.record(z.string(), z.string()).optional(),
+    empireColors: z
+      .record(
+        z.string(),
+        z.object({
+          fill: z.string(),
+          stroke: z.string(),
+          opacity: z.number().min(0).max(1),
+          dash: z.string().optional(),
+        }),
+      )
+      .optional(),
     modernBorders: Stroke.extend({ dash: z.string() }),
     roads: Stroke.extend({
       dash: z.string().nullable(),
@@ -276,18 +330,26 @@ export const Bundle = z
         )
         .optional(),
     }),
+    legendItems: z.array(LegendItem).optional(),
     layers: z.array(
       z.discriminatedUnion("kind", [
         z.object({ id: z.string(), kind: z.literal("background"), defaultVisible: z.boolean() }),
         z.object({
           id: z.string(),
           kind: z.literal("polygon"),
+          role: LayerRole.optional(),
           defaultVisible: z.boolean(),
           future: z.boolean().optional(),
           innerBorders: z.string().optional(),
           features: z.array(PolygonFeature),
         }),
-        z.object({ id: z.string(), kind: z.literal("line"), defaultVisible: z.boolean(), features: z.array(LineFeature) }),
+        z.object({
+          id: z.string(),
+          kind: z.literal("line"),
+          role: LayerRole.optional(),
+          defaultVisible: z.boolean(),
+          features: z.array(LineFeature),
+        }),
         z.object({ id: z.string(), kind: z.literal("point"), defaultVisible: z.boolean(), features: z.array(PointFeature) }),
         z.object({ id: z.string(), kind: z.literal("label"), defaultVisible: z.boolean(), features: z.array(LabelFeature) }),
       ]),

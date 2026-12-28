@@ -242,30 +242,48 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           [wl.width * 1.8, wl.opacity * 0.55],
           [wl.width * 0.9, wl.opacity],
         ];
+        rows.push(`<defs>`);
+        layer.features.forEach((f, idx) => {
+          rows.push(`<path id="land-geom-${idx}" d="${f.d}"/>`);
+        });
+        rows.push(`</defs>`);
         for (const [sw, op] of steps) {
-          for (const f of layer.features) {
+          layer.features.forEach((_f, idx) => {
             rows.push(
-              `<path d="${f.d}" fill="none" stroke="${wl.stroke}" stroke-width="${r1(sw)}" stroke-opacity="${Number(op.toFixed(2))}" stroke-linejoin="round"/>`,
+              `<use href="#land-geom-${idx}" fill="none" stroke="${wl.stroke}" stroke-width="${r1(sw)}" stroke-opacity="${Number(op.toFixed(2))}" stroke-linejoin="round"/>`,
             );
-          }
+          });
         }
       }
-      for (const f of layer.features) {
+      layer.features.forEach((f, idx) => {
         if (layer.id === "land") {
-          rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="${theme.land.fill}" stroke="${theme.land.stroke}" stroke-width="${theme.land.strokeWidth}" stroke-linejoin="round"/>`);
+          if (theme.waterline) {
+            rows.push(`<use data-id="${esc(f.id)}" href="#land-geom-${idx}" fill="${theme.land.fill}" stroke="${theme.land.stroke}" stroke-width="${theme.land.strokeWidth}" stroke-linejoin="round"/>`);
+          } else {
+            rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="${theme.land.fill}" stroke="${theme.land.stroke}" stroke-width="${theme.land.strokeWidth}" stroke-linejoin="round"/>`);
+          }
         } else if (layer.id === "water") {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="${theme.lakes.fill}" stroke="${theme.lakes.stroke}" stroke-width="${theme.lakes.strokeWidth}" stroke-linejoin="round"/>`);
-        } else if (layer.id === "regions") {
+        } else if (layer.id === "regions" || layer.role === "regions") {
           const r = theme.regions;
-          const idx = (f.fillIndex ?? 0) % r.fills.length;
+          const fillIdx = (f.fillIndex ?? 0) % r.fills.length;
           rows.push(
-            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${r.fills[idx]}" fill-opacity="${r.opacity}" stroke="none"/>`,
+            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${r.fills[fillIdx]}" fill-opacity="${r.opacity}" stroke="none"/>`,
+          );
+        } else if (layer.role === "empire") {
+          const emp = theme.empireColors?.[layer.id];
+          const fill = emp?.fill ?? theme.regions.fills[(f.fillIndex ?? 0) % theme.regions.fills.length];
+          const op = emp?.opacity ?? theme.regions.opacity;
+          const stroke = emp?.stroke ?? theme.regions.stroke ?? "#555";
+          const dash = emp?.dash ? ` stroke-dasharray="${emp.dash}"` : "";
+          rows.push(
+            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"${dash}/>`,
           );
         } else {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
         }
-      }
-      if (layer.id === "regions" && theme.regions.stroke && layer.innerBorders) {
+      });
+      if ((layer.id === "regions" || layer.role === "regions") && theme.regions.stroke && layer.innerBorders) {
         rows.push(
           `<path data-id="region-inner-borders" d="${layer.innerBorders}" fill="none" stroke="${theme.regions.stroke}" stroke-width="${theme.regions.strokeWidth}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round" stroke-linejoin="round"/>`,
         );
@@ -314,14 +332,28 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           } else if (layer.id === "modern_borders") {
             const b = theme.modernBorders;
             rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${b.stroke}" stroke-width="${b.strokeWidth}" stroke-dasharray="${b.dash}" stroke-linejoin="round"/>`);
-          } else if (layer.id === "roads" || layer.id === "routes" || (f.group && theme.routeColors?.[f.group])) {
+          } else if (
+            layer.id === "roads" ||
+            layer.id === "routes" ||
+            layer.role === "route" ||
+            (f.group && theme.routeColors?.[f.group])
+          ) {
             const ro = theme.roads;
-            const dash = isUncertain(f.confidence) || f.confidence === "disputed" ? ro.uncertainDash : ro.dash;
-            const stroke =
-              layer.id === "routes" || (f.group && theme.routeColors?.[f.group])
-                ? (theme.routeColors?.[f.group ?? ""] ?? ro.stroke)
-                : ro.stroke;
-            const sw = layer.id === "routes" ? Math.max(ro.strokeWidth, 2) : ro.strokeWidth;
+            const isRoute =
+              layer.id === "routes" ||
+              layer.role === "route" ||
+              Boolean(f.group && theme.routeColors?.[f.group]);
+            const routeKey = f.group ?? layer.id;
+            const stroke = isRoute ? (theme.routeColors?.[routeKey] ?? ro.stroke) : ro.stroke;
+            const sw = isRoute ? Math.max(ro.strokeWidth, 2) : ro.strokeWidth;
+            let dash: string | null;
+            if (isUncertain(f.confidence) || f.confidence === "disputed") {
+              dash = ro.uncertainDash;
+            } else if (isRoute && theme.routeDashes && routeKey in theme.routeDashes) {
+              dash = theme.routeDashes[routeKey] || null;
+            } else {
+              dash = ro.dash;
+            }
             rows.push(
               `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`,
             );
@@ -470,44 +502,96 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     // legend
     const lg = f.legend;
     const roadDash = theme.roads.dash ? ` stroke-dasharray="${theme.roads.dash}"` : "";
-    const items: { key: string; sym: (cx: number, cy: number) => string }[] = [
-      { key: "legend_city", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["1"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>` },
-      { key: "legend_town", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["3"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>` },
-      {
-        key: "legend_site",
-        sym: (cx, cy) => {
-          const h = ty.marker["3"] * 1.15;
-          return `<path d="M${r1(cx)},${r1(cy - h)} L${r1(cx + h)},${r1(cy)} L${r1(cx)},${r1(cy + h)} L${r1(cx - h)},${r1(cy)} Z" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
-        },
-      },
-      { key: "legend_mountain", sym: (cx, cy) => `<path d="M${cx},${cy - 7} L${cx + 7},${cy + 4} L${cx - 7},${cy + 4} Z" fill="${theme.mountain.fill}" stroke="${theme.mountain.stroke}" stroke-width="1.2" stroke-linejoin="round"/>` },
-      { key: "legend_uncertain", sym: (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${ty.marker["2"]}" fill="${theme.marker.hollowFill}" stroke="${theme.marker.hollowStroke}" stroke-width="1.8"/>` },
-      {
-        key: "legend_river",
-        sym: (cx, cy) =>
-          `<path d="M${cx - 14},${cy} Q${cx - 5},${cy - 3} ${cx},${cy} T${cx + 14},${cy}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${theme.rivers.strokeWidth}" stroke-linecap="round"/>`,
-      },
-      {
-        key: "legend_road",
-        sym: (cx, cy) =>
-          theme.roads.casing && theme.roads.casingWidth
-            ? `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.casing}" stroke-width="${theme.roads.casingWidth}" stroke-linecap="round"/>` +
-              `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`
-            : `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`,
-      },
-      {
-        key: "legend_road_uncertain",
-        sym: (cx, cy) =>
-          `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.casing ?? theme.roads.stroke}" stroke-width="${theme.roads.casing ? Math.max(1.1, theme.roads.strokeWidth + 0.3) : theme.roads.strokeWidth}" stroke-linecap="round" stroke-dasharray="${theme.roads.uncertainDash}"/>`,
-      },
+    const drawLegendSym = (
+      symbol: string,
+      group?: string,
+      direction?: "forward" | "backward" | "both",
+    ): ((cx: number, cy: number) => string) => {
+      switch (symbol) {
+        case "city":
+          return (cx, cy) =>
+            `<circle cx="${cx}" cy="${cy}" r="${ty.marker["1"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
+        case "town":
+          return (cx, cy) =>
+            `<circle cx="${cx}" cy="${cy}" r="${ty.marker["3"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
+        case "site":
+          return (cx, cy) => {
+            const h = ty.marker["3"] * 1.15;
+            return `<path d="M${r1(cx)},${r1(cy - h)} L${r1(cx + h)},${r1(cy)} L${r1(cx)},${r1(cy + h)} L${r1(cx - h)},${r1(cy)} Z" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
+          };
+        case "mountain":
+          return (cx, cy) =>
+            `<path d="M${cx},${cy - 7} L${cx + 7},${cy + 4} L${cx - 7},${cy + 4} Z" fill="${theme.mountain.fill}" stroke="${theme.mountain.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
+        case "uncertain":
+          return (cx, cy) =>
+            `<circle cx="${cx}" cy="${cy}" r="${ty.marker["2"]}" fill="${theme.marker.hollowFill}" stroke="${theme.marker.hollowStroke}" stroke-width="1.8"/>`;
+        case "river":
+          return (cx, cy) =>
+            `<path d="M${cx - 14},${cy} Q${cx - 5},${cy - 3} ${cx},${cy} T${cx + 14},${cy}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${theme.rivers.strokeWidth}" stroke-linecap="round"/>`;
+        case "road":
+          return (cx, cy) =>
+            theme.roads.casing && theme.roads.casingWidth
+              ? `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.casing}" stroke-width="${theme.roads.casingWidth}" stroke-linecap="round"/>` +
+                `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`
+              : `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`;
+        case "road_uncertain":
+          return (cx, cy) =>
+            `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.casing ?? theme.roads.stroke}" stroke-width="${theme.roads.casing ? Math.max(1.1, theme.roads.strokeWidth + 0.3) : theme.roads.strokeWidth}" stroke-linecap="round" stroke-dasharray="${theme.roads.uncertainDash}"/>`;
+        case "region_border":
+          return (cx, cy) =>
+            `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" fill="none" stroke="${theme.regions.stroke ?? "#7a7a7a"}" stroke-width="${theme.regions.strokeWidth || 0.7}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round"/>`;
+        case "route": {
+          const key = group ?? "";
+          const stroke = theme.routeColors?.[key] ?? theme.roads.stroke;
+          const sw = Math.max(theme.roads.strokeWidth, 2);
+          const dashVal = theme.routeDashes && key in theme.routeDashes ? theme.routeDashes[key] : "";
+          const dashAttr = dashVal ? ` stroke-dasharray="${dashVal}"` : "";
+          return (cx, cy) => {
+            const line = `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"${dashAttr}/>`;
+            if (!direction) return line;
+            const arrow =
+              direction === "backward"
+                ? `<path d="M${cx + 2},${cy - 3} L${cx - 3},${cy} L${cx + 2},${cy + 3}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`
+                : `<path d="M${cx - 2},${cy - 3} L${cx + 3},${cy} L${cx - 2},${cy + 3}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+            return line + arrow;
+          };
+        }
+        case "empire": {
+          const emp = theme.empireColors?.[group ?? ""];
+          const fill = emp?.fill ?? theme.regions.fills[0];
+          const op = emp?.opacity ?? theme.regions.opacity;
+          const stroke = emp?.stroke ?? theme.regions.stroke ?? "#555";
+          const dashAttr = emp?.dash ? ` stroke-dasharray="${emp.dash}"` : "";
+          return (cx, cy) =>
+            `<rect x="${cx - 12}" y="${cy - 5}" width="24" height="10" rx="1.5" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="1.3"${dashAttr}/>`;
+        }
+        default:
+          return (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="3" fill="${theme.marker.fill}"/>`;
+      }
+    };
+    const defaultLegendDefs: { key: string; symbol: string; group?: string; direction?: "forward" | "backward" | "both" }[] = [
+      { key: "legend_city", symbol: "city" },
+      { key: "legend_town", symbol: "town" },
+      { key: "legend_site", symbol: "site" },
+      { key: "legend_mountain", symbol: "mountain" },
+      { key: "legend_uncertain", symbol: "uncertain" },
+      { key: "legend_river", symbol: "river" },
+      { key: "legend_road", symbol: "road" },
+      { key: "legend_road_uncertain", symbol: "road_uncertain" },
     ];
-    if (theme.regions.stroke) {
-      items.push({
-        key: "legend_region_border",
-        sym: (cx, cy) =>
-          `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" fill="none" stroke="${theme.regions.stroke}" stroke-width="${theme.regions.strokeWidth}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round"/>`,
-      });
+    const legendDefs = bundle.legendItems?.length ? [...bundle.legendItems] : defaultLegendDefs;
+    const hasInnerBorders = bundle.layers.some((l) => l.kind === "polygon" && Boolean(l.innerBorders));
+    if (
+      theme.regions.stroke &&
+      hasInnerBorders &&
+      !legendDefs.some((d) => d.symbol === "region_border")
+    ) {
+      legendDefs.push({ key: "legend_region_border", symbol: "region_border" });
     }
+    const items = legendDefs.map((d) => ({
+      key: d.key,
+      sym: drawLegendSym(d.symbol, d.group, d.direction),
+    }));
     const lgRowPitch = 18;
     const lgHeight = 52 + items.length * lgRowPitch;
     const lgY = lg.y + lg.height - lgHeight;

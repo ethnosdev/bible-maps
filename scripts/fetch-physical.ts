@@ -25,7 +25,7 @@ const NE_VERSION = "v5.1.2";
 const NE_BASE = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson`;
 
 /** Biblical-world bounding box: west, south, east, north. */
-const BBOX: [number, number, number, number] = [10, 22, 55, 46];
+const BBOX: [number, number, number, number] = [6, 22, 56, 46];
 
 const SOURCE_TAG = "natural-earth-10m";
 

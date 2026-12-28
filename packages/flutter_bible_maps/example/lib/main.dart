@@ -169,7 +169,7 @@ class _MapViewerPageState extends State<MapViewerPage> {
               value: _mapId,
               underline: const SizedBox.shrink(),
               items: _mapIds
-                  .map((id) => DropdownMenuItem(value: id, child: Text(id)))
+                  .map((id) => DropdownMenuItem(value: id, child: Text(tr.mapTitle(id))))
                   .toList(),
               onChanged: (v) {
                 if (v != null) _selectMap(v);

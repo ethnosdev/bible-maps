@@ -1,0 +1,237 @@
+{
+  "id": "pauls-journeys",
+  "era": "pauls-journeys",
+  "viewport": {
+    "width": 1250,
+    "height": 800
+  },
+  "bounds": {
+    "west": 10.6,
+    "east": 38.2,
+    "south": 30.6,
+    "north": 43.6
+  },
+  "projection": {
+    "type": "conicConformal",
+    "parallels": [34, 41],
+    "rotate": [-24.4, 0]
+  },
+  "simplification": {
+    "coastline_percent": 20,
+    "rivers_percent": 20,
+    "lakes_percent": 25,
+    "borders_percent": 20,
+    "smooth_coastline": false
+  },
+  "typography": {
+    "place": {
+      "1": 13,
+      "2": 11.5,
+      "3": 10.5
+    },
+    "region": 12.5,
+    "water": 13,
+    "marker": {
+      "1": 4.5,
+      "2": 3.5,
+      "3": 2.5
+    }
+  },
+  "qc": {
+    "requireFullRegionCoverage": false,
+    "checkRegionOverlaps": true,
+    "checkRegionLabelContainment": true,
+    "regionLabelAllowOffshoreIds": ["cyprus"],
+    "checkOffshoreRiverEnds": true,
+    "clipRiversToLand": true
+  },
+  "legendItems": [
+    { "key": "legend_city", "symbol": "city" },
+    { "key": "legend_town", "symbol": "town" },
+    { "key": "legend_site", "symbol": "site" },
+    { "key": "legend_river", "symbol": "river" },
+    { "key": "legend_journey_1", "symbol": "route", "group": "journey_1", "direction": "forward" },
+    { "key": "legend_journey_2", "symbol": "route", "group": "journey_2", "direction": "forward" },
+    { "key": "legend_journey_3", "symbol": "route", "group": "journey_3", "direction": "forward" },
+    { "key": "legend_voyage_rome", "symbol": "route", "group": "voyage_rome", "direction": "forward" }
+  ],
+  "layers": [
+    { "id": "water_bg", "type": "background", "defaultVisible": true },
+    { "id": "land", "type": "polygon", "source": "physical/land-10m.geojson", "defaultVisible": true },
+    { "id": "terrain", "type": "polygon", "source": null, "defaultVisible": false, "future": true },
+    { "id": "regions", "type": "polygon", "role": "regions", "source": "eras/pauls-journeys/provinces.geojson", "clipToLand": true, "defaultVisible": true },
+    {
+      "id": "rivers",
+      "type": "line",
+      "source": "physical/rivers-10m.geojson",
+      "filter": {
+        "includeIds": [
+          "river_tiber",
+          "river_danube",
+          "river_maritsa",
+          "river_haliacmon",
+          "river_sakarya",
+          "river_kiz_lirmak",
+          "river_byk_menderes",
+          "river_ceyhan",
+          "river_firat",
+          "river_al_furat",
+          "river_jordan",
+          "river_rosetta_branch",
+          "river_damietta_branch"
+        ]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "water",
+      "type": "polygon",
+      "source": "physical/lakes-ancient.geojson",
+      "filter": {
+        "includeIds": ["lake_tuz", "lake_beysehir", "lake_egirdir", "lake_dead_sea", "lake_sea_of_galilee"]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "modern_borders",
+      "type": "line",
+      "source": "physical/modern-borders.geojson",
+      "transform": "innerlines",
+      "defaultVisible": false
+    },
+    {
+      "id": "journey_1",
+      "type": "line",
+      "role": "route",
+      "source": "eras/pauls-journeys/journey-1.geojson",
+      "smooth": true,
+      "snapToPlaces": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "journey_2",
+      "type": "line",
+      "role": "route",
+      "source": "eras/pauls-journeys/journey-2.geojson",
+      "smooth": true,
+      "snapToPlaces": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "journey_3",
+      "type": "line",
+      "role": "route",
+      "source": "eras/pauls-journeys/journey-3.geojson",
+      "smooth": true,
+      "snapToPlaces": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "voyage_rome",
+      "type": "line",
+      "role": "route",
+      "source": "eras/pauls-journeys/voyage-rome.geojson",
+      "smooth": true,
+      "snapToPlaces": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "region_labels",
+      "type": "label",
+      "source": "places.geojson",
+      "filter": { "categories": ["region_label"] },
+      "defaultVisible": true
+    },
+    {
+      "id": "water_labels",
+      "type": "label",
+      "source": "places.geojson",
+      "filter": { "categories": ["water_label"] },
+      "defaultVisible": true
+    },
+    {
+      "id": "minor_places",
+      "type": "point",
+      "source": "places.geojson",
+      "filter": { "categories": ["city", "town", "mountain", "site"], "minImportance": 3 },
+      "defaultVisible": true
+    },
+    {
+      "id": "major_places",
+      "type": "point",
+      "source": "places.geojson",
+      "filter": { "categories": ["city", "town", "mountain", "site"], "maxImportance": 2 },
+      "defaultVisible": true
+    }
+  ],
+  "defaultVariants": {},
+  "labelOverrides": {
+    "mediterranean_sea": { "anchor": "center", "dx": -320, "dy": -20 },
+    "aegean_sea": { "anchor": "center", "dx": -14, "dy": 10, "twoLine": true },
+    "adriatic_sea": { "anchor": "center", "dx": 4, "dy": 4, "rotation": 38 },
+    "ionian_sea": { "anchor": "center", "dx": 0, "dy": 0, "twoLine": true },
+    "black_sea": { "anchor": "center", "dx": 16, "dy": -18 },
+    "italia": { "anchor": "center", "dx": -2, "dy": -16, "rotation": 40 },
+    "illyricum": { "anchor": "center", "dx": 28, "dy": 8, "rotation": 24 },
+    "macedonia": { "anchor": "center", "dx": 18, "dy": -22 },
+    "thracia": { "anchor": "center", "dx": 0, "dy": -8 },
+    "achaia": { "anchor": "center", "dx": -12, "dy": 6 },
+    "asia_province": { "anchor": "center", "dx": 12, "dy": -6 },
+    "bithynia_pontus": { "anchor": "center", "dx": -2, "dy": 2 },
+    "galatia": { "anchor": "center", "dx": 8, "dy": 6 },
+    "cappadocia": { "anchor": "center", "dx": 10, "dy": 0 },
+    "cilicia": { "anchor": "center", "dx": -8, "dy": -10, "rotation": -12 },
+    "cyprus": { "anchor": "center", "dx": 14, "dy": 36 },
+    "creta": { "anchor": "center", "dx": 0, "dy": -2 },
+    "syria": { "anchor": "center", "dx": 36, "dy": -90 },
+    "judea": { "anchor": "center", "dx": 26, "dy": 30 },
+    "aegyptus": { "anchor": "center", "dx": -40, "dy": -32 },
+    "cyrenaica": { "anchor": "center", "dx": 8, "dy": -8 },
+    "rome": { "anchor": "right", "dx": -8, "dy": 4 },
+    "puteoli": { "anchor": "left", "dx": 7, "dy": 4 },
+    "rhegium": { "anchor": "left", "dx": 6, "dy": 4 },
+    "syracuse": { "anchor": "left", "dx": 7, "dy": 4 },
+    "malta": { "anchor": "left", "dx": 7, "dy": 4 },
+    "philippi": { "anchor": "left", "dx": 8, "dy": -6 },
+    "thessalonica": { "anchor": "center", "dx": -6, "dy": -12 },
+    "berea": { "anchor": "right", "dx": -7, "dy": 6 },
+    "athens": { "anchor": "left", "dx": 8, "dy": 4 },
+    "corinth": { "anchor": "right", "dx": -8, "dy": 5 },
+    "troas": { "anchor": "right", "dx": -8, "dy": 3 },
+    "mitylene": { "anchor": "right", "dx": -7, "dy": 3 },
+    "pergamum": { "anchor": "left", "dx": 7, "dy": -4 },
+    "smyrna": { "anchor": "right", "dx": -8, "dy": 4 },
+    "sardis": { "anchor": "left", "dx": 6, "dy": 4 },
+    "ephesus": { "anchor": "right", "dx": -8, "dy": 2 },
+    "miletus": { "anchor": "right", "dx": -8, "dy": 7 },
+    "colossae": { "anchor": "left", "dx": 7, "dy": 4 },
+    "rhodes": { "anchor": "right", "dx": -8, "dy": 6 },
+    "patara": { "anchor": "center", "dx": -4, "dy": -10 },
+    "myra": { "anchor": "left", "dx": 7, "dy": 9 },
+    "perga": { "anchor": "left", "dx": 7, "dy": -6 },
+    "pisidian_antioch": { "anchor": "right", "dx": -8, "dy": -2, "twoLine": true },
+    "iconium": { "anchor": "left", "dx": 8, "dy": -5 },
+    "lystra": { "anchor": "right", "dx": -7, "dy": 6 },
+    "derbe": { "anchor": "left", "dx": 7, "dy": -6 },
+    "tarsus": { "anchor": "left", "dx": 8, "dy": -4 },
+    "syrian_antioch": { "anchor": "left", "dx": 8, "dy": 4, "twoLine": true },
+    "salamis": { "anchor": "left", "dx": 7, "dy": 3 },
+    "paphos": { "anchor": "right", "dx": -7, "dy": 4 },
+    "fair_havens": { "anchor": "center", "dx": 0, "dy": 16 },
+    "sidon": { "anchor": "right", "dx": -7, "dy": -2 },
+    "tyre": { "anchor": "right", "dx": -7, "dy": 6 },
+    "damascus": { "anchor": "left", "dx": 8, "dy": 4 },
+    "caesarea": { "anchor": "right", "dx": -8, "dy": 4 },
+    "jerusalem": { "anchor": "right", "dx": -8, "dy": 5 },
+    "alexandria": { "anchor": "left", "dx": 8, "dy": 4 },
+    "samothrace": { "anchor": "left", "dx": 6, "dy": 4 },
+    "nicopolis": { "anchor": "right", "dx": -7, "dy": 4 },
+    "ancyra": { "anchor": "left", "dx": 7, "dy": -4 }
+  },
+  "furniture": {
+    "title": { "x": 38, "y": 54 },
+    "northArrow": { "x": 1188, "y": 86 },
+    "scaleBar": { "x": 332, "y": 730, "kmChoices": [100, 200, 300, 400, 500] },
+    "legend": { "x": 36, "y": 554, "width": 270, "height": 214 }
+  }
+}

@@ -200,3 +200,52 @@ test("Phase 1.10: print-bw legend clears NABATEA in all languages, uses dotted r
   assert.ok(tabor.label.y < nain.label.y, "Mount Tabor label must sit above Nain label, attached to its mountain triangle");
   assert.equal(hula.label.anchor, "left", "Lake Hula label should sit east of Lake Hula, clear of Via Maris");
 });
+
+test("Phase 2.1: pauls-journeys renders 4 toggleable directional routes, distinct B&W routeDashes, and dynamic legend across all 4 languages", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/pauls-journeys.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const es = I18n.parse(loadJson("i18n/es.json"));
+  const he = I18n.parse(loadJson("i18n/he.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  assert.equal(bundle.viewport.width, 1250);
+  assert.equal(bundle.viewport.height, 800);
+  assert.ok(bundle.legendItems && bundle.legendItems.length === 8);
+  assert.ok(bundle.furniture.scaleBar.km.value >= 200, "wide map scale bar should use >= 200 km");
+  assert.ok(bundle.furniture.scaleBar.mi.value >= 100, "wide map scale bar should use >= 100 mi");
+
+  for (const id of ["journey_1", "journey_2", "journey_3", "voyage_rome"]) {
+    const layer = bundle.layers.find((l) => l.id === id);
+    assert.ok(layer && layer.kind === "line" && layer.role === "route", `missing route layer ${id}`);
+  }
+
+  const colorEn = renderSvg(bundle, en, printColor);
+  assert.ok(colorEn.includes('id="layer-journey_1"'));
+  assert.ok(colorEn.includes('id="layer-voyage_rome"'));
+  assert.ok(colorEn.includes('stroke="#a83318"'), "journey_1 should use print-color red");
+  assert.ok(colorEn.includes('stroke="#1d5c85"'), "journey_2 should use print-color blue");
+  assert.ok(colorEn.includes('stroke="#2d6a36"'), "journey_3 should use print-color green");
+  assert.ok(colorEn.includes('stroke="#68337a"'), "voyage_rome should use print-color purple");
+  assert.ok(colorEn.includes(">First Journey (Acts 13–14)</text>"));
+  assert.ok(!colorEn.includes(">Ancient road</text>"), "pauls-journeys legend must not include Ancient road");
+
+  const bwEn = renderSvg(bundle, en, printBw);
+  assert.ok(bwEn.includes('stroke-dasharray="8 4"'), "print-bw journey_2 must use long dash");
+  assert.ok(bwEn.includes('stroke-dasharray="2.5 3"'), "print-bw journey_3 must use short dash");
+  assert.ok(bwEn.includes('stroke-dasharray="8 3 1.5 3"'), "print-bw voyage_rome must use dash-dot");
+
+  for (const tr of [en, es, he, ar]) {
+    const svg = renderSvg(bundle, tr, printBw, {}, en);
+    const lgMatch = svg.match(/<g id="legend"><rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/);
+    assert.ok(lgMatch, `${tr._meta.lang}: missing legend rect`);
+    assert.equal(Number(lgMatch[2]), 214, `${tr._meta.lang}: 9-row print-bw legend height should be 214`);
+  }
+
+  // Verify individual journey layer toggling works cleanly
+  const onlyJ1 = new Set(bundle.layers.filter((l) => l.defaultVisible && !["journey_2", "journey_3", "voyage_rome"].includes(l.id)).map((l) => l.id));
+  const svgJ1 = renderSvg(bundle, en, printColor, { visibleLayers: onlyJ1 });
+  assert.ok(svgJ1.includes('id="layer-journey_1"'));
+  assert.ok(!svgJ1.includes('id="layer-journey_2"'));
+});

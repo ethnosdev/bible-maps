@@ -328,7 +328,8 @@ async function buildMap(cfgPath: string): Promise<void> {
     edge(0, t * H);
     edge(W, t * H);
   }
-  const clipBox = [vw - CLIP_PAD_DEG, vs - CLIP_PAD_DEG, ve + CLIP_PAD_DEG, vn + CLIP_PAD_DEG];
+  const clipPad = Math.max(CLIP_PAD_DEG, Math.max(ve - vw, vn - vs) * 0.04);
+  const clipBox = [vw - clipPad, vs - clipPad, ve + clipPad, vn + clipPad];
 
   /* scale */
   const [cx, cy] = [W / 2, H / 2];
@@ -398,11 +399,28 @@ async function buildMap(cfgPath: string): Promise<void> {
 
   /* label placement */
   const fur = cfg.furniture;
-  const MAX_LEGEND_HEIGHT = 52 + 9 * 18; // worst-case 9-row print-bw legend (214px)
+  const hasRegionsWithBorders = cfg.layers.some(
+    (l) => (l.id === "regions" || l.role === "regions") && !l.noInnerBorders,
+  );
+  const maxLegendRows = cfg.legendItems
+    ? cfg.legendItems.length +
+      (hasRegionsWithBorders && !cfg.legendItems.some((i) => i.symbol === "region_border") ? 1 : 0)
+    : 9;
+  const MAX_LEGEND_HEIGHT = 52 + maxLegendRows * 18;
   const legendBottom = fur.legend.y + fur.legend.height;
   const legendTop = Math.min(fur.legend.y, legendBottom - MAX_LEGEND_HEIGHT);
+  const titleWidths = [...i18n.values()].map((t) => {
+    const s = t.maps[cfg.id]?.title ?? cfg.id;
+    return Math.round(Math.max(220, Math.min(W - 150, [...s].length * (t._meta.dir === "rtl" ? 10.5 : 11.6) + 36)));
+  });
+  const titleBoxW = titleWidths.length ? Math.max(...titleWidths) : 450;
   const fixedBoxes: Box[] = [
-    { x0: Math.min(fur.title.x - 6, 34), y0: Math.min(fur.title.y - 32, 34), x1: Math.max(fur.title.x + 450, 484), y1: Math.max(fur.title.y + 10, 78) },
+    {
+      x0: Math.min(fur.title.x - 6, 34),
+      y0: Math.min(fur.title.y - 32, 34),
+      x1: Math.max(fur.title.x + titleBoxW, 34 + titleBoxW),
+      y1: Math.max(fur.title.y + 10, 78),
+    },
     { x0: fur.northArrow.x - 30, y0: fur.northArrow.y - 40, x1: fur.northArrow.x + 30, y1: fur.northArrow.y + 40 },
     { x0: fur.scaleBar.x - 8, y0: fur.scaleBar.y - 26, x1: fur.scaleBar.x + 260, y1: fur.scaleBar.y + 36 },
     { x0: fur.legend.x, y0: legendTop, x1: fur.legend.x + fur.legend.width, y1: legendBottom },
@@ -446,6 +464,22 @@ async function buildMap(cfgPath: string): Promise<void> {
       for (let i = 1; i < line.length; i++) roadSegs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
     }
   }
+  const routeSegs: Seg[] = [];
+  for (const routeLayer of cfg.layers.filter((l) => l.type === "line" && (l.role === "route" || l.id === "routes") && l.source)) {
+    for (const f of (await loadSource(routeLayer.source!)).features) {
+      const pushRoute = (rawLine: Pos[]) => {
+        const { pts, pinned } = routeLayer.snapToPlaces
+          ? snapLineToPlaces(rawLine, placeSnapCoords)
+          : { pts: rawLine, pinned: new Set<number>() };
+        const line = routeLayer.smooth ? smoothLine(pts.map(project), pinned) : pts.map(project);
+        for (let i = 1; i < line.length; i++) {
+          routeSegs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
+        }
+      };
+      if (f.geometry.type === "LineString") pushRoute(f.geometry.coordinates as Pos[]);
+      else if (f.geometry.type === "MultiLineString") (f.geometry.coordinates as Pos[][]).forEach(pushRoute);
+    }
+  }
   // Coastline and lake shore segments (skipping outer clip-box edges outside [2, W-2] x [2, H-2]).
   const inInnerView = (x: number, y: number) => x >= 2 && x <= W - 2 && y >= 2 && y <= H - 2;
   const coastSegs: Seg[] = [];
@@ -462,27 +496,34 @@ async function buildMap(cfgPath: string): Promise<void> {
     }
   }
   // River segments (clipped & projected; cached in geoByLayer so layer assembly reuses them).
-  const filterByExcludeIds = (fc: Fc, excludeIds?: string[]): Fc => {
-    if (!excludeIds?.length) return fc;
-    const drop = new Set(excludeIds);
-    return {
-      ...fc,
-      features: fc.features.filter((f) => !drop.has(String(f.properties?.id ?? ""))),
-    };
+  const filterByIds = (fc: Fc, filter?: { includeIds?: string[]; excludeIds?: string[] }): Fc => {
+    let features = fc.features;
+    if (filter?.includeIds?.length) {
+      const keep = new Set(filter.includeIds);
+      features = features.filter((f) => keep.has(String(f.properties?.id ?? "")));
+    }
+    if (filter?.excludeIds?.length) {
+      const drop = new Set(filter.excludeIds);
+      features = features.filter((f) => !drop.has(String(f.properties?.id ?? "")));
+    }
+    return { ...fc, features };
   };
   const smoothRiver = (coords: Pos[]): Pos[] => smoothLine(coords.map(project), new Set(), 1);
   const riverSegs: Seg[] = [];
   const riversLayer = cfg.layers.find((l) => l.id === "rivers");
   if (riversLayer?.source) {
-    const riversFc = filterByExcludeIds(
+    let riversFc = filterByIds(
       await clipSimplify(
         await loadSource(riversLayer.source),
         clipBox,
         cfg.simplification.rivers_percent,
         { polygons: false },
       ),
-      riversLayer.filter?.excludeIds,
+      riversLayer.filter,
     );
+    if (cfg.qc?.clipRiversToLand && landFc.features.length > 0 && riversFc.features.length > 0) {
+      riversFc = await clipToLand(riversFc, landFc);
+    }
     geoByLayer.set("rivers", riversFc);
     const pushLine = (coords: Pos[]) => {
       const line = smoothRiver(coords);
@@ -494,6 +535,7 @@ async function buildMap(cfgPath: string): Promise<void> {
     }
   }
   const roadHits = (box: Box): number => countSegHits(roadSegs, box);
+  const routeHits = (box: Box): number => countSegHits(routeSegs, box);
   const riverHits = (box: Box): number => countSegHits(riverSegs, box);
   const coastHits = (box: Box): number => countSegHits(coastSegs, box);
   const markerHits = (box: Box, self?: PlaceItem): number => {
@@ -558,6 +600,7 @@ async function buildMap(cfgPath: string): Promise<void> {
           for (const pb of placedBoxes) if (overlaps(box, pb.box, 4)) score += 1000;
           if (outside(box)) score += 5000;
           score += roadHits(box) * (isRegion ? 140 : 60);
+          score += routeHits(box) * (isRegion ? 120 : 50);
           score += riverHits(box) * (isRegion ? 180 : 40);
           if (isRegion) score += coastHits(box) * 220;
           const wf = waterFraction(box);
@@ -685,6 +728,7 @@ async function buildMap(cfgPath: string): Promise<void> {
         coastHits(box) * 200 +
         riverHits(box) * 220 +
         roadHits(box) * 140 +
+        routeHits(box) * 120 +
         idx * 4;
       if (!best || score < best.score) best = { score, c, box, hits };
     });
@@ -778,14 +822,15 @@ async function buildMap(cfgPath: string): Promise<void> {
           innerlines: layer.transform === "innerlines",
           polygons: layer.type === "polygon",
         });
-        fc = filterByExcludeIds(fc, layer.filter?.excludeIds);
+        fc = filterByIds(fc, layer.filter);
         if (layer.clipToLand) fc = await clipToLand(fc, landFc);
         geoByLayer.set(layer.id, fc);
       } else {
-        fc = filterByExcludeIds(fc, layer.filter?.excludeIds);
+        fc = filterByIds(fc, layer.filter);
       }
       let innerBorders: string | undefined;
-      if (layer.id === "regions" && fc.features.length > 1) {
+      const isRegionsLayer = layer.id === "regions" || layer.role === "regions";
+      if (isRegionsLayer && !layer.noInnerBorders && fc.features.length > 1) {
         const ibOut = await ms(
           "-i in.json -innerlines -o out.json format=geojson precision=0.0001",
           { "in.json": JSON.stringify(fc) },
@@ -797,15 +842,21 @@ async function buildMap(cfgPath: string): Promise<void> {
         if (parts.length > 0) innerBorders = parts.join("");
       }
       const features: any[] = [];
+      const shouldSmooth = layer.id === "roads" || layer.smooth === true;
+      const shouldSnap = layer.id === "roads" || layer.snapToPlaces === true;
       fc.features.forEach((f, i) => {
         let d: string;
-        if (layer.id === "roads" && f.geometry.type === "LineString") {
-          const { pts, pinned } = snapLineToPlaces(f.geometry.coordinates as Pos[], placeSnapCoords);
+        if (shouldSmooth && f.geometry.type === "LineString") {
+          const { pts, pinned } = shouldSnap
+            ? snapLineToPlaces(f.geometry.coordinates as Pos[], placeSnapCoords)
+            : { pts: f.geometry.coordinates as Pos[], pinned: new Set<number>() };
           d = ringPath(smoothLine(pts.map(project), pinned), false);
-        } else if (layer.id === "roads" && f.geometry.type === "MultiLineString") {
+        } else if (shouldSmooth && f.geometry.type === "MultiLineString") {
           d = (f.geometry.coordinates as Pos[][])
             .map((seg) => {
-              const { pts, pinned } = snapLineToPlaces(seg, placeSnapCoords);
+              const { pts, pinned } = shouldSnap
+                ? snapLineToPlaces(seg, placeSnapCoords)
+                : { pts: seg, pinned: new Set<number>() };
               return ringPath(smoothLine(pts.map(project), pinned), false);
             })
             .join("");
@@ -833,6 +884,7 @@ async function buildMap(cfgPath: string): Promise<void> {
         features.push(base);
       });
       const layerObj: any = { id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, features };
+      if (layer.role) layerObj.role = layer.role;
       if (innerBorders) layerObj.innerBorders = innerBorders;
       bundleLayers.push(layerObj);
       continue;
@@ -861,6 +913,14 @@ async function buildMap(cfgPath: string): Promise<void> {
   }
 
   /* automated cartographic QC gates */
+  const qc = cfg.qc ?? {
+    requireFullRegionCoverage: true,
+    checkRegionOverlaps: true,
+    checkRegionLabelContainment: true,
+    regionLabelAllowOffshoreIds: [],
+    checkOffshoreRiverEnds: true,
+    clipRiversToLand: false,
+  };
   // 1) Compiled road-in-water check (3px intervals, skipping coastal markers within 2.5px)
   let roadWaterHits = 0;
   let firstRoadWater: string | undefined;
@@ -891,10 +951,16 @@ async function buildMap(cfgPath: string): Promise<void> {
   // 2) Offshore river-endpoint check
   let offshoreRiverEnds = 0;
   const clippedRivers = geoByLayer.get("rivers");
-  if (clippedRivers) {
+  if (qc.checkOffshoreRiverEnds && clippedRivers) {
+    const onOrAtShore = (x: number, y: number): boolean =>
+      landMask.contains(x, y) ||
+      landMask.contains(x + 1, y) ||
+      landMask.contains(x - 1, y) ||
+      landMask.contains(x, y + 1) ||
+      landMask.contains(x, y - 1);
     const checkEnd = (id: string, coord: Pos) => {
       const [x, y] = project(coord);
-      if (x > 4 && x < W - 4 && y > 4 && y < H - 4 && !landMask.contains(x, y)) {
+      if (x > 4 && x < W - 4 && y > 4 && y < H - 4 && !onOrAtShore(x, y)) {
         offshoreRiverEnds++;
         warnings.push(`offshore river endpoint for ${id} at (${r1(x)}, ${r1(y)})`);
       }
@@ -929,8 +995,8 @@ async function buildMap(cfgPath: string): Promise<void> {
         if (isWater(x, y)) continue;
         let count = 0;
         for (const m of regionMasks) if (m.contains(x, y)) count++;
-        if (count === 0) regionGaps++;
-        else if (count > 1) regionOverlaps++;
+        if (count === 0 && qc.requireFullRegionCoverage) regionGaps++;
+        else if (count > 1 && qc.checkRegionOverlaps) regionOverlaps++;
       }
     }
   }
@@ -939,7 +1005,8 @@ async function buildMap(cfgPath: string): Promise<void> {
 
   // 4) Region-label containment check: center and +/-42% English label span must lie inside own region polygon.
   let regionOutside = 0;
-  if (clippedRegions && clippedRegions.features.length > 0) {
+  if (qc.checkRegionLabelContainment && clippedRegions && clippedRegions.features.length > 0) {
+    const allowOffshore = new Set(qc.regionLabelAllowOffshoreIds);
     const regionMaskById = new Map<string, Mask>(
       clippedRegions.features.map((f) => [String(f.properties?.id ?? ""), new Mask(polyRings(f.geometry, project))]),
     );
@@ -947,6 +1014,7 @@ async function buildMap(cfgPath: string): Promise<void> {
     for (const it of fixedLabels) {
       if (it.f.properties.category !== "region_label") continue;
       const id = String(it.f.properties.id);
+      if (allowOffshore.has(id)) continue;
       const mask = regionMaskById.get(id);
       const lp = labelOf.get(`${it.layerId}:${id}`);
       if (!mask || !lp) continue;
@@ -995,7 +1063,7 @@ async function buildMap(cfgPath: string): Promise<void> {
     return { value: best, length: num1((best * unitM) / scaleMetersPerUnit) };
   };
   const km = pick(fur.scaleBar.kmChoices, 1000);
-  const mi = pick([5, 10, 20, 30, 50, 100], 1609.344);
+  const mi = pick([5, 10, 20, 30, 50, 100, 200, 250, 300, 500, 1000], 1609.344);
 
   /* neatline graticule ticks */
   const degSpan = Math.max(ve - vw, vn - vs);
@@ -1054,6 +1122,7 @@ async function buildMap(cfgPath: string): Promise<void> {
       legend: fur.legend,
       graticuleTicks,
     },
+    ...(cfg.legendItems ? { legendItems: cfg.legendItems } : {}),
     layers: bundleLayers,
   });
 

@@ -323,4 +323,130 @@ void main() {
     smokePaint(en, printColor, bundle.defaultVariants);
     smokePaint(ar, printBw, const {'cana': 'all', 'emmaus': 'all'});
   });
+
+  test('parses Phase 2.0 legendItems, layer.role, theme.routeDashes, and theme.empireColors', () {
+    final bundle = BibleMapBundle.fromJson({
+      'id': 'test-map',
+      'era': 'test-map',
+      'viewport': {'width': 1250, 'height': 800},
+      'bounds': {'west': 10, 'east': 38, 'south': 30, 'north': 43},
+      'scaleMetersPerUnit': 2000,
+      'typography': {
+        'place': {'1': 13, '2': 11.5, '3': 10.5},
+        'region': 12.5,
+        'water': 13,
+        'marker': {'1': 4.5, '2': 3.5, '3': 2.5},
+      },
+      'variants': <String, dynamic>{},
+      'furniture': {
+        'title': {'x': 38, 'y': 54},
+        'northArrow': {'x': 1188, 'y': 86},
+        'scaleBar': {
+          'x': 332,
+          'y': 730,
+          'km': {'value': 200, 'length': 100},
+          'mi': {'value': 100, 'length': 80.5},
+        },
+        'legend': {'x': 36, 'y': 554, 'width': 270, 'height': 214},
+      },
+      'legendItems': [
+        {'key': 'legend_city', 'symbol': 'city'},
+        {
+          'key': 'legend_journey_1',
+          'symbol': 'route',
+          'group': 'journey_1',
+          'direction': 'forward',
+        },
+        {'key': 'legend_empire_assyria', 'symbol': 'empire', 'group': 'empire_assyria'},
+      ],
+      'layers': [
+        {
+          'id': 'empire_assyria',
+          'kind': 'polygon',
+          'role': 'empire',
+          'defaultVisible': true,
+          'features': [
+            {'id': 'assyria', 'd': 'M0,0L10,0L10,10L0,10Z'},
+          ],
+        },
+        {
+          'id': 'journey_1',
+          'kind': 'line',
+          'role': 'route',
+          'defaultVisible': true,
+          'features': [
+            {'id': 'leg_1', 'd': 'M0,0L100,100', 'group': 'journey_1', 'direction': 'forward'},
+          ],
+        },
+      ],
+    });
+
+    expect(bundle.legendItems, hasLength(3));
+    expect(bundle.legendItems[1].symbol, 'route');
+    expect(bundle.legendItems[1].group, 'journey_1');
+    expect(bundle.legendItems[1].direction, 'forward');
+    expect(bundle.layers[0].role, 'empire');
+    expect(bundle.layers[1].role, 'route');
+
+    final bw = BibleMapTheme.fromJsonString(
+      File('../../themes/print-bw.json').readAsStringSync(),
+    );
+    expect(bw.routeDashes['journey_1'], isEmpty);
+    expect(bw.routeDashes['journey_2'], [8.0, 4.0]);
+    expect(bw.routeDashes['journey_3'], [2.5, 3.0]);
+    expect(bw.routeDashes['voyage_rome'], [8.0, 3.0, 1.5, 3.0]);
+    expect(bw.empireColors['empire_assyria']?.fill, const Color(0xFFDCDCDC));
+    expect(bw.empireColors['empire_babylon']?.dash, [7.0, 3.5]);
+    expect(bw.empireColors['empire_persia']?.opacity, 0.35);
+  });
+
+  test('BibleMapPainter smoke-paints pauls-journeys bundle in en and ar', () {
+    final bundle = BibleMapBundle.fromJsonString(
+      File('../../dist/bundles/pauls-journeys.bundle.json').readAsStringSync(),
+    );
+    final en = BibleMapTranslations.fromJsonString(
+      File('../../i18n/en.json').readAsStringSync(),
+    );
+    final ar = BibleMapTranslations.fromJsonString(
+      File('../../i18n/ar.json').readAsStringSync(),
+    );
+    final printColor = BibleMapTheme.fromJsonString(
+      File('../../themes/print-color.json').readAsStringSync(),
+    );
+    final printBw = BibleMapTheme.fromJsonString(
+      File('../../themes/print-bw.json').readAsStringSync(),
+    );
+
+    final compiled = CompiledBibleMap(bundle);
+
+    void smokePaint(BibleMapTranslations tr, BibleMapTheme theme) {
+      final textCache = BibleMapTextCache.build(
+        bundle: bundle,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        showUncertain: true,
+        strictCertainty: false,
+        variants: bundle.defaultVariants,
+      );
+      final painter = BibleMapPainter(
+        compiled: compiled,
+        textCache: textCache,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        visibleLayers: bundle.defaultVisibleLayers,
+        variants: bundle.defaultVariants,
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      painter.paint(canvas, bundle.viewport);
+      final picture = recorder.endRecording();
+      picture.dispose();
+    }
+
+    smokePaint(en, printColor);
+    smokePaint(en, printBw);
+    smokePaint(ar, printColor);
+  });
 }

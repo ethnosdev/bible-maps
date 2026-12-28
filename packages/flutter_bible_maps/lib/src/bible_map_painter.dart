@@ -6,6 +6,38 @@ import 'package:flutter/rendering.dart';
 import 'models.dart';
 import 'svg_path_parser.dart';
 
+const List<BibleMapLegendItem> _defaultLegendItems = [
+  BibleMapLegendItem(key: 'legend_city', symbol: 'city'),
+  BibleMapLegendItem(key: 'legend_town', symbol: 'town'),
+  BibleMapLegendItem(key: 'legend_site', symbol: 'site'),
+  BibleMapLegendItem(key: 'legend_mountain', symbol: 'mountain'),
+  BibleMapLegendItem(key: 'legend_uncertain', symbol: 'uncertain'),
+  BibleMapLegendItem(key: 'legend_river', symbol: 'river'),
+  BibleMapLegendItem(key: 'legend_road', symbol: 'road'),
+  BibleMapLegendItem(key: 'legend_road_uncertain', symbol: 'road_uncertain'),
+];
+
+List<BibleMapLegendItem> _effectiveLegendItems(
+  BibleMapBundle bundle,
+  BibleMapTheme theme,
+) {
+  final items = bundle.legendItems.isNotEmpty
+      ? List<BibleMapLegendItem>.from(bundle.legendItems)
+      : List<BibleMapLegendItem>.from(_defaultLegendItems);
+  final hasInnerBorders = bundle.layers.any(
+    (l) => l.kind == BibleMapLayerKind.polygon && l.innerBorders != null,
+  );
+  if (theme.regionStroke != null &&
+      hasInnerBorders &&
+      !items.any((i) => i.symbol == 'region_border')) {
+    items.add(const BibleMapLegendItem(
+      key: 'legend_region_border',
+      symbol: 'region_border',
+    ));
+  }
+  return items;
+}
+
 /// Pre-parsed paths and polyline subpaths for a [BibleMapBundle] so repaints skip SVG parsing.
 class CompiledBibleMap {
   CompiledBibleMap(this.bundle)
@@ -287,19 +319,9 @@ class BibleMapTextCache {
       color: theme.uiText,
       fontWeight: FontWeight.w700,
     );
-    for (final key in [
-      'legend_city',
-      'legend_town',
-      'legend_site',
-      'legend_mountain',
-      'legend_uncertain',
-      'legend_river',
-      'legend_road',
-      'legend_road_uncertain',
-      if (theme.regionStroke != null) 'legend_region_border',
-    ]) {
-      entries['ui:$key'] = layout(
-        translations.uiLabel(key, fallbackTranslations),
+    for (final item in _effectiveLegendItems(bundle, theme)) {
+      entries['ui:${item.key}'] = layout(
+        translations.uiLabel(item.key, fallbackTranslations),
         fontSize: 12,
         color: theme.uiText,
       );
@@ -459,7 +481,7 @@ class BibleMapPainter extends CustomPainter {
             ..strokeJoin = StrokeJoin.round
             ..style = PaintingStyle.stroke,
         );
-      } else if (layer.id == 'regions') {
+      } else if (layer.id == 'regions' || layer.role == 'regions') {
         final idx = (f.fillIndex ?? 0) % theme.regionFills.length;
         canvas.drawPath(
           path,
@@ -467,9 +489,28 @@ class BibleMapPainter extends CustomPainter {
             ..color = _withAlpha(theme.regionFills[idx], theme.regionOpacity)
             ..style = PaintingStyle.fill,
         );
+      } else if (layer.role == 'empire') {
+        final emp = theme.empireColors[layer.id];
+        final fill = emp?.fill ??
+            theme.regionFills[(f.fillIndex ?? 0) % theme.regionFills.length];
+        final opacity = emp?.opacity ?? theme.regionOpacity;
+        final stroke = emp?.stroke ?? theme.regionStroke ?? const Color(0xFF555555);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = _withAlpha(fill, opacity)
+            ..style = PaintingStyle.fill,
+        );
+        final strokePaint = Paint()
+          ..color = stroke
+          ..strokeWidth = 1.5
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke;
+        _drawDashedPath(canvas, path, strokePaint, emp?.dash ?? const []);
       }
     }
-    if (layer.id == 'regions' && theme.regionStroke != null) {
+    if ((layer.id == 'regions' || layer.role == 'regions') &&
+        theme.regionStroke != null) {
       final innerPath = compiled.innerBordersPaths[layer.id];
       if (innerPath != null) {
         final strokePaint = Paint()
@@ -568,13 +609,16 @@ class BibleMapPainter extends CustomPainter {
         _drawDashedPath(canvas, path, paint, theme.modernBorderDash);
       } else if (layer.id == 'roads' ||
           layer.id == 'routes' ||
+          layer.role == 'route' ||
           (f.group != null && theme.routeColors.containsKey(f.group))) {
         final isRoute = layer.id == 'routes' ||
+            layer.role == 'route' ||
             (f.group != null && theme.routeColors.containsKey(f.group));
+        final routeKey = f.group ?? layer.id;
         final strokeColor = isRoute
-            ? (theme.routeColors[f.group ?? ''] ?? theme.roadStroke)
+            ? (theme.routeColors[routeKey] ?? theme.roadStroke)
             : theme.roadStroke;
-        final sw = layer.id == 'routes'
+        final sw = isRoute
             ? math.max(theme.roadStrokeWidth, 2.0)
             : theme.roadStrokeWidth;
         final paint = Paint()
@@ -585,7 +629,9 @@ class BibleMapPainter extends CustomPainter {
           ..style = PaintingStyle.stroke;
         final dash = f.confidence.isUncertain
             ? theme.roadUncertainDash
-            : theme.roadDash;
+            : (isRoute && theme.routeDashes.containsKey(routeKey)
+                ? theme.routeDashes[routeKey]!
+                : theme.roadDash);
         _drawDashedPath(canvas, path, paint, dash);
 
         if (f.direction != null) {
@@ -878,162 +924,145 @@ class BibleMapPainter extends CustomPainter {
 
     // Legend
     final lg = f.legendRect;
-    final entries = <(String, void Function(double, double))>[
-      (
-        'legend_city',
-        (cx, cy) {
-          final c = Offset(cx, cy);
-          canvas.drawCircle(c, ty.markerRadius(1), Paint()..color = theme.markerFill);
-          canvas.drawCircle(
-            c,
-            ty.markerRadius(1),
-            Paint()
-              ..color = theme.markerStroke
-              ..strokeWidth = theme.markerStrokeWidth
-              ..style = PaintingStyle.stroke,
-          );
-        },
-      ),
-      (
-        'legend_town',
-        (cx, cy) {
-          final c = Offset(cx, cy);
-          canvas.drawCircle(c, ty.markerRadius(3), Paint()..color = theme.markerFill);
-          canvas.drawCircle(
-            c,
-            ty.markerRadius(3),
-            Paint()
-              ..color = theme.markerStroke
-              ..strokeWidth = theme.markerStrokeWidth
-              ..style = PaintingStyle.stroke,
-          );
-        },
-      ),
-      (
-        'legend_site',
-        (cx, cy) {
-          final h = ty.markerRadius(3) * 1.15;
-          final diamond = Path()
-            ..moveTo(cx, cy - h)
-            ..lineTo(cx + h, cy)
-            ..lineTo(cx, cy + h)
-            ..lineTo(cx - h, cy)
-            ..close();
-          canvas.drawPath(diamond, Paint()..color = theme.markerFill);
-          canvas.drawPath(
-            diamond,
-            Paint()
-              ..color = theme.markerStroke
-              ..strokeWidth = theme.markerStrokeWidth
-              ..style = PaintingStyle.stroke,
-          );
-        },
-      ),
-      (
-        'legend_mountain',
-        (cx, cy) {
-          final tri = Path()
-            ..moveTo(cx, cy - 7)
-            ..lineTo(cx + 7, cy + 4)
-            ..lineTo(cx - 7, cy + 4)
-            ..close();
-          canvas.drawPath(tri, Paint()..color = theme.mountainFill);
-          canvas.drawPath(
-            tri,
-            Paint()
-              ..color = theme.mountainStroke
-              ..strokeWidth = 1.2
-              ..strokeJoin = StrokeJoin.round
-              ..style = PaintingStyle.stroke,
-          );
-        },
-      ),
-      (
-        'legend_uncertain',
-        (cx, cy) {
-          final c = Offset(cx, cy);
-          canvas.drawCircle(c, ty.markerRadius(2), Paint()..color = theme.markerHollowFill);
-          canvas.drawCircle(
-            c,
-            ty.markerRadius(2),
-            Paint()
-              ..color = theme.markerHollowStroke
-              ..strokeWidth = 1.8
-              ..style = PaintingStyle.stroke,
-          );
-        },
-      ),
-      (
-        'legend_river',
-        (cx, cy) {
-          final wave = Path()
-            ..moveTo(cx - 14, cy)
-            ..quadraticBezierTo(cx - 5, cy - 3, cx, cy)
-            ..quadraticBezierTo(cx + 5, cy + 3, cx + 14, cy);
-          canvas.drawPath(
-            wave,
-            Paint()
-              ..color = theme.riverStroke
-              ..strokeWidth = theme.riverStrokeWidth
-              ..strokeCap = StrokeCap.round
-              ..style = PaintingStyle.stroke,
-          );
-        },
-      ),
-      (
-        'legend_road',
-        (cx, cy) {
-          final line = Path()
-            ..moveTo(cx - 14, cy)
-            ..lineTo(cx + 14, cy);
-          if (theme.roadCasing != null && theme.roadCasingWidth > 0) {
-            canvas.drawPath(
-              line,
+    void Function(double, double) symbolDrawer(BibleMapLegendItem item) {
+      switch (item.symbol) {
+        case 'city':
+          return (cx, cy) {
+            final c = Offset(cx, cy);
+            canvas.drawCircle(c, ty.markerRadius(1), Paint()..color = theme.markerFill);
+            canvas.drawCircle(
+              c,
+              ty.markerRadius(1),
               Paint()
-                ..color = theme.roadCasing!
-                ..strokeWidth = theme.roadCasingWidth
+                ..color = theme.markerStroke
+                ..strokeWidth = theme.markerStrokeWidth
+                ..style = PaintingStyle.stroke,
+            );
+          };
+        case 'town':
+          return (cx, cy) {
+            final c = Offset(cx, cy);
+            canvas.drawCircle(c, ty.markerRadius(3), Paint()..color = theme.markerFill);
+            canvas.drawCircle(
+              c,
+              ty.markerRadius(3),
+              Paint()
+                ..color = theme.markerStroke
+                ..strokeWidth = theme.markerStrokeWidth
+                ..style = PaintingStyle.stroke,
+            );
+          };
+        case 'site':
+          return (cx, cy) {
+            final h = ty.markerRadius(3) * 1.15;
+            final diamond = Path()
+              ..moveTo(cx, cy - h)
+              ..lineTo(cx + h, cy)
+              ..lineTo(cx, cy + h)
+              ..lineTo(cx - h, cy)
+              ..close();
+            canvas.drawPath(diamond, Paint()..color = theme.markerFill);
+            canvas.drawPath(
+              diamond,
+              Paint()
+                ..color = theme.markerStroke
+                ..strokeWidth = theme.markerStrokeWidth
+                ..style = PaintingStyle.stroke,
+            );
+          };
+        case 'mountain':
+          return (cx, cy) {
+            final tri = Path()
+              ..moveTo(cx, cy - 7)
+              ..lineTo(cx + 7, cy + 4)
+              ..lineTo(cx - 7, cy + 4)
+              ..close();
+            canvas.drawPath(tri, Paint()..color = theme.mountainFill);
+            canvas.drawPath(
+              tri,
+              Paint()
+                ..color = theme.mountainStroke
+                ..strokeWidth = 1.2
+                ..strokeJoin = StrokeJoin.round
+                ..style = PaintingStyle.stroke,
+            );
+          };
+        case 'uncertain':
+          return (cx, cy) {
+            final c = Offset(cx, cy);
+            canvas.drawCircle(c, ty.markerRadius(2), Paint()..color = theme.markerHollowFill);
+            canvas.drawCircle(
+              c,
+              ty.markerRadius(2),
+              Paint()
+                ..color = theme.markerHollowStroke
+                ..strokeWidth = 1.8
+                ..style = PaintingStyle.stroke,
+            );
+          };
+        case 'river':
+          return (cx, cy) {
+            final wave = Path()
+              ..moveTo(cx - 14, cy)
+              ..quadraticBezierTo(cx - 5, cy - 3, cx, cy)
+              ..quadraticBezierTo(cx + 5, cy + 3, cx + 14, cy);
+            canvas.drawPath(
+              wave,
+              Paint()
+                ..color = theme.riverStroke
+                ..strokeWidth = theme.riverStrokeWidth
                 ..strokeCap = StrokeCap.round
                 ..style = PaintingStyle.stroke,
             );
-          }
-          _drawDashedPath(
-            canvas,
-            line,
-            Paint()
-              ..color = theme.roadStroke
-              ..strokeWidth = theme.roadStrokeWidth
-              ..strokeCap = StrokeCap.round
-              ..style = PaintingStyle.stroke,
-            theme.roadDash,
-          );
-        },
-      ),
-      (
-        'legend_road_uncertain',
-        (cx, cy) {
-          final line = Path()
-            ..moveTo(cx - 14, cy)
-            ..lineTo(cx + 14, cy);
-          final color = theme.roadCasing ?? theme.roadStroke;
-          final sw = theme.roadCasing != null
-              ? math.max(1.1, theme.roadStrokeWidth + 0.3)
-              : theme.roadStrokeWidth;
-          _drawDashedPath(
-            canvas,
-            line,
-            Paint()
-              ..color = color
-              ..strokeWidth = sw
-              ..strokeCap = StrokeCap.round
-              ..style = PaintingStyle.stroke,
-            theme.roadUncertainDash,
-          );
-        },
-      ),
-      if (theme.regionStroke != null)
-        (
-          'legend_region_border',
-          (cx, cy) {
+          };
+        case 'road':
+          return (cx, cy) {
+            final line = Path()
+              ..moveTo(cx - 14, cy)
+              ..lineTo(cx + 14, cy);
+            if (theme.roadCasing != null && theme.roadCasingWidth > 0) {
+              canvas.drawPath(
+                line,
+                Paint()
+                  ..color = theme.roadCasing!
+                  ..strokeWidth = theme.roadCasingWidth
+                  ..strokeCap = StrokeCap.round
+                  ..style = PaintingStyle.stroke,
+              );
+            }
+            _drawDashedPath(
+              canvas,
+              line,
+              Paint()
+                ..color = theme.roadStroke
+                ..strokeWidth = theme.roadStrokeWidth
+                ..strokeCap = StrokeCap.round
+                ..style = PaintingStyle.stroke,
+              theme.roadDash,
+            );
+          };
+        case 'road_uncertain':
+          return (cx, cy) {
+            final line = Path()
+              ..moveTo(cx - 14, cy)
+              ..lineTo(cx + 14, cy);
+            final color = theme.roadCasing ?? theme.roadStroke;
+            final sw = theme.roadCasing != null
+                ? math.max(1.1, theme.roadStrokeWidth + 0.3)
+                : theme.roadStrokeWidth;
+            _drawDashedPath(
+              canvas,
+              line,
+              Paint()
+                ..color = color
+                ..strokeWidth = sw
+                ..strokeCap = StrokeCap.round
+                ..style = PaintingStyle.stroke,
+              theme.roadUncertainDash,
+            );
+          };
+        case 'region_border':
+          return (cx, cy) {
             final line = Path()
               ..moveTo(cx - 14, cy)
               ..lineTo(cx + 14, cy);
@@ -1041,15 +1070,79 @@ class BibleMapPainter extends CustomPainter {
               canvas,
               line,
               Paint()
-                ..color = theme.regionStroke!
-                ..strokeWidth = theme.regionStrokeWidth
+                ..color = theme.regionStroke ?? const Color(0xFF7A7A7A)
+                ..strokeWidth = theme.regionStrokeWidth > 0 ? theme.regionStrokeWidth : 0.7
                 ..strokeCap = StrokeCap.round
                 ..style = PaintingStyle.stroke,
               theme.regionStrokeDash,
             );
-          },
-        ),
-    ];
+          };
+        case 'route':
+          return (cx, cy) {
+            final key = item.group ?? '';
+            final strokeColor = theme.routeColors[key] ?? theme.roadStroke;
+            final sw = math.max(theme.roadStrokeWidth, 2.0);
+            final dash = theme.routeDashes[key] ?? const [];
+            final line = Path()
+              ..moveTo(cx - 14, cy)
+              ..lineTo(cx + 14, cy);
+            final paint = Paint()
+              ..color = strokeColor
+              ..strokeWidth = sw
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round
+              ..style = PaintingStyle.stroke;
+            _drawDashedPath(canvas, line, paint, dash);
+            if (item.direction != null) {
+              final arrow = item.direction == 'backward'
+                  ? (Path()
+                    ..moveTo(cx + 2, cy - 3)
+                    ..lineTo(cx - 3, cy)
+                    ..lineTo(cx + 2, cy + 3))
+                  : (Path()
+                    ..moveTo(cx - 2, cy - 3)
+                    ..lineTo(cx + 3, cy)
+                    ..lineTo(cx - 2, cy + 3));
+              canvas.drawPath(arrow, paint);
+            }
+          };
+        case 'empire':
+          return (cx, cy) {
+            final emp = theme.empireColors[item.group ?? ''];
+            final fill = emp?.fill ?? theme.regionFills.first;
+            final opacity = emp?.opacity ?? theme.regionOpacity;
+            final stroke = emp?.stroke ?? theme.regionStroke ?? const Color(0xFF555555);
+            final rr = RRect.fromRectAndRadius(
+              Rect.fromLTWH(cx - 12, cy - 5, 24, 10),
+              const Radius.circular(1.5),
+            );
+            canvas.drawRRect(
+              rr,
+              Paint()
+                ..color = _withAlpha(fill, opacity)
+                ..style = PaintingStyle.fill,
+            );
+            final strokePaint = Paint()
+              ..color = stroke
+              ..strokeWidth = 1.3
+              ..style = PaintingStyle.stroke;
+            _drawDashedPath(
+              canvas,
+              Path()..addRRect(rr),
+              strokePaint,
+              emp?.dash ?? const [],
+            );
+          };
+        default:
+          return (cx, cy) {
+            canvas.drawCircle(Offset(cx, cy), 3, Paint()..color = theme.markerFill);
+          };
+      }
+    }
+
+    final entries = _effectiveLegendItems(bundle, theme)
+        .map((item) => (item.key, symbolDrawer(item)))
+        .toList(growable: false);
 
     const lgRowPitch = 18.0;
     final lgHeight = 52.0 + entries.length * lgRowPitch;
