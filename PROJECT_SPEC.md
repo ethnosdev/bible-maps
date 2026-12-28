@@ -355,40 +355,48 @@ A self-contained, idiomatic Flutter widget package ready to drop into a Bible ap
 
 Execute strictly phase by phase. Verify all acceptance criteria before moving to the next phase.
 
-### Phase 0: Repository Scaffolding & Physical Data Pipeline
+### Phase 0: Repository Scaffolding & Physical Data Pipeline *(Complete)*
 1. Initialize repo with `LICENSE` (CC0 1.0 Universal), `SOURCES.md`, `package.json` (TypeScript + Zod + `d3-geo` + `mapshaper` + Playwright).
-2. Implement `scripts/fetch-physical.ts` to download Natural Earth 1:10m physical vectors (and prepare SRTM SWBD support for Levant detail) into `data/physical/`, logging exact provenance in `SOURCES.md`.
-3. Clean ancient water features for the Biblical World bounding box (`10°E–55°E`, `22°N–46°N`): strip modern reservoirs (Lake Nasser, Lake Assad, etc.) from the ancient lakes layer.
+2. Implement `scripts/fetch-physical.ts` to download Natural Earth 1:10m physical vectors (and `scripts/fetch-nasadem-levant.ts` for NASA NASADEM 30m Levant detail) into `data/physical/`, logging exact provenance in `SOURCES.md`.
+3. Clean ancient water features for the Biblical World bounding box (`6°E–56°E`, `22°N–46°N`, expanded from `10°E–55°E` in Phase 2.0 for Mediterranean/Persia margins): strip modern reservoirs (Lake Nasser, Lake Assad, Great Bitter Lake, etc.) from the ancient lakes layer.
 4. Implement `scripts/validate.ts` with Zod schemas and strict CC0 allowlist checks.
 * **Acceptance Criteria:** `npm run validate` passes cleanly; base physical GeoJSON files exist and are verified Public Domain.
 
-### Phase 1: Vertical Slice — First Complete Map + Print + Web + Flutter
-Build **1 complete, high-value map** end-to-end: **`nt-palestine` (Palestine in the Time of Jesus)**.
-1. Populate `data/places.geojson` with ~45–60 key 1st-century locations (Jerusalem, Bethlehem, Nazareth, Capernaum, Jericho, Caesarea, Caesarea Philippi, Tiberias, Bethany, Cana, Samaria/Sebaste, Emmaus [disputed/moderate], Bethsaida [moderate], Mount of Transfiguration [disputed], etc.) with Wikidata QIDs and confidence tags.
-2. Author `data/eras/nt-palestine/regions.geojson` (Galilee, Samaria, Judea, Perea, Decapolis, Idumea, Phoenicia) and `roads.geojson` (Via Maris, Ridge Route, Jordan Valley road).
-3. Create `maps/nt-palestine.map.json`.
-4. Implement `scripts/fetch-wikidata-i18n.ts` and generate verified translations for **`en`**, **`es`**, **`he`**, and **`ar`**.
-5. Implement `scripts/build-bundles.ts` (clip, simplify, project, auto-place labels -> `dist/bundles/nt-palestine.bundle.json`).
-6. Implement `scripts/render-svg.ts` and `scripts/export-print.ts` (generate layered SVG, 300-DPI PNG, and vector PDF across all 4 themes and all 4 languages).
-7. Build `web-demo/` supporting full layer toggling, language switching, theme switching, uncertainty toggle, and SVG/PNG download.
-8. Build `packages/flutter_bible_maps/` with `BibleMapWidget` + working `example/` app.
-* **Acceptance Criteria:**
-  * `nt-palestine.bundle.json` is **< 150 KB**.
-  * All 4 themes × 4 languages export cleanly to SVG, PNG, and PDF with zero overlapping major labels and proper RTL rendering in Hebrew & Arabic (visually inspect rendered PNGs!).
-  * `web-demo` runs locally (`npm run dev`) and builds cleanly (`npm run build`).
-  * `flutter analyze` and `flutter test` pass inside `packages/flutter_bible_maps` (if Flutter SDK is available in the environment; otherwise ensure Dart/Flutter syntax and unit tests are strictly valid).
+### Phase 1: Vertical Slice — First Complete Map + Print + Web + Flutter *(Complete — `nt-palestine` v1 frozen at Phase 1.10)*
+Built **1 complete, high-value map** end-to-end: **`nt-palestine` (Judea and Galilee in the Time of Jesus)** through Phases 1.0–1.10 (`docs/PHASE_1_5_DESIGN.md` through `docs/PHASE_1_10_DESIGN.md`):
+1. Populated `data/places.geojson` with key 1st-century locations, Wikidata QIDs, confidence tags, and variant groups (`emmaus`, `cana`).
+2. Authored `data/eras/nt-palestine/regions.geojson` and `roads.geojson`, plus `data/physical/levant-ancient-hydro.geojson` and NASA NASADEM 30m coastlines (`land-levant-pd.geojson`).
+3. Created `maps/nt-palestine.map.json` with hardened geometry & layout QC gates (`collisions=0`, `allVariantCollisions=0`, `underwater=0`, `roadWaterHits=0`, `offshoreRiverEnds=0`, `regionGaps=0`, `regionOverlaps=0`, `regionOutside=0`).
+4. Implemented `scripts/fetch-wikidata-i18n.ts` and curated verified translations for **`en`**, **`es`**, **`he`**, and **`ar`**.
+5. Implemented `scripts/build-bundles.ts`, `scripts/render-svg.ts`, and `scripts/export-print.ts` (layered SVGs, 300-DPI PNGs, and vector PDFs with embedded Noto fonts across all 4 themes × 4 languages).
+6. Built `web-demo/` and `packages/flutter_bible_maps/` with full SVG ↔ Flutter visual parity (`docs/BUNDLE_FORMAT.md`).
+* **Freeze Rule:** `nt-palestine` is frozen as publish-ready v1. All Phase 2 work must keep `nt-palestine` regression-free.
 
 ### Phase 2: Core Biblical Atlas (Progressive Expansion)
-Using the proven Phase 1 pipeline, progressively add the remaining core maps, reusing `places.geojson` and `i18n/` wherever places overlap:
-1. **`pauls-journeys`**: Paul’s Missionary Journeys & the Early Church (Rome to Antioch; separate toggleable layers for 1st, 2nd, 3rd journeys and Voyage to Rome; Roman provinces).
-2. **`ancient-near-east`**: World of the Patriarchs (Ur, Haran, Canaan, Egypt; Tigris/Euphrates/Nile).
-3. **`exodus`**: The Exodus & Wilderness Wanderings (Egypt, Sinai, Transjordan; demonstrates `alternate_group` / `variant` layers for competing Exodus routes & Mount Sinai candidates).
-4. **`twelve-tribes`**: Settlement of Canaan & the Twelve Tribes (soft/fuzzy non-rigid tribal regions).
-5. **`monarchy`**: United & Divided Monarchy (Israel, Judah, Philistia, Aram, Ammon, Moab, Edom).
-6. **`ot-empires`**: Empires of the Old Testament (single shared regional map with toggleable layers for Assyrian, Babylonian, and Persian empires).
-7. **`jerusalem-nt`** *(optional bonus)*: City-scale schematic map of 1st-century Jerusalem (Temple Mount, walls, gates, pools).
+Using the proven Phase 1 pipeline, generalize the engine for multi-map cartography and progressively add the **6 core regional atlas maps** in risk-first order, reusing `places.geojson` and `i18n/` wherever places overlap.
 
-* **Acceptance Criteria:** Every map passes `npm run validate`, meets the `< 150 KB` bundle budget, renders cleanly in print + web + Flutter, and shares unified place IDs across eras.
+**Execution & Review Cadence:** Execute one complete milestone at a time (canonical GeoJSON + 4-language i18n + map config + bundle QC + 4×4 print exports + mandatory visual PNG inspection + unit tests + Flutter parity). Pause for user visual review and sign-off after **Phase 2.0 + 2.1 (`pauls-journeys`)**, and then after each subsequent map (one clean commit per map).
+
+#### Phase 2.0: Multi-Map Engine Generalization *(Specified in `docs/PHASE_2_1_DESIGN.md`)*
+Backwards-compatible upgrades required before adding wide/multi-route/empire maps (leaving `nt-palestine` unchanged):
+* Expand Natural Earth physical BBOX to `[6, 22, 56, 46]` (offline from cache) for full Italy/Corsica/Sardinia and Persia margins.
+* Add optional `legendItems` on `MapConfig`/`Bundle` for map-specific legends (with default fallback matching `nt-palestine`) and dynamic legend/title envelope reservation in `build-bundles.ts`.
+* Add optional `routeDashes` and `empireColors` on `Theme` (so `print-bw` distinguishes multiple routes and overlapping empires by line pattern, not just gray shades).
+* Add optional layer `role` (`"regions" | "empire" | "route"`), `includeIds`, `smooth`, `snapToPlaces`, `noInnerBorders`, extended mile scale-bar choices (`[5..1000]`), and per-map `qc` flags (`requireFullRegionCoverage`, `checkRegionOverlaps`, `checkRegionLabelContainment`, `regionLabelAllowOffshoreIds`, `checkOffshoreRiverEnds`, `clipRiversToLand`).
+* Mirror all additions identically in `scripts/lib/render.ts`, `packages/flutter_bible_maps/`, `web-demo/`, and `docs/BUNDLE_FORMAT.md`.
+
+#### Core Atlas Maps (Risk-First Rollout Order)
+1. **Phase 2.1 — `pauls-journeys`** *(Ready to implement: `docs/PHASE_2_1_DESIGN.md`)*: Paul's Missionary Journeys & the Early Church (landscape `1250 × 800`, Rome to Antioch/Jerusalem; 18 Roman provinces; 4 independently toggleable directional route layers for 1st, 2nd, 3rd journeys and Voyage to Rome with distinct B&W dash patterns).
+2. **Phase 2.2 — `exodus`**: The Exodus & Wilderness Wanderings (landscape `1100 × 900`, Egypt/Nile Delta, Sinai, NW Arabia, Transjordan; showcases `alternate_group` / `variant` filtering for both competing Exodus routes and Mount Sinai candidates).
+3. **Phase 2.3 — `twelve-tribes`**: Settlement of Canaan & the Twelve Tribes (portrait `1000 × 1250`, reuses NASADEM `land-levant-pd.geojson` and Levant ancient hydrography; soft/fuzzy non-rigid tribal territories; exercises era-specific `i18n/` name overrides such as *Sea of Chinnereth* and *Jebus*).
+4. **Phase 2.4 — `monarchy`**: United & Divided Monarchy (portrait `1000 × 1250`, reuses NASADEM `land-levant-pd.geojson`; Israel, Judah, Philistia, Phoenicia, Aram, Ammon, Moab, Edom; optional toggleable United Monarchy extent overlay).
+5. **Phase 2.5 — `ancient-near-east`**: World of the Patriarchs (landscape `1250 × 800`, Ur, Haran, Canaan, Egypt; Tigris, Euphrates, Nile; toggleable patriarchal migration route).
+6. **Phase 2.6 — `ot-empires`**: Empires of the Old Testament (landscape `1250 × 780`, single shared regional map with 3 independently toggleable empire polygon layers for Assyria, Babylon, and Persia + optional exile routes).
+
+#### Deferred (Post-Phase 2)
+* **`jerusalem-nt`** *(optional city-scale schematic)*: 1st-century Jerusalem (Temple Mount, walls, gates, pools, Golgotha variants). Deferred until after the 6 core regional atlas maps are complete so Phase 2 stays focused on the regional atlas without adding city-scale (meter/foot) schema extensions prematurely.
+
+* **Acceptance Criteria:** Every map passes `npm run validate`, `npm run typecheck`, `npm test`, and `npm run build:web`; meets the `< 150 KB` bundle and `< 200 KB` SVG budgets; has full 4-language (`en`, `es`, `he`, `ar`) parity; mirrors all features in `packages/flutter_bible_maps/`; passes visual inspection of 300-DPI PNG exports; and shares unified place IDs across eras.
 
 ### Phase 3: Polish & Future Hooks
 * Add GitHub Actions CI workflow (`.github/workflows/build.yml`) to run validation, build all bundles/print packs, and deploy `web-demo` to GitHub Pages.

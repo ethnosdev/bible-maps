@@ -6,7 +6,8 @@ See [PROJECT_SPEC.md](PROJECT_SPEC.md) for the full design and phased plan, and 
 
 ## Status
 
-Phase 1 complete: **`nt-palestine` (Judea and Galilee in the Time of Jesus)** vertical slice with Wikidata-verified places, 4 themes × 4 languages (`en`, `es`, `he`, `ar`), SVG/PNG/PDF exports, interactive web demo, and Flutter widget package.
+- **Phase 1 complete (`nt-palestine` v1 frozen):** Judea and Galilee in the Time of Jesus with NASA NASADEM 30m coastlines, Wikidata-verified places, 4 themes × 4 languages (`en`, `es`, `he`, `ar`), SVG/PNG/PDF exports, interactive web demo, and Flutter widget package.
+- **Next up (Phase 2.0 + 2.1):** Multi-map engine generalization and `pauls-journeys`, specified in [docs/PHASE_2_1_DESIGN.md](docs/PHASE_2_1_DESIGN.md). See [PROJECT_SPEC.md](PROJECT_SPEC.md#10-phased-implementation-plan) for the full Phase 2 rollout order.
 
 ## Commands
 
