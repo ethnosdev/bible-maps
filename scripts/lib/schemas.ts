@@ -30,7 +30,7 @@ const LabelOverride = z
   })
   .strict();
 
-export const LayerRole = z.enum(["regions", "empire", "route"]);
+export const LayerRole = z.enum(["regions", "empire", "route", "refuge"]);
 export type LayerRole = z.infer<typeof LayerRole>;
 
 export const LegendItem = z
@@ -40,6 +40,7 @@ export const LegendItem = z
       "city",
       "town",
       "site",
+      "refuge",
       "mountain",
       "uncertain",
       "river",
@@ -92,6 +93,7 @@ export const MapConfig = z
         smooth: z.boolean().optional(),
         snapToPlaces: z.boolean().optional(),
         noInnerBorders: z.boolean().optional(),
+        includeOuterLandBorders: z.boolean().optional(),
         defaultVisible: z.boolean(),
         future: z.boolean().optional(),
       }),
@@ -350,7 +352,7 @@ export const Bundle = z
           defaultVisible: z.boolean(),
           features: z.array(LineFeature),
         }),
-        z.object({ id: z.string(), kind: z.literal("point"), defaultVisible: z.boolean(), features: z.array(PointFeature) }),
+        z.object({ id: z.string(), kind: z.literal("point"), role: LayerRole.optional(), defaultVisible: z.boolean(), features: z.array(PointFeature) }),
         z.object({ id: z.string(), kind: z.literal("label"), defaultVisible: z.boolean(), features: z.array(LabelFeature) }),
       ]),
     ),

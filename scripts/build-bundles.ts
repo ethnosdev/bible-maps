@@ -368,6 +368,7 @@ async function buildMap(cfgPath: string): Promise<void> {
   interface PlaceItem {
     f: Feat;
     layerId: string;
+    layerRole?: string;
     layerType: "point" | "label";
     x: number;
     y: number;
@@ -383,17 +384,20 @@ async function buildMap(cfgPath: string): Promise<void> {
       if (flt.categories && !flt.categories.includes(p.category)) continue;
       if (flt.minImportance !== undefined && p.importance < flt.minImportance) continue;
       if (flt.maxImportance !== undefined && p.importance > flt.maxImportance) continue;
+      if (flt.includeIds?.length && !flt.includeIds.includes(p.id)) continue;
+      if (flt.excludeIds?.length && flt.excludeIds.includes(p.id)) continue;
       const [x, y] = project(f.geometry.coordinates as Pos);
       if (!inView(x, y)) continue;
       items.push({
         f,
         layerId: layer.id,
+        layerRole: layer.role,
         layerType: layer.type as "point" | "label",
         x,
         y,
         importance: p.importance,
         confidence: p.confidence ?? "high",
-        });
+      });
     }
   }
 
@@ -443,7 +447,8 @@ async function buildMap(cfgPath: string): Promise<void> {
   const pointItems = items.filter((i) => i.layerType === "point");
   const activePointItems = pointItems.filter(isDefaultActive);
   const markerBox = (it: PlaceItem): Box => {
-    const r = cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + 1.5;
+    const pad = it.layerRole === "refuge" ? 4.2 : 1.5;
+    const r = cfg.typography.marker[String(it.importance) as "1" | "2" | "3"] + pad;
     return { x0: it.x - r, y0: it.y - r, x1: it.x + r, y1: it.y + r };
   };
   const markerBoxes = activePointItems.map(markerBox);
@@ -832,10 +837,16 @@ async function buildMap(cfgPath: string): Promise<void> {
       let innerBorders: string | undefined;
       const isRegionsLayer = layer.id === "regions" || layer.role === "regions";
       if (isRegionsLayer && !layer.noInnerBorders && fc.features.length > 1) {
-        const ibOut = await ms(
-          "-i in.json -innerlines -o out.json format=geojson precision=0.0001",
-          { "in.json": JSON.stringify(fc) },
-        );
+        const ibOut =
+          layer.includeOuterLandBorders && landFc.features.length > 0
+            ? await ms(
+                "-i regions.json land.json combine-files -erase regions target=land -merge-layers target=regions,land force -innerlines -o out.json format=geojson precision=0.0001",
+                { "regions.json": JSON.stringify(fc), "land.json": JSON.stringify(landFc) },
+              )
+            : await ms(
+                "-i in.json -innerlines -o out.json format=geojson precision=0.0001",
+                { "in.json": JSON.stringify(fc) },
+              );
         const ibFc = toFc(JSON.parse(ibOut["out.json"]!));
         const parts = ibFc.features
           .map((f) => geometryPath(f.geometry, project))
@@ -910,7 +921,9 @@ async function buildMap(cfgPath: string): Promise<void> {
       }
       return o;
     });
-    bundleLayers.push({ id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, features });
+    const ptLayer: any = { id: layer.id, kind: layer.type, defaultVisible: layer.defaultVisible, features };
+    if (layer.type === "point" && layer.role) ptLayer.role = layer.role;
+    bundleLayers.push(ptLayer);
   }
 
   /* automated cartographic QC gates */

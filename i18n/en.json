@@ -13,10 +13,18 @@
     },
     "exodus": {
       "title": "The Exodus and Wilderness Wanderings"
+    },
+    "twelve-tribes": {
+      "title": "The Twelve Tribes of Israel"
     }
   },
   "places": {
-    "jerusalem": "Jerusalem",
+    "jerusalem": {
+      "default": "Jerusalem",
+      "eras": {
+        "twelve-tribes": "Jebus (Jerusalem)"
+      }
+    },
     "bethlehem": "Bethlehem",
     "nazareth": "Nazareth",
     "capernaum": "Capernaum",
@@ -44,7 +52,12 @@
     "lydda": "Lydda",
     "antipatris": "Antipatris",
     "jamnia": "Jamnia",
-    "azotus": "Azotus",
+    "azotus": {
+      "default": "Azotus",
+      "eras": {
+        "twelve-tribes": "Ashdod"
+      }
+    },
     "ashkelon": "Ashkelon",
     "gaza": "Gaza",
     "beersheba": "Beersheba",
@@ -60,16 +73,27 @@
     "philadelphia": {
       "default": "Philadelphia",
       "eras": {
-        "exodus": "Rabbah"
+        "exodus": "Rabbah",
+        "twelve-tribes": "Rabbah"
       }
     },
-    "scythopolis": "Scythopolis",
+    "scythopolis": {
+      "default": "Scythopolis",
+      "eras": {
+        "twelve-tribes": "Beth-shan"
+      }
+    },
     "pella": "Pella",
     "hippos": "Hippos",
     "damascus": "Damascus",
     "tyre": "Tyre",
     "sidon": "Sidon",
-    "ptolemais": "Ptolemais",
+    "ptolemais": {
+      "default": "Ptolemais",
+      "eras": {
+        "twelve-tribes": "Acco"
+      }
+    },
     "emmaus_qubeibeh": {
       "default": "Emmaus (Qubeibeh)",
       "short": "Emmaus"
@@ -93,8 +117,18 @@
         "nt-palestine": "Sea of Galilee"
       }
     },
-    "dead_sea": "Dead Sea",
-    "mediterranean_sea": "Mediterranean Sea",
+    "dead_sea": {
+      "default": "Dead Sea",
+      "eras": {
+        "twelve-tribes": "Salt Sea"
+      }
+    },
+    "mediterranean_sea": {
+      "default": "Mediterranean Sea",
+      "eras": {
+        "twelve-tribes": "Great Sea"
+      }
+    },
     "jordan_river": "Jordan River",
     "river_yarmuk": "Yarmuk R.",
     "river_jabbok": "Jabbok R.",
@@ -175,7 +209,39 @@
     "nile_river": "Nile River",
     "red_sea": "Red Sea",
     "gulf_of_suez": "Gulf of Suez",
-    "gulf_of_aqaba": "Gulf of Aqaba"
+    "gulf_of_aqaba": "Gulf of Aqaba",
+    "shechem": "Shechem",
+    "kedesh": "Kedesh",
+    "golan": "Golan",
+    "ramoth_gilead": "Ramoth-gilead",
+    "bezer": "Bezer",
+    "dan": {
+      "default": "Dan",
+      "eras": {
+        "twelve-tribes": "Dan (Laish)"
+      }
+    },
+    "hazor": "Hazor",
+    "megiddo": "Megiddo",
+    "dor": "Dor",
+    "taanach": "Taanach",
+    "jezreel": "Jezreel",
+    "ashtaroth": "Ashtaroth",
+    "edrei": "Edrei",
+    "jabesh_gilead": "Jabesh-gilead",
+    "shiloh": "Shiloh",
+    "bethel": "Bethel",
+    "ai": "Ai",
+    "gilgal": "Gilgal",
+    "gibeon": "Gibeon",
+    "gezer": "Gezer",
+    "ekron": "Ekron",
+    "gath": "Gath",
+    "lachish": "Lachish",
+    "debir": "Debir",
+    "en_gedi": "En-gedi",
+    "succoth_gilead": "Succoth",
+    "aroer": "Aroer"
   },
   "regions": {
     "galilee": "Galilee",
@@ -208,7 +274,23 @@
     "edom": "Edom",
     "moab": "Moab",
     "ammon": "Ammon",
-    "midian": "Midian"
+    "midian": "Midian",
+    "tribe_asher": "Asher",
+    "tribe_naphtali": "Naphtali",
+    "tribe_zebulun": "Zebulun",
+    "tribe_issachar": "Issachar",
+    "tribe_manasseh_west": "Manasseh",
+    "tribe_manasseh_east": "Manasseh",
+    "tribe_ephraim": "Ephraim",
+    "tribe_dan": "Dan",
+    "tribe_dan_north": "Dan",
+    "tribe_benjamin": "Benjamin",
+    "tribe_judah": "Judah",
+    "tribe_simeon": "Simeon",
+    "tribe_gad": "Gad",
+    "tribe_reuben": "Reuben",
+    "philistia": "Philistia",
+    "aram": "Aram"
   },
   "ui": {
     "layer_land": "Land",
@@ -275,6 +357,9 @@
     "variant_group_exodus_route": "Exodus Route & Mt. Sinai",
     "variant_exodus_south": "Traditional (Jebel Musa)",
     "variant_exodus_north": "Northern (Jebel Helal)",
-    "variant_exodus_midian": "Midian (Jabal al-Lawz)"
+    "variant_exodus_midian": "Midian (Jabal al-Lawz)",
+    "layer_cities_of_refuge": "Cities of Refuge",
+    "legend_refuge": "City of Refuge",
+    "legend_tribal_border": "Tribal boundary"
   }
 }

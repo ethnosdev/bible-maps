@@ -505,4 +505,63 @@ void main() {
     smokePaint(ar, printColor);
     smokePaint(en, printColor, variants: const {'exodus_route': 'exodus_midian'});
   });
+
+  test('BibleMapPainter smoke-paints twelve-tribes bundle with Cities of Refuge across themes and RTL', () {
+    final bundle = BibleMapBundle.fromJsonString(
+      File('../../dist/bundles/twelve-tribes.bundle.json').readAsStringSync(),
+    );
+    final en = BibleMapTranslations.fromJsonString(
+      File('../../i18n/en.json').readAsStringSync(),
+    );
+    final he = BibleMapTranslations.fromJsonString(
+      File('../../i18n/he.json').readAsStringSync(),
+    );
+    final ar = BibleMapTranslations.fromJsonString(
+      File('../../i18n/ar.json').readAsStringSync(),
+    );
+    final printColor = BibleMapTheme.fromJsonString(
+      File('../../themes/print-color.json').readAsStringSync(),
+    );
+    final printBw = BibleMapTheme.fromJsonString(
+      File('../../themes/print-bw.json').readAsStringSync(),
+    );
+
+    final refugeLayer =
+        bundle.layers.firstWhere((l) => l.id == 'cities_of_refuge');
+    expect(refugeLayer.role, 'refuge');
+    expect(refugeLayer.points, hasLength(6));
+
+    final compiled = CompiledBibleMap(bundle);
+
+    void smokePaint(BibleMapTranslations tr, BibleMapTheme theme) {
+      final textCache = BibleMapTextCache.build(
+        bundle: bundle,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        showUncertain: true,
+        strictCertainty: false,
+        variants: bundle.defaultVariants,
+      );
+      final painter = BibleMapPainter(
+        compiled: compiled,
+        textCache: textCache,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        visibleLayers: bundle.defaultVisibleLayers,
+        variants: bundle.defaultVariants,
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      painter.paint(canvas, bundle.viewport);
+      final picture = recorder.endRecording();
+      picture.dispose();
+    }
+
+    smokePaint(en, printColor);
+    smokePaint(en, printBw);
+    smokePaint(he, printColor);
+    smokePaint(ar, printBw);
+  });
 }

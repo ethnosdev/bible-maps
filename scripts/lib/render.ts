@@ -423,7 +423,16 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
         const stroke = hollow ? m.hollowStroke : m.stroke;
         const sw = hollow ? 1.8 : m.strokeWidth;
         let shape: string;
-        if (f.category === "mountain") {
+        if (layer.role === "refuge") {
+          const outerR = Number((r + 2.6).toFixed(1));
+          const innerR = Number(Math.max(1.8, r * 0.65).toFixed(1));
+          const ringColor = hollow ? m.hollowStroke : m.fill;
+          shape =
+            `<circle cx="${r1(f.x)}" cy="${r1(f.y)}" r="${outerR}" fill="${m.hollowFill}" stroke="${ringColor}" stroke-width="1.4"/>` +
+            (hollow
+              ? `<circle cx="${r1(f.x)}" cy="${r1(f.y)}" r="${innerR}" fill="${m.hollowFill}" stroke="${m.hollowStroke}" stroke-width="1.2"/>`
+              : `<circle cx="${r1(f.x)}" cy="${r1(f.y)}" r="${innerR}" fill="${m.fill}"/>`);
+        } else if (f.category === "mountain") {
           const mt = theme.mountain;
           const h = r * 1.5;
           shape = `<path d="M${r1(f.x)},${r1(f.y - h)} L${r1(f.x + h)},${r1(f.y + r * 0.8)} L${r1(f.x - h)},${r1(f.y + r * 0.8)} Z" fill="${hollow ? m.hollowFill : mt.fill}" stroke="${hollow ? m.hollowStroke : mt.stroke}" stroke-width="${hollow ? 1.8 : 1.2}" stroke-linejoin="round"/>`;
@@ -527,6 +536,15 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
             const h = ty.marker["3"] * 1.15;
             return `<path d="M${r1(cx)},${r1(cy - h)} L${r1(cx + h)},${r1(cy)} L${r1(cx)},${r1(cy + h)} L${r1(cx - h)},${r1(cy)} Z" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
           };
+        case "refuge":
+          return (cx, cy) => {
+            const outerR = Number((ty.marker["2"] + 2.6).toFixed(1));
+            const innerR = Number(Math.max(1.8, ty.marker["2"] * 0.65).toFixed(1));
+            return (
+              `<circle cx="${cx}" cy="${cy}" r="${outerR}" fill="${theme.marker.hollowFill}" stroke="${theme.marker.fill}" stroke-width="1.4"/>` +
+              `<circle cx="${cx}" cy="${cy}" r="${innerR}" fill="${theme.marker.fill}"/>`
+            );
+          };
         case "mountain":
           return (cx, cy) =>
             `<path d="M${cx},${cy - 7} L${cx + 7},${cy + 4} L${cx - 7},${cy + 4} Z" fill="${theme.mountain.fill}" stroke="${theme.mountain.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
@@ -587,13 +605,11 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       { key: "legend_road", symbol: "road" },
       { key: "legend_road_uncertain", symbol: "road_uncertain" },
     ];
-    const legendDefs = bundle.legendItems?.length ? [...bundle.legendItems] : defaultLegendDefs;
     const hasInnerBorders = bundle.layers.some((l) => l.kind === "polygon" && Boolean(l.innerBorders));
-    if (
-      theme.regions.stroke &&
-      hasInnerBorders &&
-      !legendDefs.some((d) => d.symbol === "region_border")
-    ) {
+    const showRegionBorders = Boolean(theme.regions.stroke) && hasInnerBorders;
+    const rawLegendDefs = bundle.legendItems?.length ? [...bundle.legendItems] : defaultLegendDefs;
+    const legendDefs = rawLegendDefs.filter((d) => d.symbol !== "region_border" || showRegionBorders);
+    if (showRegionBorders && !legendDefs.some((d) => d.symbol === "region_border")) {
       legendDefs.push({ key: "legend_region_border", symbol: "region_border" });
     }
     const items = legendDefs.map((d) => ({

@@ -13,10 +13,18 @@
     },
     "exodus": {
       "title": "יציאת מצרים והנדודים במדבר"
+    },
+    "twelve-tribes": {
+      "title": "נחלות שנים עשר שבטי ישראל"
     }
   },
   "places": {
-    "jerusalem": "ירושלים",
+    "jerusalem": {
+      "default": "ירושלים",
+      "eras": {
+        "twelve-tribes": "יבוס (ירושלים)"
+      }
+    },
     "bethlehem": "בית לחם",
     "nazareth": "נצרת",
     "capernaum": "כפר נחום",
@@ -60,7 +68,8 @@
     "philadelphia": {
       "default": "פילדלפיה",
       "eras": {
-        "exodus": "רבה"
+        "exodus": "רבה",
+        "twelve-tribes": "רבה"
       }
     },
     "scythopolis": "בית שאן",
@@ -94,7 +103,12 @@
       }
     },
     "dead_sea": "ים המלח",
-    "mediterranean_sea": "הים התיכון",
+    "mediterranean_sea": {
+      "default": "הים התיכון",
+      "eras": {
+        "twelve-tribes": "הים הגדול"
+      }
+    },
     "jordan_river": "נהר הירדן",
     "river_yarmuk": "ירמוך",
     "river_jabbok": "יבוק",
@@ -175,7 +189,39 @@
     "nile_river": "נהר הנילוס",
     "red_sea": "ים סוף",
     "gulf_of_suez": "מפרץ סואץ",
-    "gulf_of_aqaba": "מפרץ אילת"
+    "gulf_of_aqaba": "מפרץ אילת",
+    "shechem": "שכם",
+    "kedesh": "קדש",
+    "golan": "גולן",
+    "ramoth_gilead": "רמות גלעד",
+    "bezer": "בצר",
+    "dan": {
+      "default": "דן",
+      "eras": {
+        "twelve-tribes": "דן (ליש)"
+      }
+    },
+    "hazor": "חצור",
+    "megiddo": "מגידו",
+    "dor": "דור",
+    "taanach": "תענך",
+    "jezreel": "יזרעאל",
+    "ashtaroth": "עשתרות",
+    "edrei": "אדרעי",
+    "jabesh_gilead": "יבש גלעד",
+    "shiloh": "שילה",
+    "bethel": "בית אל",
+    "ai": "העי",
+    "gilgal": "גלגל",
+    "gibeon": "גבעון",
+    "gezer": "גזר",
+    "ekron": "עקרון",
+    "gath": "גת",
+    "lachish": "לכיש",
+    "debir": "דביר",
+    "en_gedi": "עין גדי",
+    "succoth_gilead": "סוכות",
+    "aroer": "ערוער"
   },
   "regions": {
     "galilee": "הגליל",
@@ -208,7 +254,23 @@
     "edom": "אדום",
     "moab": "מואב",
     "ammon": "עמון",
-    "midian": "מדין"
+    "midian": "מדין",
+    "tribe_asher": "אשר",
+    "tribe_naphtali": "נפתלי",
+    "tribe_zebulun": "זבולון",
+    "tribe_issachar": "יששכר",
+    "tribe_manasseh_west": "מנשה",
+    "tribe_manasseh_east": "מנשה",
+    "tribe_ephraim": "אפרים",
+    "tribe_dan": "דן",
+    "tribe_dan_north": "דן",
+    "tribe_benjamin": "בנימין",
+    "tribe_judah": "יהודה",
+    "tribe_simeon": "שמעון",
+    "tribe_gad": "גד",
+    "tribe_reuben": "ראובן",
+    "philistia": "פלשת",
+    "aram": "ארם"
   },
   "ui": {
     "layer_land": "יבשה",
@@ -275,6 +337,9 @@
     "variant_group_exodus_route": "מסלול יציאת מצרים והר סיני",
     "variant_exodus_south": "מסורתי (ג׳בל מוסא)",
     "variant_exodus_north": "צפוני (ג׳בל הלאל)",
-    "variant_exodus_midian": "מדין (ג׳בל א-לוז)"
+    "variant_exodus_midian": "מדין (ג׳בל א-לוז)",
+    "layer_cities_of_refuge": "ערי מקלט",
+    "legend_refuge": "עיר מקלט",
+    "legend_tribal_border": "גבול שבטי"
   }
 }

@@ -321,3 +321,88 @@ test("Phase 2.2: exodus renders unified route/Mt. Sinai hypotheses, distinct rou
       (midianOnly.includes(">Mount</tspan>") && midianOnly.includes(">Sinai (?)</tspan>")),
   );
 });
+
+test("Phase 2.3: twelve-tribes renders 14 tribal territories, 6 Cities of Refuge, era overrides, inland B&W borders, and conditional legend across all 4 languages", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/twelve-tribes.bundle.json"));
+  const ntBundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const es = I18n.parse(loadJson("i18n/es.json"));
+  const he = I18n.parse(loadJson("i18n/he.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  assert.equal(bundle.viewport.width, 1000);
+  assert.equal(bundle.viewport.height, 1250);
+  assert.ok(bundle.legendItems && bundle.legendItems.length === 8);
+
+  const regions = bundle.layers.find((l) => l.id === "regions");
+  assert.ok(regions && regions.kind === "polygon" && regions.features.length === 14);
+  assert.ok(regions.innerBorders && regions.innerBorders.length > 0, "twelve-tribes must carry inland tribal borders");
+
+  const rivers = bundle.layers.find((l) => l.id === "rivers");
+  assert.ok(rivers && rivers.kind === "line");
+  assert.ok(rivers.features.some((f) => f.id === "river_kishon"), "twelve-tribes should include river_kishon");
+
+  const refuge = bundle.layers.find((l) => l.id === "cities_of_refuge");
+  assert.ok(refuge && refuge.kind === "point" && refuge.role === "refuge");
+  assert.deepEqual(
+    refuge.features.map((f) => f.id).sort(),
+    ["bezer", "golan", "hebron", "kedesh", "ramoth_gilead", "shechem"],
+  );
+
+  // Era-specific naming on twelve-tribes vs nt-palestine
+  const colorEn = renderSvg(bundle, en, printColor);
+  assert.ok(colorEn.includes("Sea of") && colorEn.includes("Chinnereth"));
+  assert.ok(colorEn.includes(">Salt</tspan>") && colorEn.includes(">Sea</tspan>"));
+  assert.ok(colorEn.includes(">Great Sea</text>"));
+  assert.ok(colorEn.includes(">Jebus</tspan>") && colorEn.includes(">(Jerusalem)</tspan>"));
+  assert.ok(colorEn.includes(">Dan (Laish)</text>"));
+  assert.ok(colorEn.includes(">Beth-shan</text>"));
+  assert.ok(colorEn.includes(">Ashdod</text>"));
+  assert.ok(colorEn.includes(">Acco</text>"));
+  assert.ok(colorEn.includes(">Rabbah</text>"));
+  assert.ok(colorEn.includes(">City of Refuge</text>"));
+  assert.ok(!colorEn.includes(">Tribal boundary</text>"), "print-color must omit Tribal boundary legend row");
+  assert.ok(!colorEn.includes('data-id="region-inner-borders"'), "print-color must not draw dotted borders");
+
+  // Arabic biblical era overrides
+  const colorAr = renderSvg(bundle, ar, printColor, {}, en);
+  assert.ok(colorAr.includes("حبرون"), "Arabic twelve-tribes should use biblical حبرون for Hebron");
+  assert.ok(colorAr.includes("يبوس") && colorAr.includes("(أورشليم)"));
+  assert.ok(colorAr.includes("بحر") && colorAr.includes("كنارة"));
+  assert.ok(colorAr.includes("البحر الكبير"));
+  assert.ok(colorAr.includes("بيت شان"));
+
+  // Confirm nt-palestine did NOT regress
+  const ntEn = renderSvg(ntBundle, en, printColor);
+  assert.ok(ntEn.includes(">Jerusalem</text>"));
+  assert.ok(ntEn.includes(">Scythopolis</text>"));
+  assert.ok(ntEn.includes(">Azotus</text>"));
+  assert.ok(ntEn.includes(">Ptolemais</text>"));
+  assert.ok(ntEn.includes(">Philadelphia</text>"));
+
+  // Print B&W draws inland tribal borders and shows 8-row legend (height 196), while print-color shows 7-row legend (height 178)
+  const bwEn = renderSvg(bundle, en, printBw);
+  assert.ok(bwEn.includes('data-id="region-inner-borders"'));
+  assert.ok(bwEn.includes(">Tribal boundary</text>"));
+  assert.ok(!bwEn.includes(">Region boundary</text>"));
+
+  for (const tr of [en, es, he, ar]) {
+    const cSvg = renderSvg(bundle, tr, printColor, {}, en);
+    const cLg = cSvg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
+    assert.ok(cLg, `${tr._meta.lang}: missing color legend rect`);
+    assert.equal(Number(cLg[1]), 178, `${tr._meta.lang}: 7-row print-color legend height should be 178`);
+
+    const bSvg = renderSvg(bundle, tr, printBw, {}, en);
+    const bLg = bSvg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
+    assert.ok(bLg, `${tr._meta.lang}: missing B&W legend rect`);
+    assert.equal(Number(bLg[1]), 196, `${tr._meta.lang}: 8-row print-bw legend height should be 196`);
+  }
+
+  // Independent layer toggle for cities_of_refuge
+  const noRefuge = new Set(bundle.layers.filter((l) => l.defaultVisible && l.id !== "cities_of_refuge").map((l) => l.id));
+  const svgNoRefuge = renderSvg(bundle, en, printColor, { visibleLayers: noRefuge });
+  assert.ok(!svgNoRefuge.includes('id="layer-cities_of_refuge"'));
+  assert.ok(!svgNoRefuge.includes(">Shechem</text>"));
+});

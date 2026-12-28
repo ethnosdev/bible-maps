@@ -13,13 +13,17 @@
     },
     "exodus": {
       "title": "الخروج والتيه في البرية"
+    },
+    "twelve-tribes": {
+      "title": "أسباط إسرائيل الاثنا عشر"
     }
   },
   "places": {
     "jerusalem": {
       "default": "القدس",
       "eras": {
-        "nt-palestine": "أورشليم"
+        "nt-palestine": "أورشليم",
+        "twelve-tribes": "يبوس (أورشليم)"
       }
     },
     "bethlehem": "بيت لحم",
@@ -56,7 +60,8 @@
     "hebron": {
       "default": "الخليل",
       "eras": {
-        "nt-palestine": "حبرون"
+        "nt-palestine": "حبرون",
+        "twelve-tribes": "حبرون"
       }
     },
     "masada": "مسعدة",
@@ -70,16 +75,27 @@
     "philadelphia": {
       "default": "فيلادلفيا",
       "eras": {
-        "exodus": "ربة عمون"
+        "exodus": "ربة عمون",
+        "twelve-tribes": "ربة عمون"
       }
     },
-    "scythopolis": "سكيثوبوليس",
+    "scythopolis": {
+      "default": "سكيثوبوليس",
+      "eras": {
+        "twelve-tribes": "بيت شان"
+      }
+    },
     "pella": "بيلا",
     "hippos": "هيبوس",
     "damascus": "دمشق",
     "tyre": "صور",
     "sidon": "صيدا",
-    "ptolemais": "بتولمايس",
+    "ptolemais": {
+      "default": "بتولمايس",
+      "eras": {
+        "twelve-tribes": "عكو"
+      }
+    },
     "emmaus_qubeibeh": {
       "default": "عمواس (القبيبة)",
       "short": "عمواس"
@@ -103,8 +119,18 @@
         "nt-palestine": "بحر الجليل"
       }
     },
-    "dead_sea": "البحر الميت",
-    "mediterranean_sea": "البحر الأبيض المتوسط",
+    "dead_sea": {
+      "default": "البحر الميت",
+      "eras": {
+        "twelve-tribes": "بحر الملح"
+      }
+    },
+    "mediterranean_sea": {
+      "default": "البحر الأبيض المتوسط",
+      "eras": {
+        "twelve-tribes": "البحر الكبير"
+      }
+    },
     "jordan_river": "نهر الأردن",
     "river_yarmuk": "نهر اليرموك",
     "river_jabbok": "نهر يبوق",
@@ -185,7 +211,39 @@
     "nile_river": "نهر النيل",
     "red_sea": "البحر الأحمر",
     "gulf_of_suez": "خليج السويس",
-    "gulf_of_aqaba": "خليج العقبة"
+    "gulf_of_aqaba": "خليج العقبة",
+    "shechem": "شكيم",
+    "kedesh": "قادش",
+    "golan": "جولان",
+    "ramoth_gilead": "راموت جلعاد",
+    "bezer": "باصر",
+    "dan": {
+      "default": "دان",
+      "eras": {
+        "twelve-tribes": "دان (لايش)"
+      }
+    },
+    "hazor": "حاصور",
+    "megiddo": "مجدو",
+    "dor": "دور",
+    "taanach": "تعنك",
+    "jezreel": "يزرعيل",
+    "ashtaroth": "عشتاروث",
+    "edrei": "إذرعي",
+    "jabesh_gilead": "يابيش جلعاد",
+    "shiloh": "شيلوه",
+    "bethel": "بيت إيل",
+    "ai": "عاي",
+    "gilgal": "الجلجال",
+    "gibeon": "جبعون",
+    "gezer": "جازر",
+    "ekron": "عقرون",
+    "gath": "جت",
+    "lachish": "لخيش",
+    "debir": "دبير",
+    "en_gedi": "عين جدي",
+    "succoth_gilead": "سكوت",
+    "aroer": "عروعير"
   },
   "regions": {
     "galilee": "الجليل",
@@ -218,7 +276,23 @@
     "edom": "أدوم",
     "moab": "مؤاب",
     "ammon": "عمون",
-    "midian": "مديان"
+    "midian": "مديان",
+    "tribe_asher": "أشير",
+    "tribe_naphtali": "نفتالي",
+    "tribe_zebulun": "زبولون",
+    "tribe_issachar": "يساكر",
+    "tribe_manasseh_west": "منسى",
+    "tribe_manasseh_east": "منسى",
+    "tribe_ephraim": "أفرايم",
+    "tribe_dan": "دان",
+    "tribe_dan_north": "دان",
+    "tribe_benjamin": "بنيامين",
+    "tribe_judah": "يهوذا",
+    "tribe_simeon": "شمعون",
+    "tribe_gad": "جاد",
+    "tribe_reuben": "رأوبين",
+    "philistia": "فلستية",
+    "aram": "أرام"
   },
   "ui": {
     "layer_land": "اليابسة",
@@ -285,6 +359,9 @@
     "variant_group_exodus_route": "مسار الخروج وجبل سيناء",
     "variant_exodus_south": "التقليدي (جبل موسى)",
     "variant_exodus_north": "الشمالي (جبل حلال)",
-    "variant_exodus_midian": "مديان (جبل اللوز)"
+    "variant_exodus_midian": "مديان (جبل اللوز)",
+    "layer_cities_of_refuge": "مدن الملجأ",
+    "legend_refuge": "مدينة ملجأ",
+    "legend_tribal_border": "حدود الأسباط"
   }
 }

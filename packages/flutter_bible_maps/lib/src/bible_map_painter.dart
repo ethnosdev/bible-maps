@@ -21,15 +21,17 @@ List<BibleMapLegendItem> _effectiveLegendItems(
   BibleMapBundle bundle,
   BibleMapTheme theme,
 ) {
-  final items = bundle.legendItems.isNotEmpty
-      ? List<BibleMapLegendItem>.from(bundle.legendItems)
-      : List<BibleMapLegendItem>.from(_defaultLegendItems);
   final hasInnerBorders = bundle.layers.any(
     (l) => l.kind == BibleMapLayerKind.polygon && l.innerBorders != null,
   );
-  if (theme.regionStroke != null &&
-      hasInnerBorders &&
-      !items.any((i) => i.symbol == 'region_border')) {
+  final showRegionBorders = theme.regionStroke != null && hasInnerBorders;
+  final raw = bundle.legendItems.isNotEmpty
+      ? bundle.legendItems
+      : _defaultLegendItems;
+  final items = raw
+      .where((i) => i.symbol != 'region_border' || showRegionBorders)
+      .toList();
+  if (showRegionBorders && !items.any((i) => i.symbol == 'region_border')) {
     items.add(const BibleMapLegendItem(
       key: 'legend_region_border',
       symbol: 'region_border',
@@ -720,7 +722,51 @@ class BibleMapPainter extends CustomPainter {
       final hollow = f.confidence.isUncertain;
       final center = Offset(f.x, f.y);
 
-      if (f.category == 'mountain') {
+      if (layer.role == 'refuge') {
+        final outerR = r + 2.6;
+        final innerR = math.max(1.8, r * 0.65);
+        final ringColor = hollow ? theme.markerHollowStroke : theme.markerFill;
+        canvas.drawCircle(
+          center,
+          outerR,
+          Paint()
+            ..color = theme.markerHollowFill
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawCircle(
+          center,
+          outerR,
+          Paint()
+            ..color = ringColor
+            ..strokeWidth = 1.4
+            ..style = PaintingStyle.stroke,
+        );
+        if (hollow) {
+          canvas.drawCircle(
+            center,
+            innerR,
+            Paint()
+              ..color = theme.markerHollowFill
+              ..style = PaintingStyle.fill,
+          );
+          canvas.drawCircle(
+            center,
+            innerR,
+            Paint()
+              ..color = theme.markerHollowStroke
+              ..strokeWidth = 1.2
+              ..style = PaintingStyle.stroke,
+          );
+        } else {
+          canvas.drawCircle(
+            center,
+            innerR,
+            Paint()
+              ..color = theme.markerFill
+              ..style = PaintingStyle.fill,
+          );
+        }
+      } else if (f.category == 'mountain') {
         final h = r * 1.5;
         final tri = Path()
           ..moveTo(f.x, f.y - h)
@@ -980,6 +1026,22 @@ class BibleMapPainter extends CustomPainter {
                 ..strokeWidth = theme.markerStrokeWidth
                 ..style = PaintingStyle.stroke,
             );
+          };
+        case 'refuge':
+          return (cx, cy) {
+            final c = Offset(cx, cy);
+            final outerR = ty.markerRadius(2) + 2.6;
+            final innerR = math.max(1.8, ty.markerRadius(2) * 0.65);
+            canvas.drawCircle(c, outerR, Paint()..color = theme.markerHollowFill);
+            canvas.drawCircle(
+              c,
+              outerR,
+              Paint()
+                ..color = theme.markerFill
+                ..strokeWidth = 1.4
+                ..style = PaintingStyle.stroke,
+            );
+            canvas.drawCircle(c, innerR, Paint()..color = theme.markerFill);
           };
         case 'mountain':
           return (cx, cy) {

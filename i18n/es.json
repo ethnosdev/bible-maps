@@ -13,10 +13,18 @@
     },
     "exodus": {
       "title": "El Éxodo y la travesía por el desierto"
+    },
+    "twelve-tribes": {
+      "title": "Las Doce Tribus de Israel"
     }
   },
   "places": {
-    "jerusalem": "Jerusalén",
+    "jerusalem": {
+      "default": "Jerusalén",
+      "eras": {
+        "twelve-tribes": "Jebús (Jerusalén)"
+      }
+    },
     "bethlehem": "Belén",
     "nazareth": "Nazaret",
     "capernaum": "Capernaúm",
@@ -44,7 +52,12 @@
     "lydda": "Lida",
     "antipatris": "Antípatris",
     "jamnia": "Jamnia",
-    "azotus": "Azoto",
+    "azotus": {
+      "default": "Azoto",
+      "eras": {
+        "twelve-tribes": "Asdod"
+      }
+    },
     "ashkelon": "Ascalón",
     "gaza": "Gaza",
     "beersheba": "Beerseba",
@@ -60,16 +73,27 @@
     "philadelphia": {
       "default": "Filadelfia",
       "eras": {
-        "exodus": "Rabá"
+        "exodus": "Rabá",
+        "twelve-tribes": "Rabá"
       }
     },
-    "scythopolis": "Escitópolis",
+    "scythopolis": {
+      "default": "Escitópolis",
+      "eras": {
+        "twelve-tribes": "Bet-seán"
+      }
+    },
     "pella": "Pela",
     "hippos": "Hipos",
     "damascus": "Damasco",
     "tyre": "Tiro",
     "sidon": "Sidón",
-    "ptolemais": "Tolemaida",
+    "ptolemais": {
+      "default": "Tolemaida",
+      "eras": {
+        "twelve-tribes": "Aco"
+      }
+    },
     "emmaus_qubeibeh": {
       "default": "Emaús (Qubeibeh)",
       "short": "Emaús"
@@ -93,8 +117,18 @@
         "nt-palestine": "Mar de Galilea"
       }
     },
-    "dead_sea": "Mar Muerto",
-    "mediterranean_sea": "Mar Mediterráneo",
+    "dead_sea": {
+      "default": "Mar Muerto",
+      "eras": {
+        "twelve-tribes": "Mar Salado"
+      }
+    },
+    "mediterranean_sea": {
+      "default": "Mar Mediterráneo",
+      "eras": {
+        "twelve-tribes": "Mar Grande"
+      }
+    },
     "jordan_river": "Río Jordán",
     "river_yarmuk": "Río Yarmuk",
     "river_jabbok": "Río Jaboc",
@@ -175,7 +209,39 @@
     "nile_river": "Río Nilo",
     "red_sea": "Mar Rojo",
     "gulf_of_suez": "Golfo de Suez",
-    "gulf_of_aqaba": "Golfo de Áqaba"
+    "gulf_of_aqaba": "Golfo de Áqaba",
+    "shechem": "Siquem",
+    "kedesh": "Cedes",
+    "golan": "Golán",
+    "ramoth_gilead": "Ramot de Galaad",
+    "bezer": "Beser",
+    "dan": {
+      "default": "Dan",
+      "eras": {
+        "twelve-tribes": "Dan (Lais)"
+      }
+    },
+    "hazor": "Hazor",
+    "megiddo": "Meguido",
+    "dor": "Dor",
+    "taanach": "Taanac",
+    "jezreel": "Jezreel",
+    "ashtaroth": "Astarot",
+    "edrei": "Edrei",
+    "jabesh_gilead": "Jabes de Galaad",
+    "shiloh": "Silo",
+    "bethel": "Betel",
+    "ai": "Hai",
+    "gilgal": "Gilgal",
+    "gibeon": "Gabaón",
+    "gezer": "Gezer",
+    "ekron": "Ecrón",
+    "gath": "Gat",
+    "lachish": "Laquis",
+    "debir": "Debir",
+    "en_gedi": "En-gadi",
+    "succoth_gilead": "Sucot",
+    "aroer": "Aroer"
   },
   "regions": {
     "galilee": "Galilea",
@@ -208,7 +274,23 @@
     "edom": "Edom",
     "moab": "Moab",
     "ammon": "Amón",
-    "midian": "Madián"
+    "midian": "Madián",
+    "tribe_asher": "Aser",
+    "tribe_naphtali": "Neftalí",
+    "tribe_zebulun": "Zabulón",
+    "tribe_issachar": "Isacar",
+    "tribe_manasseh_west": "Manasés",
+    "tribe_manasseh_east": "Manasés",
+    "tribe_ephraim": "Efraín",
+    "tribe_dan": "Dan",
+    "tribe_dan_north": "Dan",
+    "tribe_benjamin": "Benjamín",
+    "tribe_judah": "Judá",
+    "tribe_simeon": "Simeón",
+    "tribe_gad": "Gad",
+    "tribe_reuben": "Rubén",
+    "philistia": "Filistea",
+    "aram": "Aram"
   },
   "ui": {
     "layer_land": "Tierra",
@@ -275,6 +357,9 @@
     "variant_group_exodus_route": "Ruta del Éxodo y Sinaí",
     "variant_exodus_south": "Tradicional (Yebel Musa)",
     "variant_exodus_north": "Norte (Yebel Helal)",
-    "variant_exodus_midian": "Madián (Yabal al-Lawz)"
+    "variant_exodus_midian": "Madián (Yabal al-Lawz)",
+    "layer_cities_of_refuge": "Ciudades de refugio",
+    "legend_refuge": "Ciudad de refugio",
+    "legend_tribal_border": "Límite tribal"
   }
 }
