@@ -19,13 +19,17 @@
     },
     "monarchy": {
       "title": "הממלכה המאוחדת והמפולגת"
+    },
+    "ancient-near-east": {
+      "title": "עולם האבות"
     }
   },
   "places": {
     "jerusalem": {
       "default": "ירושלים",
       "eras": {
-        "twelve-tribes": "יבוס (ירושלים)"
+        "twelve-tribes": "יבוס (ירושלים)",
+        "ancient-near-east": "שלם (ירושלים)"
       }
     },
     "bethlehem": "בית לחם",
@@ -117,7 +121,8 @@
       "default": "הים התיכון",
       "eras": {
         "twelve-tribes": "הים הגדול",
-        "monarchy": "הים הגדול"
+        "monarchy": "הים הגדול",
+        "ancient-near-east": "הים הגדול"
       }
     },
     "jordan_river": "נהר הירדן",
@@ -244,7 +249,35 @@
     "tekoa": "תקוע",
     "ziklag": "צקלג",
     "medeba": "מידבא",
-    "tamar": "תמר"
+    "tamar": "תמר",
+    "ur": "אור כשדים",
+    "eridu": "ארידו",
+    "uruk": "ארך (אורוכ)",
+    "nippur": "ניפור",
+    "babylon": "בבל",
+    "susa": "שושן",
+    "asshur": "אשור",
+    "nineveh": "נינווה",
+    "nuzi": "נוזי",
+    "mari": "מארי",
+    "haran": "חרן",
+    "carchemish": "כרכמיש",
+    "aleppo": "חלב",
+    "ebla": "אבלה",
+    "ugarit": "אוגרית",
+    "tadmor": "תדמור",
+    "qadesh_orontes": "קדש",
+    "byblos": "גבל",
+    "hattusa": "חתושה",
+    "kanesh": "כנש",
+    "mount_ararat": "הר אררט",
+    "sodom": "סדום",
+    "zoan": "צוען",
+    "euphrates_river": "נהר פרת",
+    "tigris_river": "נהר חידקל",
+    "persian_gulf": "המפרץ הפרסי",
+    "lake_van": "ימת ואן",
+    "lake_urmia": "ימת אורמיה"
   },
   "regions": {
     "galilee": "הגליל",
@@ -295,7 +328,13 @@
     "philistia": "פלשת",
     "aram": "ארם",
     "israel": "ישראל",
-    "judah": "יהודה"
+    "judah": "יהודה",
+    "hatti": "חתי",
+    "paddan_aram": "פדן ארם",
+    "assyria": "אשור",
+    "babylonia": "בבל",
+    "elam": "עילם",
+    "syrian_desert": "המדבר הסורי"
   },
   "ui": {
     "layer_land": "יבשה",
@@ -370,6 +409,8 @@
     "layer_capitals": "ערי בירה",
     "legend_capital": "עיר בירה",
     "legend_united_monarchy": "הממלכה המאוחדת (דוד ושלמה)",
-    "legend_kingdom_border": "גבול ממלכה"
+    "legend_kingdom_border": "גבול ממלכה",
+    "layer_patriarchs_route": "מסע אברהם",
+    "legend_patriarchs_route": "מסע אברהם (בראשית י״א–י״ב)"
   }
 }

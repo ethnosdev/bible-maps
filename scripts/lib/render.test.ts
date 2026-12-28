@@ -501,3 +501,90 @@ test("Phase 2.4: monarchy renders 8 kingdoms, toggleable United Monarchy overlay
   assert.ok(svgNoRegions.includes('id="layer-united_monarchy"'));
   assert.ok(!svgNoRegions.includes('id="layer-regions"'));
 });
+
+test("Phase 2.5: ancient-near-east renders 7 borderless cultural regions, continuous Euphrates centerlines, toggleable Abraham migration route, and era overrides across all 4 languages", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/ancient-near-east.bundle.json"));
+  const ntBundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const tribesBundle = Bundle.parse(loadJson("dist/bundles/twelve-tribes.bundle.json"));
+  const monarchyBundle = Bundle.parse(loadJson("dist/bundles/monarchy.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const es = I18n.parse(loadJson("i18n/es.json"));
+  const he = I18n.parse(loadJson("i18n/he.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  assert.equal(bundle.viewport.width, 1250);
+  assert.equal(bundle.viewport.height, 800);
+  assert.ok(bundle.legendItems && bundle.legendItems.length === 7);
+
+  // 7 soft borderless cultural regions (noInnerBorders: true)
+  const regions = bundle.layers.find((l) => l.id === "regions");
+  assert.ok(regions && regions.kind === "polygon" && regions.features.length === 7);
+  assert.equal(regions.innerBorders, undefined, "ancient-near-east cultural regions must omit inner borders");
+
+  // Restored continuous Euphrates/Murat reservoir centerlines present in rivers layer
+  const rivers = bundle.layers.find((l) => l.id === "rivers");
+  assert.ok(rivers && rivers.kind === "line");
+  const riverIds = new Set(rivers.features.map((f) => f.id));
+  assert.ok(riverIds.has("river_firat_centerline"), "Upper Euphrates dam centerlines must be included");
+  assert.ok(riverIds.has("river_al_furat_centerline"), "Lake Assad dam centerline must be included");
+  assert.ok(riverIds.has("river_tigris") && riverIds.has("river_euphrates") && riverIds.has("river_nile"));
+
+  // Abraham's 3-leg migration route
+  const route = bundle.layers.find((l) => l.id === "patriarchs_route");
+  assert.ok(route && route.kind === "line" && route.role === "route" && route.defaultVisible);
+  assert.deepEqual(
+    route.features.map((f) => f.id).sort(),
+    ["abraham_canaan_egypt", "abraham_haran_canaan", "abraham_ur_haran"],
+  );
+
+  // Era-specific naming, dashed route styling, and uncertain sites on print-color
+  const colorEn = renderSvg(bundle, en, printColor);
+  assert.ok(colorEn.includes('id="layer-patriarchs_route"'));
+  assert.ok(colorEn.includes('stroke="#a83318"') && colorEn.includes('stroke-dasharray="7 3.5"'));
+  assert.ok(colorEn.includes(">Salem (Jerusalem)</text>"), "jerusalem must resolve as Salem (Jerusalem)");
+  assert.ok(colorEn.includes(">Salt Sea</text>"), "dead_sea must resolve as Salt Sea");
+  assert.ok(colorEn.includes(">Great Sea</text>"), "mediterranean_sea must resolve as Great Sea");
+  assert.ok(colorEn.includes(">Mount Ararat (?)</text>"));
+  assert.ok(colorEn.includes(">Sodom (?)</text>"));
+  assert.ok(colorEn.includes(">Hattusa</text>") && colorEn.includes(">Ur</text>") && colorEn.includes(">Haran</text>"));
+  assert.ok(colorEn.includes(">Abraham&#39;s migration (Gen 11–12)</text>") || colorEn.includes(">Abraham's migration (Gen 11–12)</text>"));
+
+  // Arabic biblical era overrides and RTL uncertainty mark
+  const colorAr = renderSvg(bundle, ar, printColor, {}, en);
+  assert.ok(colorAr.includes("سالم (أورشليم)"), "Arabic ANE must resolve jerusalem as سالم (أورشليم)");
+  assert.ok(colorAr.includes("حبرون"), "Arabic ANE must use biblical حبرون");
+  assert.ok(colorAr.includes("بحر الملح") && colorAr.includes("البحر الكبير"));
+  assert.ok(colorAr.includes("سدوم (؟)") && colorAr.includes("جبل أراراط (؟)"));
+
+  // Confirm earlier maps did NOT regress
+  assert.ok(renderSvg(ntBundle, en, printColor).includes(">Jerusalem</text>"));
+  assert.ok(renderSvg(tribesBundle, en, printColor).includes(">Jebus</tspan>"));
+  assert.ok(renderSvg(monarchyBundle, en, printColor).includes(">Jerusalem</text>"));
+
+  // Because noInnerBorders=true, both print-color and print-bw render an identical 7-row legend (height 178)
+  const bwEn = renderSvg(bundle, en, printBw);
+  assert.ok(!bwEn.includes('data-id="region-inner-borders"'));
+  assert.ok(bwEn.includes('stroke="#000000"') && bwEn.includes('stroke-dasharray="7 3.5"'));
+
+  for (const tr of [en, es, he, ar]) {
+    for (const th of [printColor, printBw]) {
+      const svg = renderSvg(bundle, tr, th, {}, en);
+      const lg = svg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
+      assert.ok(lg, `${tr._meta.lang}/${th.id}: missing legend rect`);
+      assert.equal(Number(lg[1]), 178, `${tr._meta.lang}/${th.id}: 7-row legend height should be 178`);
+    }
+  }
+
+  // Independent layer toggles: hide patriarchs_route OR hide regions
+  const noRoute = new Set(bundle.layers.filter((l) => l.defaultVisible && l.id !== "patriarchs_route").map((l) => l.id));
+  const svgNoRoute = renderSvg(bundle, en, printColor, { visibleLayers: noRoute });
+  assert.ok(!svgNoRoute.includes('id="layer-patriarchs_route"'));
+  assert.ok(svgNoRoute.includes('id="layer-regions"'));
+
+  const noRegions = new Set(bundle.layers.filter((l) => l.defaultVisible && l.id !== "regions").map((l) => l.id));
+  const svgNoRegions = renderSvg(bundle, en, printColor, { visibleLayers: noRegions });
+  assert.ok(svgNoRegions.includes('id="layer-patriarchs_route"'));
+  assert.ok(!svgNoRegions.includes('id="layer-regions"'));
+});

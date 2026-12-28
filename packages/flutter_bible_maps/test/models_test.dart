@@ -643,4 +643,84 @@ void main() {
       visibleLayers: {...bundle.defaultVisibleLayers}..remove('regions'),
     );
   });
+
+  test('BibleMapPainter smoke-paints ancient-near-east bundle with borderless regions and Abraham migration route', () {
+    final bundle = BibleMapBundle.fromJsonString(
+      File('../../dist/bundles/ancient-near-east.bundle.json').readAsStringSync(),
+    );
+    final en = BibleMapTranslations.fromJsonString(
+      File('../../i18n/en.json').readAsStringSync(),
+    );
+    final he = BibleMapTranslations.fromJsonString(
+      File('../../i18n/he.json').readAsStringSync(),
+    );
+    final ar = BibleMapTranslations.fromJsonString(
+      File('../../i18n/ar.json').readAsStringSync(),
+    );
+    final printColor = BibleMapTheme.fromJsonString(
+      File('../../themes/print-color.json').readAsStringSync(),
+    );
+    final printBw = BibleMapTheme.fromJsonString(
+      File('../../themes/print-bw.json').readAsStringSync(),
+    );
+
+    final regionsLayer = bundle.layers.firstWhere((l) => l.id == 'regions');
+    expect(regionsLayer.polygons, hasLength(7));
+    expect(regionsLayer.innerBorders, isNull);
+
+    final routeLayer =
+        bundle.layers.firstWhere((l) => l.id == 'patriarchs_route');
+    expect(routeLayer.role, 'route');
+    expect(routeLayer.defaultVisible, isTrue);
+    expect(routeLayer.lines, hasLength(3));
+
+    expect(printBw.routeDashes['patriarchs_route'], [7.0, 3.5]);
+
+    final compiled = CompiledBibleMap(bundle);
+
+    void smokePaint(
+      BibleMapTranslations tr,
+      BibleMapTheme theme, {
+      Set<String>? visibleLayers,
+    }) {
+      final textCache = BibleMapTextCache.build(
+        bundle: bundle,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        showUncertain: true,
+        strictCertainty: false,
+        variants: bundle.defaultVariants,
+      );
+      final painter = BibleMapPainter(
+        compiled: compiled,
+        textCache: textCache,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        visibleLayers: visibleLayers ?? bundle.defaultVisibleLayers,
+        variants: bundle.defaultVariants,
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      painter.paint(canvas, bundle.viewport);
+      final picture = recorder.endRecording();
+      picture.dispose();
+    }
+
+    smokePaint(en, printColor);
+    smokePaint(en, printBw);
+    smokePaint(he, printColor);
+    smokePaint(ar, printBw);
+    smokePaint(
+      en,
+      printColor,
+      visibleLayers: {...bundle.defaultVisibleLayers}..remove('patriarchs_route'),
+    );
+    smokePaint(
+      en,
+      printColor,
+      visibleLayers: {...bundle.defaultVisibleLayers}..remove('regions'),
+    );
+  });
 }

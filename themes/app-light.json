@@ -23,13 +23,15 @@
     "exodus_south": "#b8472a",
     "exodus_north": "#2a6f97",
     "exodus_midian": "#3d7a47",
-    "exodus_canaan": "#7a5230"
+    "exodus_canaan": "#7a5230",
+    "patriarchs_route": "#b8472a"
   },
   "routeDashes": {
     "exodus_south": "6 3",
     "exodus_north": "2.5 3",
     "exodus_midian": "8 3 1.5 3",
-    "exodus_canaan": "10 3.5"
+    "exodus_canaan": "10 3.5",
+    "patriarchs_route": "7 3.5"
   },
   "empireColors": {
     "empire_assyria": { "fill": "#dfaa8e", "stroke": "#9c4828", "opacity": 0.34 },

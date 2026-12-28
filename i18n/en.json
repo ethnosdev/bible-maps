@@ -19,13 +19,17 @@
     },
     "monarchy": {
       "title": "The United and Divided Monarchy"
+    },
+    "ancient-near-east": {
+      "title": "World of the Patriarchs"
     }
   },
   "places": {
     "jerusalem": {
       "default": "Jerusalem",
       "eras": {
-        "twelve-tribes": "Jebus (Jerusalem)"
+        "twelve-tribes": "Jebus (Jerusalem)",
+        "ancient-near-east": "Salem (Jerusalem)"
       }
     },
     "bethlehem": "Bethlehem",
@@ -134,14 +138,16 @@
       "default": "Dead Sea",
       "eras": {
         "twelve-tribes": "Salt Sea",
-        "monarchy": "Salt Sea"
+        "monarchy": "Salt Sea",
+        "ancient-near-east": "Salt Sea"
       }
     },
     "mediterranean_sea": {
       "default": "Mediterranean Sea",
       "eras": {
         "twelve-tribes": "Great Sea",
-        "monarchy": "Great Sea"
+        "monarchy": "Great Sea",
+        "ancient-near-east": "Great Sea"
       }
     },
     "jordan_river": "Jordan River",
@@ -268,7 +274,35 @@
     "tekoa": "Tekoa",
     "ziklag": "Ziklag",
     "medeba": "Medeba",
-    "tamar": "Tamar"
+    "tamar": "Tamar",
+    "ur": "Ur",
+    "eridu": "Eridu",
+    "uruk": "Uruk (Erech)",
+    "nippur": "Nippur",
+    "babylon": "Babylon",
+    "susa": "Susa",
+    "asshur": "Asshur",
+    "nineveh": "Nineveh",
+    "nuzi": "Nuzi",
+    "mari": "Mari",
+    "haran": "Haran",
+    "carchemish": "Carchemish",
+    "aleppo": "Aleppo",
+    "ebla": "Ebla",
+    "ugarit": "Ugarit",
+    "tadmor": "Tadmor",
+    "qadesh_orontes": "Qadesh",
+    "byblos": "Byblos",
+    "hattusa": "Hattusa",
+    "kanesh": "Kanesh",
+    "mount_ararat": "Mount Ararat",
+    "sodom": "Sodom",
+    "zoan": "Zoan",
+    "euphrates_river": "Euphrates River",
+    "tigris_river": "Tigris River",
+    "persian_gulf": "Persian Gulf",
+    "lake_van": "Lake Van",
+    "lake_urmia": "Lake Urmia"
   },
   "regions": {
     "galilee": "Galilee",
@@ -319,7 +353,13 @@
     "philistia": "Philistia",
     "aram": "Aram",
     "israel": "Israel",
-    "judah": "Judah"
+    "judah": "Judah",
+    "hatti": "Hatti",
+    "paddan_aram": "Paddan-aram",
+    "assyria": "Assyria",
+    "babylonia": "Babylonia",
+    "elam": "Elam",
+    "syrian_desert": "Syrian Desert"
   },
   "ui": {
     "layer_land": "Land",
@@ -394,6 +434,8 @@
     "layer_capitals": "Royal Capitals",
     "legend_capital": "Royal capital",
     "legend_united_monarchy": "United Monarchy (David & Solomon)",
-    "legend_kingdom_border": "Kingdom boundary"
+    "legend_kingdom_border": "Kingdom boundary",
+    "layer_patriarchs_route": "Abraham's Migration",
+    "legend_patriarchs_route": "Abraham's migration (Gen 11–12)"
   }
 }

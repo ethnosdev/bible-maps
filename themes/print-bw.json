@@ -32,7 +32,8 @@
     "exodus_south": "#000000",
     "exodus_north": "#1a1a1a",
     "exodus_midian": "#333333",
-    "exodus_canaan": "#000000"
+    "exodus_canaan": "#000000",
+    "patriarchs_route": "#000000"
   },
   "routeDashes": {
     "journey_1": "",
@@ -42,7 +43,8 @@
     "exodus_south": "6 3",
     "exodus_north": "2.5 3",
     "exodus_midian": "8 3 1.5 3",
-    "exodus_canaan": "10 3.5"
+    "exodus_canaan": "10 3.5",
+    "patriarchs_route": "7 3.5"
   },
   "empireColors": {
     "empire_assyria": { "fill": "#dcdcdc", "stroke": "#1a1a1a", "opacity": 0.45, "dash": "" },

@@ -53,6 +53,14 @@ const MODERN_RESERVOIRS = [
   "Great Bitter",
 ].map((n) => n.toLowerCase());
 
+/**
+ * Natural Earth `Lake Centerline` rivers whose modern reservoirs were stripped above.
+ * Restoring their centerlines under `river_<slug>_centerline` IDs closes modern dam
+ * gaps (Keban, Karakaya, Ataturk, Lake Assad, Lake Nasser) without altering existing
+ * river IDs.
+ */
+const RESTORED_RIVER_CENTERLINES = new Set(["firat", "al furat", "murat", "nile"]);
+
 interface Dataset {
   /** Natural Earth file stem, e.g. ne_10m_land */
   ne: string;
@@ -62,6 +70,8 @@ interface Dataset {
   idPrefix: string;
   /** Optional feature filter applied to raw NE properties. */
   keep?: (props: Record<string, unknown>) => boolean;
+  /** Optional secondary filter whose matching features are appended after `keep` (preserves fallback indices). */
+  appendExtra?: (props: Record<string, unknown>) => boolean;
 }
 
 const DATASETS: Dataset[] = [
@@ -72,6 +82,9 @@ const DATASETS: Dataset[] = [
     idPrefix: "river",
     // Drop modern canals (Suez, Ismailiya, ...), which postdate biblical times.
     keep: (p) => p.featurecla === "River" && !/canal|csatorna/i.test(String(p.name ?? "")),
+    appendExtra: (p) =>
+      p.featurecla === "Lake Centerline" &&
+      RESTORED_RIVER_CENTERLINES.has(String(p.name ?? "").toLowerCase()),
   },
   {
     ne: "ne_10m_lakes",
@@ -134,8 +147,10 @@ function slimProps(ds: Dataset, p: Record<string, unknown>, index: number): Reco
         .replace(/[^a-z0-9]+/g, "_")
         .replace(/^_|_$/g, "")
     : "";
+  const suffix =
+    ds.out === "rivers-10m.geojson" && p.featurecla === "Lake Centerline" ? "_centerline" : "";
   const props: Record<string, unknown> = {
-    id: slug ? `${ds.idPrefix}_${slug}` : `${ds.idPrefix}_${index}`,
+    id: slug ? `${ds.idPrefix}_${slug}${suffix}` : `${ds.idPrefix}_${index}`,
     source: SOURCE_TAG,
   };
   if (name) props.name = name;
@@ -173,7 +188,9 @@ async function main(): Promise<void> {
 
     // Filter on raw NE properties first (they carry the fields we match on).
     const parsed = JSON.parse(raw) as GeoCollection;
-    const kept = ds.keep ? parsed.features.filter((f) => ds.keep!(f.properties ?? {})) : parsed.features;
+    const primary = ds.keep ? parsed.features.filter((f) => ds.keep!(f.properties ?? {})) : parsed.features;
+    const extra = ds.appendExtra ? parsed.features.filter((f) => ds.appendExtra!(f.properties ?? {})) : [];
+    const kept = [...primary, ...extra];
     const removed = parsed.features.length - kept.length;
 
     const clipped = await clip(JSON.stringify({ type: "FeatureCollection", features: kept }));

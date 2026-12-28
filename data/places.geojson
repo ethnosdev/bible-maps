@@ -20,7 +20,8 @@
           "pauls-journeys",
           "exodus",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -568,7 +569,8 @@
           "nt-palestine",
           "exodus",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -593,7 +595,8 @@
           "nt-palestine",
           "exodus",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -618,7 +621,8 @@
           "nt-palestine",
           "exodus",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -912,7 +916,8 @@
           "nt-palestine",
           "pauls-journeys",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -962,7 +967,8 @@
           "nt-palestine",
           "pauls-journeys",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -1200,7 +1206,8 @@
           "nt-palestine",
           "exodus",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "original-cc0",
@@ -1226,7 +1233,8 @@
           "pauls-journeys",
           "exodus",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "original-cc0",
@@ -2635,7 +2643,8 @@
         "category": "region_label",
         "importance": 1,
         "eras": [
-          "pauls-journeys"
+          "pauls-journeys",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -2676,7 +2685,8 @@
         "importance": 1,
         "eras": [
           "pauls-journeys",
-          "exodus"
+          "exodus",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -2783,7 +2793,8 @@
         "category": "city",
         "importance": 2,
         "eras": [
-          "exodus"
+          "exodus",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -2805,7 +2816,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "exodus"
+          "exodus",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -3025,7 +3037,8 @@
         "category": "site",
         "importance": 1,
         "eras": [
-          "exodus"
+          "exodus",
+          "ancient-near-east"
         ],
         "confidence": "moderate",
         "source": "wikidata-cc0",
@@ -3255,7 +3268,8 @@
         "category": "water_label",
         "importance": 2,
         "eras": [
-          "exodus"
+          "exodus",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -3276,7 +3290,8 @@
         "category": "water_label",
         "importance": 1,
         "eras": [
-          "exodus"
+          "exodus",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -3358,7 +3373,8 @@
         "category": "region_label",
         "importance": 1,
         "eras": [
-          "exodus"
+          "exodus",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -3485,7 +3501,8 @@
         "importance": 1,
         "eras": [
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -3597,7 +3614,8 @@
         "importance": 1,
         "eras": [
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -3825,7 +3843,8 @@
         "importance": 2,
         "eras": [
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ancient-near-east"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -4705,6 +4724,737 @@
           "monarchy"
         ],
         "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          46.1031,
+          30.9628
+        ]
+      },
+      "properties": {
+        "id": "ur",
+        "wikidata_qid": "Q5699",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tell el-Muqayyar; Ur of the Chaldeans, homeland of Abraham (Gen 11:28, 31)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          45.9961,
+          30.8158
+        ]
+      },
+      "properties": {
+        "id": "eridu",
+        "wikidata_qid": "Q211820",
+        "category": "site",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tell Abu Shahrain; earliest Sumerian city near Ur in southern Mesopotamia."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          45.6361,
+          31.3222
+        ]
+      },
+      "properties": {
+        "id": "uruk",
+        "wikidata_qid": "Q168497",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Warka; biblical Erech in Shinar (Gen 10:10)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          45.2308,
+          32.1261
+        ]
+      },
+      "properties": {
+        "id": "nippur",
+        "wikidata_qid": "Q217120",
+        "category": "city",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Nuffar; ancient Sumerian and Babylonian religious center on the Euphrates plain."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.4208,
+          32.5422
+        ]
+      },
+      "properties": {
+        "id": "babylon",
+        "wikidata_qid": "Q5684",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Babel / Babylon on the Euphrates (Gen 10:10; 11:9)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          48.2575,
+          32.1892
+        ]
+      },
+      "properties": {
+        "id": "susa",
+        "wikidata_qid": "Q180773",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Shushan; ancient capital of Elam (Gen 14:1; Neh 1:1; Esth 1:2)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          43.2606,
+          35.4561
+        ]
+      },
+      "properties": {
+        "id": "asshur",
+        "wikidata_qid": "Q190150",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Qal'at Sherqat; ancient capital of Assyria on the Tigris (Gen 2:14; 10:11)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          43.1528,
+          36.3594
+        ]
+      },
+      "properties": {
+        "id": "nineveh",
+        "wikidata_qid": "Q5680",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Kuyunjik / Mosul; great Assyrian city on the Tigris (Gen 10:11; Jonah 1:2)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.2547,
+          35.3672
+        ]
+      },
+      "properties": {
+        "id": "nuzi",
+        "wikidata_qid": "Q674775",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Yorghan Tepe; Bronze Age Hurrian archive illuminating patriarchal legal customs."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          40.89,
+          34.5494
+        ]
+      },
+      "properties": {
+        "id": "mari",
+        "wikidata_qid": "Q244762",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tell Hariri; major Middle Bronze Age Amorite kingdom and archive on the Euphrates."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          39.0314,
+          36.86
+        ]
+      },
+      "properties": {
+        "id": "haran",
+        "wikidata_qid": "Q199547",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Harran; Terah's, Abraham's, and Laban's city in Paddan-aram (Gen 11:31; 27:43)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          38.015,
+          36.8286
+        ]
+      },
+      "properties": {
+        "id": "carchemish",
+        "wikidata_qid": "Q281622",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Jerablus; strategic Euphrates crossing between Mesopotamia and Syria (Isa 10:9)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          37.1631,
+          36.2022
+        ]
+      },
+      "properties": {
+        "id": "aleppo",
+        "wikidata_qid": "Q41183",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Halab (Yamhad); major Amorite kingdom capital of northern Syria."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.7986,
+          35.7981
+        ]
+      },
+      "properties": {
+        "id": "ebla",
+        "wikidata_qid": "Q5749",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tell Mardikh; Bronze Age Syrian city-state and royal archive."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.7856,
+          35.6019
+        ]
+      },
+      "properties": {
+        "id": "ugarit",
+        "wikidata_qid": "Q191369",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Ras Shamra; major Bronze Age Levantine port and Canaanite alphabetic archive."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          38.2686,
+          34.5503
+        ]
+      },
+      "properties": {
+        "id": "tadmor",
+        "wikidata_qid": "Q5747",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Palmyra; ancient desert oasis linking the Euphrates and Damascus."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.5206,
+          34.5578
+        ]
+      },
+      "properties": {
+        "id": "qadesh_orontes",
+        "wikidata_qid": "Q501007",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tell Nebi Mend; strategic Bronze Age city on the Orontes valley highway."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.68,
+          34.1208
+        ]
+      },
+      "properties": {
+        "id": "byblos",
+        "wikidata_qid": "Q173532",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Gebal (Byblos); ancient Phoenician port trading cedar with Egypt (Ezek 27:9)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.6153,
+          40.0197
+        ]
+      },
+      "properties": {
+        "id": "hattusa",
+        "wikidata_qid": "Q189522",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Bogazkale; capital of the Hittite kingdom (Hatti; cf. Gen 23)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.6347,
+          38.8503
+        ]
+      },
+      "properties": {
+        "id": "kanesh",
+        "wikidata_qid": "Q674772",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Kultepe; Old Assyrian trade colony (karum) in central Anatolia."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.2991,
+          39.7019
+        ]
+      },
+      "properties": {
+        "id": "mount_ararat",
+        "wikidata_qid": "Q72303",
+        "category": "mountain",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "traditional",
+        "source": "wikidata-cc0",
+        "notes": "Traditional peak associated with the mountains of Ararat (Gen 8:4)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.53,
+          31.18
+        ]
+      },
+      "properties": {
+        "id": "sodom",
+        "wikidata_qid": "Q164964",
+        "category": "site",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "disputed",
+        "source": "original-cc0",
+        "notes": "Cities of the Plain (Gen 13:12; 19:24); traditional southern Dead Sea site, location debated."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          31.88,
+          30.9767
+        ]
+      },
+      "properties": {
+        "id": "zoan",
+        "wikidata_qid": "Q244323",
+        "category": "city",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tanis; ancient eastern Nile Delta city near Goshen (Num 13:22; Ps 78:12)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          42.1,
+          33.9
+        ]
+      },
+      "properties": {
+        "id": "euphrates_river",
+        "wikidata_qid": "Q34589",
+        "category": "water_label",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.2,
+          34.2
+        ]
+      },
+      "properties": {
+        "id": "tigris_river",
+        "wikidata_qid": "Q35591",
+        "category": "water_label",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          49.4,
+          28.8
+        ]
+      },
+      "properties": {
+        "id": "persian_gulf",
+        "wikidata_qid": "Q34675",
+        "category": "water_label",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          42.95,
+          38.62
+        ]
+      },
+      "properties": {
+        "id": "lake_van",
+        "wikidata_qid": "Q126307",
+        "category": "water_label",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          45.45,
+          37.7
+        ]
+      },
+      "properties": {
+        "id": "lake_urmia",
+        "wikidata_qid": "Q199551",
+        "category": "water_label",
+        "importance": 3,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.4,
+          39.2
+        ]
+      },
+      "properties": {
+        "id": "hatti",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          39,
+          35.6
+        ]
+      },
+      "properties": {
+        "id": "paddan_aram",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          43.3,
+          36
+        ]
+      },
+      "properties": {
+        "id": "assyria",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          45,
+          32
+        ]
+      },
+      "properties": {
+        "id": "babylonia",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          48.7,
+          32.7
+        ]
+      },
+      "properties": {
+        "id": "elam",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          39.6,
+          32.1
+        ]
+      },
+      "properties": {
+        "id": "syrian_desert",
+        "category": "region_label",
+        "importance": 2,
+        "eras": [
+          "ancient-near-east"
+        ],
+        "confidence": "high",
         "source": "original-cc0"
       }
     }

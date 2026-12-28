@@ -1,0 +1,60 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "abraham_ur_haran", "group": "patriarchs_route", "direction": "forward", "confidence": "moderate", "source": "original-cc0" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [46.1031, 30.9628],
+          [45.6361, 31.3222],
+          [45.2308, 32.1261],
+          [44.4208, 32.5422],
+          [43.45, 33.35],
+          [42.25, 34.15],
+          [40.89, 34.5494],
+          [40.15, 35.38],
+          [39.42, 36.12],
+          [39.0314, 36.86]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "abraham_haran_canaan", "group": "patriarchs_route", "direction": "forward", "confidence": "moderate", "source": "original-cc0" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [39.0314, 36.86],
+          [38.015, 36.8286],
+          [37.1631, 36.2022],
+          [36.7986, 35.7981],
+          [36.5206, 34.5578],
+          [36.2919, 33.5131],
+          [35.6522, 33.2489],
+          [35.2819, 32.2136],
+          [35.2217, 31.9306],
+          [35.0986, 31.535],
+          [34.7867, 31.2522]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "abraham_canaan_egypt", "group": "patriarchs_route", "direction": "forward", "confidence": "moderate", "source": "original-cc0" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [34.7867, 31.2522],
+          [34.4597, 31.5075],
+          [33.75, 31.12],
+          [32.85, 31.04],
+          [31.88, 30.9767],
+          [31.3075, 30.1294],
+          [31.2508, 29.8447]
+        ]
+      }
+    }
+  ]
+}

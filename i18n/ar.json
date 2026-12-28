@@ -19,6 +19,9 @@
     },
     "monarchy": {
       "title": "المملكة المتحدة والمنقسمة"
+    },
+    "ancient-near-east": {
+      "title": "عالم الآباء البطاركة"
     }
   },
   "places": {
@@ -27,7 +30,8 @@
       "eras": {
         "nt-palestine": "أورشليم",
         "twelve-tribes": "يبوس (أورشليم)",
-        "monarchy": "أورشليم"
+        "monarchy": "أورشليم",
+        "ancient-near-east": "سالم (أورشليم)"
       }
     },
     "bethlehem": "بيت لحم",
@@ -71,7 +75,8 @@
       "eras": {
         "nt-palestine": "حبرون",
         "twelve-tribes": "حبرون",
-        "monarchy": "حبرون"
+        "monarchy": "حبرون",
+        "ancient-near-east": "حبرون"
       }
     },
     "masada": "مسعدة",
@@ -137,14 +142,16 @@
       "default": "البحر الميت",
       "eras": {
         "twelve-tribes": "بحر الملح",
-        "monarchy": "بحر الملح"
+        "monarchy": "بحر الملح",
+        "ancient-near-east": "بحر الملح"
       }
     },
     "mediterranean_sea": {
       "default": "البحر الأبيض المتوسط",
       "eras": {
         "twelve-tribes": "البحر الكبير",
-        "monarchy": "البحر الكبير"
+        "monarchy": "البحر الكبير",
+        "ancient-near-east": "البحر الكبير"
       }
     },
     "jordan_river": "نهر الأردن",
@@ -271,7 +278,35 @@
     "tekoa": "تقوع",
     "ziklag": "صقلغ",
     "medeba": "مادبا",
-    "tamar": "تامار"
+    "tamar": "تامار",
+    "ur": "أور الكلدانيين",
+    "eridu": "إريدو",
+    "uruk": "أوروك (أرك)",
+    "nippur": "نيبور",
+    "babylon": "بابل",
+    "susa": "شوشن",
+    "asshur": "آشور",
+    "nineveh": "نينوى",
+    "nuzi": "نوزي",
+    "mari": "ماري",
+    "haran": "حاران",
+    "carchemish": "كركميش",
+    "aleppo": "حلب",
+    "ebla": "إبلا",
+    "ugarit": "أوغاريت",
+    "tadmor": "تدمر",
+    "qadesh_orontes": "قادش",
+    "byblos": "جبيل",
+    "hattusa": "خاتوشا",
+    "kanesh": "كانيش",
+    "mount_ararat": "جبل أراراط",
+    "sodom": "سدوم",
+    "zoan": "صوعن",
+    "euphrates_river": "نهر الفرات",
+    "tigris_river": "نهر دجلة",
+    "persian_gulf": "الخليج الفارسي",
+    "lake_van": "بحيرة وان",
+    "lake_urmia": "بحيرة أرومية"
   },
   "regions": {
     "galilee": "الجليل",
@@ -322,7 +357,13 @@
     "philistia": "فلستية",
     "aram": "أرام",
     "israel": "إسرائيل",
-    "judah": "يهوذا"
+    "judah": "يهوذا",
+    "hatti": "حاتي",
+    "paddan_aram": "فدان أرام",
+    "assyria": "آشور",
+    "babylonia": "بابل",
+    "elam": "عيلام",
+    "syrian_desert": "بادية الشام"
   },
   "ui": {
     "layer_land": "اليابسة",
@@ -397,6 +438,8 @@
     "layer_capitals": "العواصم الملكية",
     "legend_capital": "عاصمة ملكية",
     "legend_united_monarchy": "المملكة المتحدة (داود وسليمان)",
-    "legend_kingdom_border": "حدود المملكة"
+    "legend_kingdom_border": "حدود المملكة",
+    "layer_patriarchs_route": "هجرة إبراهيم",
+    "legend_patriarchs_route": "هجرة إبراهيم (تك ١١–١٢)"
   }
 }
