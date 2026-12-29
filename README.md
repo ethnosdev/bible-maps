@@ -38,7 +38,7 @@ This checklist tracks the remaining work required before removing the pre-produc
 - [ ] **Comprehensive visual audit of all 7 maps:** Inspect every map across all 4 themes (`app-light`, `app-dark`, `print-color`, `print-bw`) and all 4 languages (`en`, `es`, `he`, `ar`) at 300-DPI PNG and vector PDF to catch any subtle label collisions, awkward wraps, clipped halos, dense-area crowding, legend/scale-bar balance issues, or B&W contrast problems.
 - [ ] **Cartographic & historical/scholarly review:** Review ancient coastlines, restored ancient river courses, tribal/kingdom/empire boundaries, road and route paths, place coordinates, confidence tiers (`high` / `moderate` / `disputed` / `traditional`), and competing scholarly hypothesis options.
 - [ ] **Native-speaker translation & RTL typography audit:** Proofread biblical place names, era-specific historical names, region names, and UI strings in Spanish (`es`), Hebrew (`he`), and Arabic (`ar`), verifying HarfBuzz/RTL rendering and biblical spelling conventions.
-- [ ] **Flutter CI, visual parity & device testing:** Fix `packages/flutter_bible_maps/` CI (`flutter analyze` / `flutter test`) and re-enable the `flutter-test` job in [`.github/workflows/build.yml`](.github/workflows/build.yml); visually compare `CustomPainter` rendering against the reference SVGs across all 7 maps, themes, and RTL languages on iOS, Android, and desktop, and verify tap hit-testing and zoom scaling.
+- [ ] **Flutter package parity & testing (separate repo):** Track `flutter_bible_maps` analyzer/test fixes, `CustomPainter` visual parity against the reference SVGs across all 7 maps, themes, and RTL languages, and tap hit-testing / zoom scaling in the separate `flutter_bible_maps` repository.
 - [ ] **Web demo & physical print testing:** Test the deployed GitHub Pages web demo across desktop and mobile browsers (pan/zoom, layer/variant toggles, SVG/PNG downloads) and run physical test prints of the PDF exports on color and monochrome laser/inkjet printers.
 - [ ] **Pre-release feedback & polish pass:** Address issues reported from pre-production previews, freeze v1.0 bundle/theme contracts, and finalize release packaging.
 
@@ -91,6 +91,7 @@ To publish updates intentionally (normal commits to `main` do **not** trigger Gi
 - `scripts/` — build, fetch, validation, release packaging, and rendering pipeline (`scripts/lib/render.ts` is shared with the web demo)
 - `docs/` — bundle contract (`BUNDLE_FORMAT.md`), v2 terrain design (`TERRAIN_V2.md`), and per-phase design specs
 - `web-demo/` — static Vite + TypeScript viewer and SVG/PNG exporter (deployed to GitHub Pages)
-- `packages/flutter_bible_maps/` — zero-dependency Flutter `CustomPainter` package and example app
 - `.github/workflows/build.yml` — on-demand (`workflow_dispatch` and `v*` tag) validation, print-pack builds, GitHub Pages deploy, and release publishing
 - `dist/` — compiled bundles (`dist/bundles/`) and SVGs (`dist/svg/`); generated `dist/png/`, `dist/pdf/`, and `dist/release/` archives are gitignored
+
+*(The companion Flutter `CustomPainter` package, `flutter_bible_maps`, is maintained in a separate repository consuming the same compiled `.bundle.json`, `i18n/`, and `themes/` assets.)*

@@ -1,6 +1,6 @@
 # Bundle Format Specification (`dist/bundles/<id>.bundle.json`)
 
-This document describes the compiled JSON contract produced by `scripts/build-bundles.ts` and validated by `Bundle` in [`scripts/lib/schemas.ts`](../scripts/lib/schemas.ts). It is consumed by the SVG renderer (`scripts/lib/render.ts`), the web demo (`web-demo/`), and the Flutter package (`packages/flutter_bible_maps/`).
+This document describes the compiled JSON contract produced by `scripts/build-bundles.ts` and validated by `Bundle` in [`scripts/lib/schemas.ts`](../scripts/lib/schemas.ts). It is consumed by the SVG renderer (`scripts/lib/render.ts`), the web demo (`web-demo/`), and the companion `flutter_bible_maps` package (maintained in a separate repository).
 
 ---
 

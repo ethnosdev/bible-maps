@@ -1,8 +1,7 @@
 /**
  * Copies compiled bundles, translations and themes from the single source of truth
- * (dist/bundles/, i18n/, themes/) into consumer apps:
+ * (dist/bundles/, i18n/, themes/) into the static web demo:
  *   - web-demo/public/data/
- *   - packages/flutter_bible_maps/example/assets/
  *
  * Also writes a manifest.json listing available maps, themes and languages.
  *
@@ -16,7 +15,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const TARGETS = [
   path.join(ROOT, "web-demo", "public", "data"),
-  path.join(ROOT, "packages", "flutter_bible_maps", "example", "assets"),
 ];
 
 async function jsonFiles(dir: string, suffix = ".json"): Promise<string[]> {

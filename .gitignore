@@ -7,8 +7,3 @@ dist/pdf/
 dist/release/
 web-demo/dist/
 web-demo/public/data/
-packages/flutter_bible_maps/example/assets/
-.dart_tool/
-packages/flutter_bible_maps/build/
-packages/flutter_bible_maps/pubspec.lock
-packages/flutter_bible_maps/example/pubspec.lock

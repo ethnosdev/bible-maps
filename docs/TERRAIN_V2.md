@@ -33,7 +33,7 @@ In compiled v1 bundles, `scripts/build-bundles.ts` emits:
 
 ### Why This Preserves Backwards Compatibility
 
-- **v1 Renderers (`scripts/lib/render.ts`, `packages/flutter_bible_maps/`)** already know how to parse `kind: "polygon"` with `future: true` and empty `features: []`, and skip rendering when the layer is not in `visibleLayers`.
+- **v1 Renderers (`scripts/lib/render.ts`, separate `flutter_bible_maps` package)** already know how to parse `kind: "polygon"` with `future: true` and empty `features: []`, and skip rendering when the layer is not in `visibleLayers`.
 - **v1 UI Controls (`web-demo/src/main.ts`, Flutter example app)** hide any layer where `layer.future === true` from the layer toggle list.
 - **Z-order is already fixed:** Placing `terrain` between `land` and `regions` ensures elevation tints sit naturally on top of land fills while remaining underneath translucent kingdom/tribal fills, rivers, lakes, roads, routes, markers, and labels.
 
@@ -150,7 +150,7 @@ When implementing v2 terrain in a future milestone:
    - `scripts/lib/schemas.ts` (`LayerRole` + optional `Theme.terrain`)
    - `scripts/build-bundles.ts` (clip contour polygons to `land` and map `bandIndex` -> `fillIndex`)
    - `scripts/lib/render.ts` (render `role === "terrain"` polygons using `theme.terrain`)
-   - `packages/flutter_bible_maps/` (`BibleMapTheme.terrain` + `BibleMapPainter` parity)
+   - `flutter_bible_maps` (separate repository: `BibleMapTheme.terrain` + `BibleMapPainter` parity)
    - `i18n/*.json` (`ui.layer_terrain` across all languages)
    - `docs/BUNDLE_FORMAT.md` (document finalized v2 fields)
 4. **Verify provenance:** Record every DEM source tile and SHA-256 checksum in `data/physical/` and `SOURCES.md`, and verify `npm run validate` passes.

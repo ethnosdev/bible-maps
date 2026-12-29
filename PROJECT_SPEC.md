@@ -61,7 +61,7 @@ Choose a deterministic, CLI-first stack that requires zero desktop GIS GUIs and 
   * **Schema Validation:** `zod` (strict validation of all GeoJSON, i18n, and map config files).
   * **Print Export (PDF & High-DPI PNG):** `playwright` (headless Chromium) rendering the generated SVG inside an HTML wrapper. *Why Playwright?* Chromium uses HarfBuzz/Pango text shaping, guaranteeing 100% accurate rendering of complex scripts and RTL languages (Hebrew, Arabic, Devanagari, etc.) for both PDF and 300-DPI PNG exports.
 * **Demo Web App:** Static **Vite + TypeScript** web app (deployable to GitHub Pages) that loads the compiled map bundles, lets users toggle layers, switch languages, switch uncertainty views, change themes, and download SVG/PNG.
-* **Flutter Integration:** A minimal, zero-heavy-dependency **Flutter package** (`packages/flutter_bible_maps/`) that consumes the exact same lightweight pre-projected `.bundle.json` + `i18n/<lang>.json` and renders natively via Flutter's `CustomPainter` inside an `InteractiveViewer` (60fps crisp vector zoom, instant layer toggles, live language switching, offline-ready).
+* **Flutter Integration:** A minimal, zero-heavy-dependency **Flutter package** (`flutter_bible_maps`, maintained in a separate repository) that consumes the exact same lightweight pre-projected `.bundle.json` + `i18n/<lang>.json` and renders natively via Flutter's `CustomPainter` inside an `InteractiveViewer` (60fps crisp vector zoom, instant layer toggles, live language switching, offline-ready).
 
 ### Key Architectural Insight: Pre-Projected Map Bundles
 Rather than forcing Flutter and Web apps to run heavy GIS projection libraries at runtime, the build pipeline compiles each map into a **pre-projected `bundle.json`** in a normalized 2D viewport (e.g., `1000 × 800` units):
@@ -113,8 +113,6 @@ bible-maps-cc0/
 │   ├── build-bundles.ts          # Clips, simplifies, projects -> bundle.json
 │   ├── render-svg.ts             # bundle.json + i18n + theme -> layered SVG
 │   └── export-print.ts           # SVG -> 300-DPI PNG & vector PDF via Playwright
-├── packages/
-│   └── flutter_bible_maps/       # Reusable Flutter widget + example app
 ├── web-demo/                     # Interactive static web viewer & exporter
 └── dist/                         # Compiled, ready-to-use outputs (bundles, SVGs, PDFs, PNGs)
 ```
@@ -341,7 +339,7 @@ A lightweight static single-page app (no backend required) that lets users:
 * Switch theme (`app-light`, `app-dark`, `print-color`, `print-bw`).
 * Click **Download SVG** or **Download PNG** with their exact current settings.
 
-### 9.2 Flutter Package (`packages/flutter_bible_maps/`)
+### 9.2 Flutter Package (`flutter_bible_maps`, Separate Repository)
 A self-contained, idiomatic Flutter widget package ready to drop into a Bible app:
 * `BibleMapWidget`:
   * Accepts `BibleMapBundle`, `BibleMapTranslations`, `BibleMapTheme`, `Set<String> visibleLayers`, `bool showUncertain`, and an optional `onPlaceTap(String placeId)` callback (crucial for Bible apps so tapping "Capernaum" can show verses or study notes!).
@@ -369,7 +367,7 @@ Built **1 complete, high-value map** end-to-end: **`nt-palestine` (Judea and Gal
 3. Created `maps/nt-palestine.map.json` with hardened geometry & layout QC gates (`collisions=0`, `allVariantCollisions=0`, `underwater=0`, `roadWaterHits=0`, `offshoreRiverEnds=0`, `regionGaps=0`, `regionOverlaps=0`, `regionOutside=0`).
 4. Implemented `scripts/fetch-wikidata-i18n.ts` and curated verified translations for **`en`**, **`es`**, **`he`**, and **`ar`**.
 5. Implemented `scripts/build-bundles.ts`, `scripts/render-svg.ts`, and `scripts/export-print.ts` (layered SVGs, 300-DPI PNGs, and vector PDFs with embedded Noto fonts across all 4 themes × 4 languages).
-6. Built `web-demo/` and `packages/flutter_bible_maps/` with full SVG ↔ Flutter visual parity (`docs/BUNDLE_FORMAT.md`).
+6. Built `web-demo/` and the companion `flutter_bible_maps` package (later extracted into its own repository) with full SVG ↔ Flutter visual parity (`docs/BUNDLE_FORMAT.md`).
 * **Freeze Rule:** `nt-palestine` is frozen as publish-ready v1. All Phase 2 work must keep `nt-palestine` regression-free.
 
 ### Phase 2: Core Biblical Atlas (Progressive Expansion)
@@ -383,7 +381,7 @@ Backwards-compatible upgrades required before adding wide/multi-route/empire map
 * Add optional `legendItems` on `MapConfig`/`Bundle` for map-specific legends (with default fallback matching `nt-palestine`) and dynamic legend/title envelope reservation in `build-bundles.ts`.
 * Add optional `routeDashes` and `empireColors` on `Theme` (so `print-bw` distinguishes multiple routes and overlapping empires by line pattern, not just gray shades).
 * Add optional layer `role` (`"regions" | "empire" | "route"`), `includeIds`, `smooth`, `snapToPlaces`, `noInnerBorders`, extended mile scale-bar choices (`[5..1000]`), and per-map `qc` flags (`requireFullRegionCoverage`, `checkRegionOverlaps`, `checkRegionLabelContainment`, `regionLabelAllowOffshoreIds`, `checkOffshoreRiverEnds`, `clipRiversToLand`).
-* Mirror all additions identically in `scripts/lib/render.ts`, `packages/flutter_bible_maps/`, `web-demo/`, and `docs/BUNDLE_FORMAT.md`.
+* Mirror all additions identically in `scripts/lib/render.ts`, `web-demo/`, `docs/BUNDLE_FORMAT.md`, and the separate `flutter_bible_maps` package.
 
 #### Core Atlas Maps (Risk-First Rollout Order)
 1. **Phase 2.1 — `pauls-journeys`** *(Complete: `docs/PHASE_2_1_DESIGN.md`)*: Paul's Missionary Journeys & the Early Church (landscape `1250 × 800`, Rome to Antioch/Jerusalem; 18 Roman provinces; 4 independently toggleable directional route layers for 1st, 2nd, 3rd journeys and Voyage to Rome with distinct B&W dash patterns).
@@ -396,7 +394,7 @@ Backwards-compatible upgrades required before adding wide/multi-route/empire map
 #### Deferred (Post-Phase 2)
 * **`jerusalem-nt`** *(optional city-scale schematic)*: 1st-century Jerusalem (Temple Mount, walls, gates, pools, Golgotha variants). Deferred until after the 6 core regional atlas maps are complete so Phase 2 stays focused on the regional atlas without adding city-scale (meter/foot) schema extensions prematurely.
 
-* **Acceptance Criteria:** Every map passes `npm run validate`, `npm run typecheck`, `npm test`, and `npm run build:web`; meets the `< 150 KB` bundle and `< 200 KB` SVG budgets; has full 4-language (`en`, `es`, `he`, `ar`) parity; mirrors all features in `packages/flutter_bible_maps/`; passes visual inspection of 300-DPI PNG exports; and shares unified place IDs across eras.
+* **Acceptance Criteria:** Every map passes `npm run validate`, `npm run typecheck`, `npm test`, and `npm run build:web`; meets the `< 150 KB` bundle and `< 200 KB` SVG budgets; has full 4-language (`en`, `es`, `he`, `ar`) parity; stays compatible with `docs/BUNDLE_FORMAT.md` (and the separate `flutter_bible_maps` package); passes visual inspection of 300-DPI PNG exports; and shares unified place IDs across eras.
 
 ### Phase 3: Polish & Future Hooks *(Complete — Pre-production Release Readiness)*
 * Added on-demand GitHub Actions workflow (`.github/workflows/build.yml`, triggered explicitly via `v*` tags or manual `workflow_dispatch`) to run validation, TypeScript tests, build all bundles/SVGs/300-DPI PNG & vector PDF print packs, deploy `web-demo` to GitHub Pages, and publish releases via `scripts/package-release.ts`.

@@ -68,7 +68,7 @@ Place names, region names, map titles, and UI strings are completely decoupled f
    - `ui`: Translate all UI, layer, legend, and variant labels.
 
 4. **Check script & typography support:**
-   - **LTR & RTL:** Both SVG (`scripts/lib/render.ts`) and Flutter (`packages/flutter_bible_maps/`) honor `_meta.dir`. RTL languages render water and uncertain labels upright to avoid synthetic oblique slanting.
+   - **LTR & RTL:** Both SVG (`scripts/lib/render.ts`) and downstream renderers (such as the separate `flutter_bible_maps` package) honor `_meta.dir`. RTL languages render water and uncertain labels upright to avoid synthetic oblique slanting.
    - **Fonts:** Print exports (`scripts/export-print.ts`) and the web demo embed open-licensed `@fontsource/noto-*` fonts for Latin, Hebrew, and Arabic. If your language requires another script (e.g., Devanagari, Cyrillic, Greek, CJK), note the corresponding open-licensed Noto font package in your PR so print exports embed it cleanly.
 
 5. **Rebuild, validate, and visually check:**
@@ -94,7 +94,7 @@ Before authoring a new map, open a GitHub Issue describing the biblical era, geo
 - **Single-scale, lightweight vectors:** No slippy tiles or tile servers. Target **`< 150 KB`** per compiled `.bundle.json` and **`< 200 KB`** per exported `.svg` (enforced by `npm run validate`).
 - **Data-first source of truth:** Never hand-edit output SVGs in `dist/svg/`. All outputs must compile deterministically from `data/`, `i18n/`, `themes/`, and `maps/<id>.map.json`.
 - **First-class uncertainty:** Tag every place, border, and route with `confidence` (`"high"`, `"moderate"`, `"disputed"`, or `"traditional"`), and use `alternate_group` / `variant` for competing scholarly hypotheses.
-- **Keep `nt-palestine` and existing maps regression-free:** Shared edits to `data/places.geojson`, `scripts/`, `themes/`, or `packages/flutter_bible_maps/` must not break existing maps.
+- **Keep `nt-palestine` and existing maps regression-free:** Shared edits to `data/places.geojson`, `scripts/`, or `themes/` must not break existing maps.
 
 ### Authoring Workflow
 
@@ -118,8 +118,8 @@ Before authoring a new map, open a GitHub Issue describing the biblical era, geo
    npm run build:web
    ```
    - Review the QC output printed by `build-bundles.ts` (`collisions`, `underwater`, `roadWaterHits`, etc.) and resolve collisions using `labelOverrides`.
-   - Add regression tests in `scripts/lib/render.test.ts` and `packages/flutter_bible_maps/test/models_test.dart` (verifying SVG ↔ Flutter parity).
-   - If you add a new bundle or theme capability, mirror it in `scripts/lib/render.ts`, `packages/flutter_bible_maps/`, `web-demo/`, and [`docs/BUNDLE_FORMAT.md`](docs/BUNDLE_FORMAT.md).
+   - Add regression tests in `scripts/lib/render.test.ts`.
+   - If you add a new bundle or theme capability, mirror it in `scripts/lib/render.ts`, `web-demo/`, and [`docs/BUNDLE_FORMAT.md`](docs/BUNDLE_FORMAT.md) (and note any downstream update needed in the separate `flutter_bible_maps` repository).
 7. **Export and visually inspect PNGs:**
    ```sh
    npm run export:print -- --map <id> --format png
@@ -147,12 +147,4 @@ npm run validate
 npm run typecheck
 npm test
 npm run build:web
-```
-
-If you modified `packages/flutter_bible_maps/` or the bundle/theme schema, also run:
-
-```sh
-cd packages/flutter_bible_maps
-flutter analyze
-flutter test
 ```

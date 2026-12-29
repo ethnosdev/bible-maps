@@ -76,28 +76,6 @@ jobs:
         with:
           path: web-demo/dist
 
-  # Temporarily disabled while packages/flutter_bible_maps/ is brought up to
-  # green on CI (tracked in README.md pre-v1.0 checklist).
-  # flutter-test:
-  #   name: Flutter Analyze & Test
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v4
-  #
-  #     - name: Setup Flutter
-  #       uses: subosito/flutter-action@v2
-  #       with:
-  #         channel: stable
-  #         cache: true
-  #
-  #     - name: Analyze and test flutter_bible_maps
-  #       working-directory: packages/flutter_bible_maps
-  #       run: |
-  #         flutter pub get
-  #         flutter analyze
-  #         flutter test
-
   deploy-pages:
     name: Deploy Web Demo to GitHub Pages
     needs: [validate-and-build]
