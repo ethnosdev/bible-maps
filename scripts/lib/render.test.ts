@@ -588,3 +588,92 @@ test("Phase 2.5: ancient-near-east renders 7 borderless cultural regions, contin
   assert.ok(svgNoRegions.includes('id="layer-patriarchs_route"'));
   assert.ok(!svgNoRegions.includes('id="layer-regions"'));
 });
+
+test("Phase 2.6: ot-empires renders 3 toggleable nested empires, 7 capital stars, exile/return routes, and era overrides across all 4 languages", () => {
+  const bundle = Bundle.parse(loadJson("dist/bundles/ot-empires.bundle.json"));
+  const ntBundle = Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json"));
+  const aneBundle = Bundle.parse(loadJson("dist/bundles/ancient-near-east.bundle.json"));
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const es = I18n.parse(loadJson("i18n/es.json"));
+  const he = I18n.parse(loadJson("i18n/he.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const printColor = Theme.parse(loadJson("themes/print-color.json"));
+  const printBw = Theme.parse(loadJson("themes/print-bw.json"));
+
+  assert.equal(bundle.viewport.width, 1250);
+  assert.equal(bundle.viewport.height, 780);
+  assert.ok(bundle.legendItems && bundle.legendItems.length === 9);
+
+  // 3 nested empire polygon layers stacked back-to-front (Persia -> Assyria -> Babylon)
+  const layerIds = bundle.layers.map((l) => l.id);
+  const iPersia = layerIds.indexOf("empire_persia");
+  const iAssyria = layerIds.indexOf("empire_assyria");
+  const iBabylon = layerIds.indexOf("empire_babylon");
+  assert.ok(iPersia >= 0 && iAssyria > iPersia && iBabylon > iAssyria, "empires must stack Persia -> Assyria -> Babylon");
+  for (const id of ["empire_persia", "empire_assyria", "empire_babylon"]) {
+    const l = bundle.layers.find((x) => x.id === id);
+    assert.ok(l && l.kind === "polygon" && l.role === "empire" && l.defaultVisible && l.features.length >= 1);
+  }
+
+  // 2 exile routes default ON + return_exiles default OFF
+  const exAssyria = bundle.layers.find((l) => l.id === "exile_assyria");
+  const exBabylon = bundle.layers.find((l) => l.id === "exile_babylon");
+  const retExiles = bundle.layers.find((l) => l.id === "return_exiles");
+  assert.ok(exAssyria && exAssyria.kind === "line" && exAssyria.role === "route" && exAssyria.defaultVisible);
+  assert.ok(exBabylon && exBabylon.kind === "line" && exBabylon.role === "route" && exBabylon.defaultVisible);
+  assert.ok(retExiles && retExiles.kind === "line" && retExiles.role === "route" && !retExiles.defaultVisible);
+
+  // 7 Imperial & Biblical capitals (5-pointed stars)
+  const capitals = bundle.layers.find((l) => l.id === "capitals");
+  assert.ok(capitals && capitals.kind === "point" && capitals.role === "capital");
+  assert.deepEqual(
+    capitals.features.map((f) => f.id).sort(),
+    ["babylon", "ecbatana", "jerusalem", "nineveh", "persepolis", "sebaste", "susa"],
+  );
+
+  // Default print-color render: 3 empires + 2 exile routes, return_exiles hidden, era overrides active
+  const colorEn = renderSvg(bundle, en, printColor);
+  assert.ok(colorEn.includes('id="layer-empire_persia"'));
+  assert.ok(colorEn.includes('id="layer-empire_assyria"'));
+  assert.ok(colorEn.includes('id="layer-empire_babylon"'));
+  assert.ok(colorEn.includes('id="layer-exile_assyria"') && colorEn.includes('stroke="#9e2a1c"') && colorEn.includes('stroke-dasharray="6 3"'));
+  assert.ok(colorEn.includes('id="layer-exile_babylon"') && colorEn.includes('stroke="#68337a"') && colorEn.includes('stroke-dasharray="9 3 1.5 3"'));
+  assert.ok(!colorEn.includes('id="layer-return_exiles"'), "return_exiles must default OFF");
+  assert.ok(colorEn.includes(">Samaria</text>"), "sebaste must resolve as Samaria in ot-empires");
+  assert.ok(colorEn.includes(">Great Sea</text>"), "mediterranean_sea must resolve as Great Sea");
+  assert.ok(colorEn.includes(">Persepolis</text>") && colorEn.includes(">Ecbatana</text>") && colorEn.includes(">Thebes</text>"));
+
+  // Arabic & Hebrew biblical era overrides
+  const colorAr = renderSvg(bundle, ar, printColor, {}, en);
+  assert.ok(colorAr.includes("أورشليم") && colorAr.includes("السامرة") && colorAr.includes("البحر الكبير"));
+  assert.ok(colorAr.includes("أحمثا (إكباتانا)") && colorAr.includes("نو آمون (طيبة)") && colorAr.includes("برسبوليس"));
+  const colorHe = renderSvg(bundle, he, printColor, {}, en);
+  assert.ok(colorHe.includes("שומרון") && colorHe.includes("אחמתא") && colorHe.includes("נא אמון (תבאי)"));
+
+  // Confirm earlier maps did NOT regress
+  assert.ok(renderSvg(ntBundle, en, printColor).includes(">Sebaste</text>"));
+  assert.ok(renderSvg(aneBundle, en, printColor).includes(">Salem (Jerusalem)</text>"));
+
+  // 9-row legend height (214) across all 4 languages and both print themes
+  for (const tr of [en, es, he, ar]) {
+    for (const th of [printColor, printBw]) {
+      const svg = renderSvg(bundle, tr, th, {}, en);
+      const lg = svg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
+      assert.ok(lg, `${tr._meta.lang}/${th.id}: missing legend rect`);
+      assert.equal(Number(lg[1]), 214, `${tr._meta.lang}/${th.id}: 9-row legend height should be 214`);
+    }
+  }
+
+  // Independent toggles: Persia-only + return_exiles ON
+  const persiaReturn = new Set(
+    bundle.layers
+      .filter((l) => l.defaultVisible && !["empire_assyria", "empire_babylon", "exile_assyria", "exile_babylon"].includes(l.id))
+      .map((l) => l.id),
+  );
+  persiaReturn.add("return_exiles");
+  const svgReturn = renderSvg(bundle, en, printColor, { visibleLayers: persiaReturn });
+  assert.ok(svgReturn.includes('id="layer-empire_persia"'));
+  assert.ok(!svgReturn.includes('id="layer-empire_assyria"'));
+  assert.ok(!svgReturn.includes('id="layer-empire_babylon"'));
+  assert.ok(svgReturn.includes('id="layer-return_exiles"') && svgReturn.includes('stroke="#1b6b58"') && svgReturn.includes('stroke-dasharray="3 3.5"'));
+});

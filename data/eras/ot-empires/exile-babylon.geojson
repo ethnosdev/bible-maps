@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "exile_judah_babylon", "group": "exile_babylon", "direction": "forward", "confidence": "moderate", "source": "original-cc0" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [35.235, 31.778],
+          [35.75, 32.95],
+          [36.55, 34.4333],
+          [37.55, 35.48],
+          [38.8, 35.85],
+          [40.3, 35.05],
+          [41.6, 34.35],
+          [42.9, 33.75],
+          [44.4208, 32.5422],
+          [45.2308, 32.1261]
+        ]
+      }
+    }
+  ]
+}

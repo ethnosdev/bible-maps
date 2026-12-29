@@ -21,7 +21,8 @@
           "exodus",
           "twelve-tribes",
           "monarchy",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -384,7 +385,8 @@
         "importance": 2,
         "eras": [
           "nt-palestine",
-          "monarchy"
+          "monarchy",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -570,7 +572,8 @@
           "exodus",
           "twelve-tribes",
           "monarchy",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -917,7 +920,8 @@
           "pauls-journeys",
           "twelve-tribes",
           "monarchy",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -942,7 +946,8 @@
           "nt-palestine",
           "pauls-journeys",
           "twelve-tribes",
-          "monarchy"
+          "monarchy",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -968,7 +973,8 @@
           "pauls-journeys",
           "twelve-tribes",
           "monarchy",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -1234,7 +1240,8 @@
           "exodus",
           "twelve-tribes",
           "monarchy",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "original-cc0",
@@ -1964,7 +1971,8 @@
         "category": "city",
         "importance": 3,
         "eras": [
-          "pauls-journeys"
+          "pauls-journeys",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -1986,7 +1994,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "pauls-journeys"
+          "pauls-journeys",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -2250,7 +2259,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "pauls-journeys"
+          "pauls-journeys",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -2360,7 +2370,8 @@
         "category": "water_label",
         "importance": 2,
         "eras": [
-          "pauls-journeys"
+          "pauls-journeys",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -2644,7 +2655,8 @@
         "importance": 1,
         "eras": [
           "pauls-journeys",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -2686,7 +2698,8 @@
         "eras": [
           "pauls-journeys",
           "exodus",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -2817,7 +2830,8 @@
         "importance": 1,
         "eras": [
           "exodus",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -3269,7 +3283,8 @@
         "importance": 2,
         "eras": [
           "exodus",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -3291,7 +3306,8 @@
         "importance": 1,
         "eras": [
           "exodus",
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "original-cc0"
@@ -4721,7 +4737,8 @@
         "category": "region_label",
         "importance": 1,
         "eras": [
-          "monarchy"
+          "monarchy",
+          "ot-empires"
         ],
         "confidence": "moderate",
         "source": "original-cc0"
@@ -4742,7 +4759,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -4808,7 +4826,8 @@
         "category": "city",
         "importance": 3,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -4830,7 +4849,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -4852,7 +4872,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -4874,7 +4895,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -4896,7 +4918,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -4962,7 +4985,8 @@
         "category": "city",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -4984,7 +5008,8 @@
         "category": "city",
         "importance": 2,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -5006,7 +5031,8 @@
         "category": "city",
         "importance": 2,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0",
@@ -5248,7 +5274,8 @@
         "category": "water_label",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0"
@@ -5269,7 +5296,8 @@
         "category": "water_label",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0"
@@ -5290,7 +5318,8 @@
         "category": "water_label",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0"
@@ -5311,7 +5340,8 @@
         "category": "water_label",
         "importance": 3,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0"
@@ -5332,7 +5362,8 @@
         "category": "water_label",
         "importance": 3,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
         "source": "wikidata-cc0"
@@ -5392,7 +5423,8 @@
         "category": "region_label",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "moderate",
         "source": "original-cc0"
@@ -5412,7 +5444,8 @@
         "category": "region_label",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "moderate",
         "source": "original-cc0"
@@ -5432,7 +5465,8 @@
         "category": "region_label",
         "importance": 1,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "moderate",
         "source": "original-cc0"
@@ -5452,9 +5486,287 @@
         "category": "region_label",
         "importance": 2,
         "eras": [
-          "ancient-near-east"
+          "ancient-near-east",
+          "ot-empires"
         ],
         "confidence": "high",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          48.5161,
+          34.8064
+        ]
+      },
+      "properties": {
+        "id": "ecbatana",
+        "wikidata_qid": "Q696193",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Hamadan; biblical Achmetha, Median and Persian summer capital (Ezra 6:2)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          52.89,
+          29.935
+        ]
+      },
+      "properties": {
+        "id": "persepolis",
+        "wikidata_qid": "Q129072",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Takht-e Jamshid; ceremonial capital of the Achaemenid Persian Empire."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.6103,
+          25.7206
+        ]
+      },
+      "properties": {
+        "id": "thebes_egypt",
+        "wikidata_qid": "Q101583",
+        "category": "city",
+        "importance": 1,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Luxor / Karnak; biblical No-amon, Upper Egyptian capital sacked by Ashurbanipal in 663 BC (Nah 3:8; Jer 46:25)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.1714,
+          30.8606
+        ]
+      },
+      "properties": {
+        "id": "tahpanhes",
+        "wikidata_qid": "Q1810451",
+        "category": "town",
+        "importance": 3,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tell Defenneh; eastern Nile Delta fortress where Jeremiah was taken after 586 BC (Jer 43:7)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.55,
+          34.4333
+        ]
+      },
+      "properties": {
+        "id": "riblah",
+        "wikidata_qid": "Q7322376",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Syrian military headquarters of Pharaoh Neco and Nebuchadnezzar II (2 Kgs 23:33; 25:6)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.75,
+          35.135
+        ]
+      },
+      "properties": {
+        "id": "hamath",
+        "wikidata_qid": "Q173545",
+        "category": "city",
+        "importance": 3,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Hama on the Orontes; Aramean kingdom annexed by Assyria (2 Kgs 17:24; Isa 10:9)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          40.0397,
+          36.8267
+        ]
+      },
+      "properties": {
+        "id": "gozan",
+        "wikidata_qid": "Q2142541",
+        "category": "town",
+        "importance": 2,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Tell Halaf (Guzana) on the Habor River; Assyrian exile destination of Israel (2 Kgs 17:6)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.0094,
+          36.1911
+        ]
+      },
+      "properties": {
+        "id": "arbela",
+        "wikidata_qid": "Q132754",
+        "category": "city",
+        "importance": 3,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0",
+        "notes": "Erbil; major Assyrian and Persian administrative hub east of Nineveh."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          50.7,
+          38.6
+        ]
+      },
+      "properties": {
+        "id": "caspian_sea",
+        "wikidata_qid": "Q5484",
+        "category": "water_label",
+        "importance": 1,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "high",
+        "source": "wikidata-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.2,
+          38.7
+        ]
+      },
+      "properties": {
+        "id": "lydia",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          48.2,
+          35.7
+        ]
+      },
+      "properties": {
+        "id": "media",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          53.2,
+          31.3
+        ]
+      },
+      "properties": {
+        "id": "persia",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "moderate",
+        "source": "original-cc0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          42,
+          39.7
+        ]
+      },
+      "properties": {
+        "id": "urartu",
+        "category": "region_label",
+        "importance": 1,
+        "eras": [
+          "ot-empires"
+        ],
+        "confidence": "moderate",
         "source": "original-cc0"
       }
     }

@@ -1,0 +1,26 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "exile_israel_assyria", "group": "exile_assyria", "direction": "forward", "confidence": "moderate", "source": "original-cc0" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [35.195, 32.276],
+          [36.2919, 33.5131],
+          [36.75, 35.135],
+          [37.1631, 36.2022],
+          [38.015, 36.8286],
+          [39.0314, 36.86],
+          [40.0397, 36.8267],
+          [41.65, 36.65],
+          [43.1528, 36.3594],
+          [44.0094, 36.1911],
+          [46.2, 35.5],
+          [48.5161, 34.8064]
+        ]
+      }
+    }
+  ]
+}

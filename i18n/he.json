@@ -22,6 +22,9 @@
     },
     "ancient-near-east": {
       "title": "עולם האבות"
+    },
+    "ot-empires": {
+      "title": "אימפריות המקרא"
     }
   },
   "places": {
@@ -56,7 +59,8 @@
     "sebaste": {
       "default": "סבסטיה",
       "eras": {
-        "monarchy": "שומרון"
+        "monarchy": "שומרון",
+        "ot-empires": "שומרון"
       }
     },
     "sychar": "סיכר",
@@ -122,7 +126,8 @@
       "eras": {
         "twelve-tribes": "הים הגדול",
         "monarchy": "הים הגדול",
-        "ancient-near-east": "הים הגדול"
+        "ancient-near-east": "הים הגדול",
+        "ot-empires": "הים הגדול"
       }
     },
     "jordan_river": "נהר הירדן",
@@ -277,7 +282,16 @@
     "tigris_river": "נהר חידקל",
     "persian_gulf": "המפרץ הפרסי",
     "lake_van": "ימת ואן",
-    "lake_urmia": "ימת אורמיה"
+    "lake_urmia": "ימת אורמיה",
+    "ecbatana": "אחמתא",
+    "persepolis": "פרספוליס",
+    "thebes_egypt": "נא אמון (תבאי)",
+    "tahpanhes": "תחפנחס",
+    "riblah": "רבלה",
+    "hamath": "חמת",
+    "gozan": "גוזן",
+    "arbela": "ארבלה",
+    "caspian_sea": "הים הכספי"
   },
   "regions": {
     "galilee": "הגליל",
@@ -334,7 +348,11 @@
     "assyria": "אשור",
     "babylonia": "בבל",
     "elam": "עילם",
-    "syrian_desert": "המדבר הסורי"
+    "syrian_desert": "המדבר הסורי",
+    "lydia": "לידיה",
+    "media": "מדי",
+    "persia": "פרס",
+    "urartu": "אוררטו"
   },
   "ui": {
     "layer_land": "יבשה",
@@ -411,6 +429,17 @@
     "legend_united_monarchy": "הממלכה המאוחדת (דוד ושלמה)",
     "legend_kingdom_border": "גבול ממלכה",
     "layer_patriarchs_route": "מסע אברהם",
-    "legend_patriarchs_route": "מסע אברהם (בראשית י״א–י״ב)"
+    "legend_patriarchs_route": "מסע אברהם (בראשית י״א–י״ב)",
+    "layer_empire_persia": "האימפריה הפרסית (כ־500 לפנה״ס)",
+    "layer_empire_assyria": "האימפריה האשורית (כ־665 לפנה״ס)",
+    "layer_empire_babylon": "האימפריה הבבלית (כ־560 לפנה״ס)",
+    "layer_exile_assyria": "גלות אשור (722 לפנה״ס)",
+    "layer_exile_babylon": "גלות בבל (586 לפנה״ס)",
+    "layer_return_exiles": "שיבת ציון (538–445 לפנה״ס)",
+    "legend_empire_assyria": "האימפריה האשורית (כ־665 לפנה״ס)",
+    "legend_empire_babylon": "האימפריה הבבלית (כ־560 לפנה״ס)",
+    "legend_empire_persia": "האימפריה הפרסית (כ־500 לפנה״ס)",
+    "legend_exile_assyria": "גלות אשור (722 לפנה״ס)",
+    "legend_exile_babylon": "גלות בבל (586 לפנה״ס)"
   }
 }

@@ -24,19 +24,25 @@
     "exodus_north": "#2a6f97",
     "exodus_midian": "#3d7a47",
     "exodus_canaan": "#7a5230",
-    "patriarchs_route": "#b8472a"
+    "patriarchs_route": "#b8472a",
+    "exile_assyria": "#b53828",
+    "exile_babylon": "#7a448c",
+    "return_exiles": "#247d67"
   },
   "routeDashes": {
     "exodus_south": "6 3",
     "exodus_north": "2.5 3",
     "exodus_midian": "8 3 1.5 3",
     "exodus_canaan": "10 3.5",
-    "patriarchs_route": "7 3.5"
+    "patriarchs_route": "7 3.5",
+    "exile_assyria": "6 3",
+    "exile_babylon": "9 3 1.5 3",
+    "return_exiles": "3 3.5"
   },
   "empireColors": {
-    "empire_assyria": { "fill": "#dfaa8e", "stroke": "#9c4828", "opacity": 0.34 },
-    "empire_babylon": { "fill": "#94bedb", "stroke": "#2a6f97", "opacity": 0.32, "dash": "7 3.5" },
-    "empire_persia": { "fill": "#a8cc9f", "stroke": "#3d7a47", "opacity": 0.28, "dash": "2.5 3" },
+    "empire_assyria": { "fill": "#df9876", "stroke": "#a33d1e", "opacity": 0.17, "dash": "", "strokeWidth": 1.8 },
+    "empire_babylon": { "fill": "#7fb1d6", "stroke": "#1e618f", "opacity": 0.17, "dash": "7 3.5", "strokeWidth": 1.9 },
+    "empire_persia": { "fill": "#97c78f", "stroke": "#2d7038", "opacity": 0.17, "dash": "2.5 3", "strokeWidth": 1.9 },
     "united_monarchy": { "fill": "#b8472a", "stroke": "#9c3a28", "opacity": 0.06, "dash": "8 4", "strokeWidth": 2.0 }
   },
   "modernBorders": { "stroke": "#a46a6a", "strokeWidth": 1, "dash": "1 3 6 3" },

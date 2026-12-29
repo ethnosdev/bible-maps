@@ -1,0 +1,266 @@
+{
+  "id": "ot-empires",
+  "era": "ot-empires",
+  "viewport": {
+    "width": 1250,
+    "height": 780
+  },
+  "bounds": {
+    "west": 25.5,
+    "east": 53.8,
+    "south": 24.8,
+    "north": 40.9
+  },
+  "projection": {
+    "type": "conicConformal",
+    "parallels": [29, 38],
+    "rotate": [-39.65, 0]
+  },
+  "simplification": {
+    "coastline_percent": 18,
+    "rivers_percent": 20,
+    "lakes_percent": 25,
+    "borders_percent": 20,
+    "smooth_coastline": false
+  },
+  "typography": {
+    "place": {
+      "1": 12.5,
+      "2": 11.2,
+      "3": 10.2
+    },
+    "region": 12.5,
+    "water": 12.5,
+    "marker": {
+      "1": 4.2,
+      "2": 3.4,
+      "3": 2.6
+    }
+  },
+  "qc": {
+    "requireFullRegionCoverage": false,
+    "checkRegionOverlaps": false,
+    "checkRegionLabelContainment": false,
+    "regionLabelAllowOffshoreIds": [],
+    "checkOffshoreRiverEnds": true,
+    "clipRiversToLand": true
+  },
+  "legendItems": [
+    { "key": "legend_capital", "symbol": "capital" },
+    { "key": "legend_city", "symbol": "city" },
+    { "key": "legend_town", "symbol": "town" },
+    { "key": "legend_river", "symbol": "river" },
+    { "key": "legend_empire_assyria", "symbol": "empire", "group": "empire_assyria" },
+    { "key": "legend_empire_babylon", "symbol": "empire", "group": "empire_babylon" },
+    { "key": "legend_empire_persia", "symbol": "empire", "group": "empire_persia" },
+    { "key": "legend_exile_assyria", "symbol": "route", "group": "exile_assyria", "direction": "forward" },
+    { "key": "legend_exile_babylon", "symbol": "route", "group": "exile_babylon", "direction": "forward" }
+  ],
+  "layers": [
+    { "id": "water_bg", "type": "background", "defaultVisible": true },
+    { "id": "land", "type": "polygon", "source": "physical/land-10m.geojson", "defaultVisible": true },
+    { "id": "terrain", "type": "polygon", "source": null, "defaultVisible": false, "future": true },
+    {
+      "id": "empire_persia",
+      "type": "polygon",
+      "role": "empire",
+      "source": "eras/ot-empires/empire-persia.geojson",
+      "clipToLand": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "empire_assyria",
+      "type": "polygon",
+      "role": "empire",
+      "source": "eras/ot-empires/empire-assyria.geojson",
+      "clipToLand": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "empire_babylon",
+      "type": "polygon",
+      "role": "empire",
+      "source": "eras/ot-empires/empire-babylon.geojson",
+      "clipToLand": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "rivers",
+      "type": "line",
+      "source": "physical/rivers-10m.geojson",
+      "filter": {
+        "includeIds": [
+          "river_nile",
+          "river_nile_centerline",
+          "river_rosetta_branch",
+          "river_damietta_branch",
+          "river_jordan",
+          "river_firat",
+          "river_firat_centerline",
+          "river_al_furat",
+          "river_al_furat_centerline",
+          "river_euphrates",
+          "river_murat",
+          "river_murat_centerline",
+          "river_dicle",
+          "river_tigris",
+          "river_shatt_al_arab",
+          "river_karkheh",
+          "river_kiz_lirmak",
+          "river_byk_menderes",
+          "river_ceyhan",
+          "river_aras",
+          "river_qezel_owzan",
+          "river_sefid"
+        ]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "water",
+      "type": "polygon",
+      "source": "physical/lakes-ancient.geojson",
+      "filter": {
+        "includeIds": ["lake_dead_sea", "lake_sea_of_galilee", "lake_tuz", "lake_van", "lake_urmia", "lake_sevan"]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "modern_borders",
+      "type": "line",
+      "source": "physical/modern-borders.geojson",
+      "transform": "innerlines",
+      "defaultVisible": false
+    },
+    {
+      "id": "exile_assyria",
+      "type": "line",
+      "role": "route",
+      "source": "eras/ot-empires/exile-assyria.geojson",
+      "smooth": true,
+      "snapToPlaces": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "exile_babylon",
+      "type": "line",
+      "role": "route",
+      "source": "eras/ot-empires/exile-babylon.geojson",
+      "smooth": true,
+      "snapToPlaces": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "return_exiles",
+      "type": "line",
+      "role": "route",
+      "source": "eras/ot-empires/return-exiles.geojson",
+      "smooth": true,
+      "snapToPlaces": true,
+      "defaultVisible": false
+    },
+    {
+      "id": "region_labels",
+      "type": "label",
+      "source": "places.geojson",
+      "filter": { "categories": ["region_label"] },
+      "defaultVisible": true
+    },
+    {
+      "id": "water_labels",
+      "type": "label",
+      "source": "places.geojson",
+      "filter": { "categories": ["water_label"] },
+      "defaultVisible": true
+    },
+    {
+      "id": "minor_places",
+      "type": "point",
+      "source": "places.geojson",
+      "filter": {
+        "categories": ["city", "town", "mountain", "site"],
+        "minImportance": 3,
+        "excludeIds": ["jerusalem", "sebaste", "nineveh", "babylon", "susa", "ecbatana", "persepolis"]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "major_places",
+      "type": "point",
+      "source": "places.geojson",
+      "filter": {
+        "categories": ["city", "town", "mountain", "site"],
+        "maxImportance": 2,
+        "excludeIds": ["jerusalem", "sebaste", "nineveh", "babylon", "susa", "ecbatana", "persepolis"]
+      },
+      "defaultVisible": true
+    },
+    {
+      "id": "capitals",
+      "type": "point",
+      "role": "capital",
+      "source": "places.geojson",
+      "filter": {
+        "includeIds": ["jerusalem", "sebaste", "nineveh", "babylon", "susa", "ecbatana", "persepolis"]
+      },
+      "defaultVisible": true
+    }
+  ],
+  "defaultVariants": {},
+  "labelOverrides": {
+    "mediterranean_sea": { "anchor": "center", "dx": -195, "dy": -56 },
+    "aegean_sea": { "anchor": "center", "dx": 12, "dy": 4, "twoLine": true },
+    "caspian_sea": { "anchor": "center", "dx": 8, "dy": 4, "twoLine": true },
+    "red_sea": { "anchor": "center", "dx": -6, "dy": -6, "rotation": 54 },
+    "persian_gulf": { "anchor": "center", "dx": 36, "dy": 12, "twoLine": true },
+    "nile_river": { "anchor": "center", "dx": 4, "dy": 44, "rotation": -80 },
+    "euphrates_river": { "anchor": "center", "dx": -56, "dy": 12, "rotation": 34 },
+    "tigris_river": { "anchor": "center", "dx": 24, "dy": -16, "rotation": 54 },
+    "lake_van": { "anchor": "center", "dx": 0, "dy": -22 },
+    "lake_urmia": { "anchor": "left", "dx": 20, "dy": 6 },
+    "aegyptus": { "anchor": "center", "dx": -10, "dy": 118 },
+    "judah": { "anchor": "center", "dx": 22, "dy": 30 },
+    "cyprus": { "anchor": "center", "dx": 2, "dy": 28 },
+    "lydia": { "anchor": "center", "dx": 42, "dy": -4 },
+    "urartu": { "anchor": "center", "dx": -26, "dy": -30 },
+    "assyria": { "anchor": "center", "dx": 22, "dy": -56 },
+    "babylonia": { "anchor": "center", "dx": 44, "dy": 22 },
+    "elam": { "anchor": "center", "dx": 4, "dy": 40 },
+    "media": { "anchor": "center", "dx": 44, "dy": -8 },
+    "persia": { "anchor": "center", "dx": 12, "dy": -16 },
+    "syrian_desert": { "anchor": "center", "dx": 16, "dy": 18, "twoLine": true },
+    "jerusalem": { "anchor": "left", "dx": 11, "dy": 6 },
+    "sebaste": { "anchor": "right", "dx": -11, "dy": -4 },
+    "nineveh": { "anchor": "right", "dx": -10, "dy": 14 },
+    "babylon": { "anchor": "right", "dx": -11, "dy": 6 },
+    "susa": { "anchor": "left", "dx": 11, "dy": 4 },
+    "ecbatana": { "anchor": "left", "dx": 11, "dy": 4 },
+    "persepolis": { "anchor": "right", "dx": -11, "dy": 6 },
+    "sardis": { "anchor": "left", "dx": 8, "dy": -4 },
+    "ephesus": { "anchor": "right", "dx": -8, "dy": 6 },
+    "tarsus": { "anchor": "right", "dx": -8, "dy": -4 },
+    "carchemish": { "anchor": "right", "dx": -8, "dy": -6 },
+    "haran": { "anchor": "center", "dx": 0, "dy": -12 },
+    "gozan": { "anchor": "left", "dx": 8, "dy": -6 },
+    "aleppo": { "anchor": "right", "dx": -8, "dy": 2 },
+    "hamath": { "anchor": "left", "dx": 8, "dy": 4 },
+    "riblah": { "anchor": "left", "dx": 8, "dy": 6 },
+    "damascus": { "anchor": "left", "dx": 8, "dy": 8 },
+    "sidon": { "anchor": "right", "dx": -8, "dy": -6 },
+    "tyre": { "anchor": "right", "dx": -8, "dy": 5 },
+    "gaza": { "anchor": "right", "dx": -8, "dy": 6 },
+    "tahpanhes": { "anchor": "center", "dx": 0, "dy": 15 },
+    "memphis": { "anchor": "right", "dx": -9, "dy": 4 },
+    "thebes_egypt": { "anchor": "right", "dx": -9, "dy": 4 },
+    "asshur": { "anchor": "right", "dx": -8, "dy": 6 },
+    "arbela": { "anchor": "left", "dx": 8, "dy": 4 },
+    "nippur": { "anchor": "left", "dx": 8, "dy": 4 },
+    "ur": { "anchor": "right", "dx": -9, "dy": 6 }
+  },
+  "furniture": {
+    "title": { "x": 38, "y": 54 },
+    "northArrow": { "x": 1188, "y": 86 },
+    "scaleBar": { "x": 402, "y": 710, "kmChoices": [100, 200, 300, 400, 500] },
+    "legend": { "x": 632, "y": 534, "width": 316, "height": 214 }
+  }
+}

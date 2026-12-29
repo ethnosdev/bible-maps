@@ -22,6 +22,9 @@
     },
     "ancient-near-east": {
       "title": "عالم الآباء البطاركة"
+    },
+    "ot-empires": {
+      "title": "إمبراطوريات العهد القديم"
     }
   },
   "places": {
@@ -31,7 +34,8 @@
         "nt-palestine": "أورشليم",
         "twelve-tribes": "يبوس (أورشليم)",
         "monarchy": "أورشليم",
-        "ancient-near-east": "سالم (أورشليم)"
+        "ancient-near-east": "سالم (أورشليم)",
+        "ot-empires": "أورشليم"
       }
     },
     "bethlehem": "بيت لحم",
@@ -58,7 +62,8 @@
     "sebaste": {
       "default": "سبسطية",
       "eras": {
-        "monarchy": "السامرة"
+        "monarchy": "السامرة",
+        "ot-empires": "السامرة"
       }
     },
     "sychar": "سوخار",
@@ -151,7 +156,8 @@
       "eras": {
         "twelve-tribes": "البحر الكبير",
         "monarchy": "البحر الكبير",
-        "ancient-near-east": "البحر الكبير"
+        "ancient-near-east": "البحر الكبير",
+        "ot-empires": "البحر الكبير"
       }
     },
     "jordan_river": "نهر الأردن",
@@ -306,7 +312,16 @@
     "tigris_river": "نهر دجلة",
     "persian_gulf": "الخليج الفارسي",
     "lake_van": "بحيرة وان",
-    "lake_urmia": "بحيرة أرومية"
+    "lake_urmia": "بحيرة أرومية",
+    "ecbatana": "أحمثا (إكباتانا)",
+    "persepolis": "برسبوليس",
+    "thebes_egypt": "نو آمون (طيبة)",
+    "tahpanhes": "تحفنحيس",
+    "riblah": "ربلة",
+    "hamath": "حماة",
+    "gozan": "جوزان",
+    "arbela": "أربيل",
+    "caspian_sea": "بحر قزوين"
   },
   "regions": {
     "galilee": "الجليل",
@@ -363,7 +378,11 @@
     "assyria": "آشور",
     "babylonia": "بابل",
     "elam": "عيلام",
-    "syrian_desert": "بادية الشام"
+    "syrian_desert": "بادية الشام",
+    "lydia": "ليدية",
+    "media": "مادي",
+    "persia": "فارس",
+    "urartu": "أورارتو"
   },
   "ui": {
     "layer_land": "اليابسة",
@@ -440,6 +459,17 @@
     "legend_united_monarchy": "المملكة المتحدة (داود وسليمان)",
     "legend_kingdom_border": "حدود المملكة",
     "layer_patriarchs_route": "هجرة إبراهيم",
-    "legend_patriarchs_route": "هجرة إبراهيم (تك ١١–١٢)"
+    "legend_patriarchs_route": "هجرة إبراهيم (تك ١١–١٢)",
+    "layer_empire_persia": "الإمبراطورية الفارسية (نحو ٥٠٠ ق.م)",
+    "layer_empire_assyria": "الإمبراطورية الآشورية (نحو ٦٦٥ ق.م)",
+    "layer_empire_babylon": "الإمبراطورية البابلية (نحو ٥٦٠ ق.م)",
+    "layer_exile_assyria": "السبي الآشوري لإسرائيل (٧٢٢ ق.م)",
+    "layer_exile_babylon": "السبي البابلي ليهوذا (٥٨٦ ق.م)",
+    "layer_return_exiles": "العودة من السبي (٥٣٨–٤٤٥ ق.م)",
+    "legend_empire_assyria": "الإمبراطورية الآشورية (نحو ٦٦٥ ق.م)",
+    "legend_empire_babylon": "الإمبراطورية البابلية (نحو ٥٦٠ ق.م)",
+    "legend_empire_persia": "الإمبراطورية الفارسية (نحو ٥٠٠ ق.م)",
+    "legend_exile_assyria": "السبي الآشوري (٧٢٢ ق.م)",
+    "legend_exile_babylon": "السبي البابلي (٥٨٦ ق.م)"
   }
 }

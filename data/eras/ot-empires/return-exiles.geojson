@@ -1,0 +1,27 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "return_to_jerusalem", "group": "return_exiles", "direction": "forward", "confidence": "moderate", "source": "original-cc0" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [48.2575, 32.1892],
+          [46.3, 32.45],
+          [44.4208, 32.5422],
+          [42.9, 33.75],
+          [41.6, 34.35],
+          [40.3, 35.05],
+          [38.8, 35.85],
+          [38.015, 36.8286],
+          [37.1631, 36.2022],
+          [36.75, 35.135],
+          [36.55, 34.4333],
+          [36.2919, 33.5131],
+          [35.235, 31.778]
+        ]
+      }
+    }
+  ]
+}

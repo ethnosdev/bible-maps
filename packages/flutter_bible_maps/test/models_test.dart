@@ -395,9 +395,9 @@ void main() {
     expect(bw.routeDashes['journey_2'], [8.0, 4.0]);
     expect(bw.routeDashes['journey_3'], [2.5, 3.0]);
     expect(bw.routeDashes['voyage_rome'], [8.0, 3.0, 1.5, 3.0]);
-    expect(bw.empireColors['empire_assyria']?.fill, const Color(0xFFDCDCDC));
+    expect(bw.empireColors['empire_assyria']?.fill, const Color(0xFFB8B8B8));
     expect(bw.empireColors['empire_babylon']?.dash, [7.0, 3.5]);
-    expect(bw.empireColors['empire_persia']?.opacity, 0.35);
+    expect(bw.empireColors['empire_persia']?.opacity, 0.14);
   });
 
   test('BibleMapPainter smoke-paints pauls-journeys bundle in en and ar', () {
@@ -722,5 +722,102 @@ void main() {
       printColor,
       visibleLayers: {...bundle.defaultVisibleLayers}..remove('regions'),
     );
+  });
+
+  test('BibleMapPainter smoke-paints ot-empires bundle with 3 nested empires, 7 capitals, and exile/return routes', () {
+    final bundle = BibleMapBundle.fromJsonString(
+      File('../../dist/bundles/ot-empires.bundle.json').readAsStringSync(),
+    );
+    final en = BibleMapTranslations.fromJsonString(
+      File('../../i18n/en.json').readAsStringSync(),
+    );
+    final he = BibleMapTranslations.fromJsonString(
+      File('../../i18n/he.json').readAsStringSync(),
+    );
+    final ar = BibleMapTranslations.fromJsonString(
+      File('../../i18n/ar.json').readAsStringSync(),
+    );
+    final printColor = BibleMapTheme.fromJsonString(
+      File('../../themes/print-color.json').readAsStringSync(),
+    );
+    final printBw = BibleMapTheme.fromJsonString(
+      File('../../themes/print-bw.json').readAsStringSync(),
+    );
+
+    final layerIds = bundle.layers.map((l) => l.id).toList();
+    final iPersia = layerIds.indexOf('empire_persia');
+    final iAssyria = layerIds.indexOf('empire_assyria');
+    final iBabylon = layerIds.indexOf('empire_babylon');
+    expect(iPersia, greaterThanOrEqualTo(0));
+    expect(iAssyria, greaterThan(iPersia));
+    expect(iBabylon, greaterThan(iAssyria));
+
+    for (final id in ['empire_persia', 'empire_assyria', 'empire_babylon']) {
+      final layer = bundle.layers.firstWhere((l) => l.id == id);
+      expect(layer.role, 'empire');
+      expect(layer.defaultVisible, isTrue);
+    }
+
+    final exAssyria = bundle.layers.firstWhere((l) => l.id == 'exile_assyria');
+    final exBabylon = bundle.layers.firstWhere((l) => l.id == 'exile_babylon');
+    final retExiles = bundle.layers.firstWhere((l) => l.id == 'return_exiles');
+    expect(exAssyria.role, 'route');
+    expect(exAssyria.defaultVisible, isTrue);
+    expect(exBabylon.role, 'route');
+    expect(exBabylon.defaultVisible, isTrue);
+    expect(retExiles.role, 'route');
+    expect(retExiles.defaultVisible, isFalse);
+
+    final capitals = bundle.layers.firstWhere((l) => l.id == 'capitals');
+    expect(capitals.role, 'capital');
+    expect(capitals.points, hasLength(7));
+
+    expect(printBw.routeDashes['exile_assyria'], [6.0, 3.0]);
+    expect(printBw.routeDashes['exile_babylon'], [9.0, 3.0, 1.5, 3.0]);
+    expect(printBw.routeDashes['return_exiles'], [3.0, 3.5]);
+
+    final compiled = CompiledBibleMap(bundle);
+
+    void smokePaint(
+      BibleMapTranslations tr,
+      BibleMapTheme theme, {
+      Set<String>? visibleLayers,
+    }) {
+      final textCache = BibleMapTextCache.build(
+        bundle: bundle,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        showUncertain: true,
+        strictCertainty: false,
+        variants: bundle.defaultVariants,
+      );
+      final painter = BibleMapPainter(
+        compiled: compiled,
+        textCache: textCache,
+        translations: tr,
+        fallbackTranslations: en,
+        theme: theme,
+        visibleLayers: visibleLayers ?? bundle.defaultVisibleLayers,
+        variants: bundle.defaultVariants,
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      painter.paint(canvas, bundle.viewport);
+      final picture = recorder.endRecording();
+      picture.dispose();
+    }
+
+    smokePaint(en, printColor);
+    smokePaint(en, printBw);
+    smokePaint(he, printColor);
+    smokePaint(ar, printBw);
+    final persiaReturn = {...bundle.defaultVisibleLayers}
+      ..remove('empire_assyria')
+      ..remove('empire_babylon')
+      ..remove('exile_assyria')
+      ..remove('exile_babylon')
+      ..add('return_exiles');
+    smokePaint(en, printColor, visibleLayers: persiaReturn);
   });
 }

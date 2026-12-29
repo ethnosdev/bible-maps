@@ -22,6 +22,9 @@
     },
     "ancient-near-east": {
       "title": "El mundo de los patriarcas"
+    },
+    "ot-empires": {
+      "title": "Imperios del Antiguo Testamento"
     }
   },
   "places": {
@@ -56,7 +59,8 @@
     "sebaste": {
       "default": "Sebaste",
       "eras": {
-        "monarchy": "Samaria"
+        "monarchy": "Samaria",
+        "ot-empires": "Samaria"
       }
     },
     "sychar": "Sicar",
@@ -147,7 +151,8 @@
       "eras": {
         "twelve-tribes": "Mar Grande",
         "monarchy": "Mar Grande",
-        "ancient-near-east": "Mar Grande"
+        "ancient-near-east": "Mar Grande",
+        "ot-empires": "Mar Grande"
       }
     },
     "jordan_river": "Río Jordán",
@@ -302,7 +307,16 @@
     "tigris_river": "Río Tigris",
     "persian_gulf": "Golfo Pérsico",
     "lake_van": "Lago Van",
-    "lake_urmia": "Lago Urmía"
+    "lake_urmia": "Lago Urmía",
+    "ecbatana": "Ecbatana",
+    "persepolis": "Persépolis",
+    "thebes_egypt": "Tebas",
+    "tahpanhes": "Tafnes",
+    "riblah": "Ribla",
+    "hamath": "Hamat",
+    "gozan": "Gozán",
+    "arbela": "Arbela",
+    "caspian_sea": "Mar Caspio"
   },
   "regions": {
     "galilee": "Galilea",
@@ -359,7 +373,11 @@
     "assyria": "Asiria",
     "babylonia": "Babilonia",
     "elam": "Elam",
-    "syrian_desert": "Desierto de Siria"
+    "syrian_desert": "Desierto de Siria",
+    "lydia": "Lidia",
+    "media": "Media",
+    "persia": "Persia",
+    "urartu": "Urartu"
   },
   "ui": {
     "layer_land": "Tierra",
@@ -436,6 +454,17 @@
     "legend_united_monarchy": "Monarquía Unida (David y Salomón)",
     "legend_kingdom_border": "Límite del reino",
     "layer_patriarchs_route": "Migración de Abraham",
-    "legend_patriarchs_route": "Migración de Abraham (Gn 11–12)"
+    "legend_patriarchs_route": "Migración de Abraham (Gn 11–12)",
+    "layer_empire_persia": "Imperio persa (c. 500 a. C.)",
+    "layer_empire_assyria": "Imperio asirio (c. 665 a. C.)",
+    "layer_empire_babylon": "Imperio babilónico (c. 560 a. C.)",
+    "layer_exile_assyria": "Exilio asirio de Israel (722 a. C.)",
+    "layer_exile_babylon": "Exilio babilónico de Judá (586 a. C.)",
+    "layer_return_exiles": "Regreso del exilio (538–445 a. C.)",
+    "legend_empire_assyria": "Imperio asirio (c. 665 a. C.)",
+    "legend_empire_babylon": "Imperio babilónico (c. 560 a. C.)",
+    "legend_empire_persia": "Imperio persa (c. 500 a. C.)",
+    "legend_exile_assyria": "Exilio asirio (722 a. C.)",
+    "legend_exile_babylon": "Exilio babilónico (586 a. C.)"
   }
 }

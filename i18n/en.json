@@ -22,6 +22,9 @@
     },
     "ancient-near-east": {
       "title": "World of the Patriarchs"
+    },
+    "ot-empires": {
+      "title": "Empires of the Old Testament"
     }
   },
   "places": {
@@ -56,7 +59,8 @@
     "sebaste": {
       "default": "Sebaste",
       "eras": {
-        "monarchy": "Samaria"
+        "monarchy": "Samaria",
+        "ot-empires": "Samaria"
       }
     },
     "sychar": "Sychar",
@@ -147,7 +151,8 @@
       "eras": {
         "twelve-tribes": "Great Sea",
         "monarchy": "Great Sea",
-        "ancient-near-east": "Great Sea"
+        "ancient-near-east": "Great Sea",
+        "ot-empires": "Great Sea"
       }
     },
     "jordan_river": "Jordan River",
@@ -302,7 +307,16 @@
     "tigris_river": "Tigris River",
     "persian_gulf": "Persian Gulf",
     "lake_van": "Lake Van",
-    "lake_urmia": "Lake Urmia"
+    "lake_urmia": "Lake Urmia",
+    "ecbatana": "Ecbatana",
+    "persepolis": "Persepolis",
+    "thebes_egypt": "Thebes",
+    "tahpanhes": "Tahpanhes",
+    "riblah": "Riblah",
+    "hamath": "Hamath",
+    "gozan": "Gozan",
+    "arbela": "Arbela",
+    "caspian_sea": "Caspian Sea"
   },
   "regions": {
     "galilee": "Galilee",
@@ -359,7 +373,11 @@
     "assyria": "Assyria",
     "babylonia": "Babylonia",
     "elam": "Elam",
-    "syrian_desert": "Syrian Desert"
+    "syrian_desert": "Syrian Desert",
+    "lydia": "Lydia",
+    "media": "Media",
+    "persia": "Persia",
+    "urartu": "Urartu"
   },
   "ui": {
     "layer_land": "Land",
@@ -436,6 +454,17 @@
     "legend_united_monarchy": "United Monarchy (David & Solomon)",
     "legend_kingdom_border": "Kingdom boundary",
     "layer_patriarchs_route": "Abraham's Migration",
-    "legend_patriarchs_route": "Abraham's migration (Gen 11–12)"
+    "legend_patriarchs_route": "Abraham's migration (Gen 11–12)",
+    "layer_empire_persia": "Persian Empire (c. 500 BC)",
+    "layer_empire_assyria": "Assyrian Empire (c. 665 BC)",
+    "layer_empire_babylon": "Babylonian Empire (c. 560 BC)",
+    "layer_exile_assyria": "Assyrian Exile of Israel (722 BC)",
+    "layer_exile_babylon": "Babylonian Exile of Judah (586 BC)",
+    "layer_return_exiles": "Return from Exile (538–445 BC)",
+    "legend_empire_assyria": "Assyrian Empire (c. 665 BC)",
+    "legend_empire_babylon": "Babylonian Empire (c. 560 BC)",
+    "legend_empire_persia": "Persian Empire (c. 500 BC)",
+    "legend_exile_assyria": "Assyrian Exile (722 BC)",
+    "legend_exile_babylon": "Babylonian Exile (586 BC)"
   }
 }
