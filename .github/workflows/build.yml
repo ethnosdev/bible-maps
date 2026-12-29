@@ -149,6 +149,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
@@ -170,8 +173,11 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
+          ls -lh release-assets
+
           PRERELEASE_FLAG=""
           if [[ "$TAG" == *-* ]]; then
             PRERELEASE_FLAG="--prerelease"
@@ -190,7 +196,15 @@ jobs:
           All 7 core regional maps are included: `nt-palestine`, `pauls-journeys`, `exodus`, `twelve-tribes`, `monarchy`, `ancient-near-east`, and `ot-empires`.
           EOF
 
-          gh release create "$TAG" release-assets/*.zip \
-            --title "Bible Maps $TAG (Pre-production)" \
-            --notes-file release-notes.md \
-            $PRERELEASE_FLAG
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/*.zip --repo "$REPO" --clobber
+            gh release edit "$TAG" --repo "$REPO" \
+              --title "Bible Maps $TAG (Pre-production)" \
+              --notes-file release-notes.md \
+              $PRERELEASE_FLAG
+          else
+            gh release create "$TAG" release-assets/*.zip --repo "$REPO" \
+              --title "Bible Maps $TAG (Pre-production)" \
+              --notes-file release-notes.md \
+              $PRERELEASE_FLAG
+          fi
