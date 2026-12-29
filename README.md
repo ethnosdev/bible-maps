@@ -6,7 +6,7 @@
 
 Modular, lightweight, digitally friendly, and print-oriented Bible maps. Every byte in this repository is dedicated to the public domain under [CC0 1.0 Universal](LICENSE). Use, modify, translate, print, or embed them with zero copyright or attribution restrictions.
 
-- **Interactive Web Demo (Pre-production):** https://ethnosdev.github.io/bible-maps/ *(deployed from `main` via GitHub Actions)*
+- **Interactive Web Demo (Pre-production):** https://ethnosdev.github.io/bible-maps/ *(published on release tags or manual workflow dispatch via GitHub Actions)*
 - **Pre-production Downloads:** [GitHub Releases](https://github.com/ethnosdev/bible-maps/releases) & [GitHub Actions artifacts](https://github.com/ethnosdev/bible-maps/actions) (compiled `.bundle.json` files, layered SVGs, 300-DPI PNGs, and vector PDFs)
 - **Project Specification:** [PROJECT_SPEC.md](PROJECT_SPEC.md)
 - **Data Provenance Ledger:** [SOURCES.md](SOURCES.md)
@@ -75,7 +75,10 @@ npm run typecheck        # TypeScript check
 npm test                 # run TypeScript unit tests (node:test)
 ```
 
-To publish a pre-production GitHub Release with attached vector, PDF, and 300-DPI PNG map packs, push an annotated tag such as `v0.1.0-pre.1` (tags containing `-` are automatically marked as GitHub Pre-releases by [`.github/workflows/build.yml`](.github/workflows/build.yml)).
+To publish updates intentionally (normal commits to `main` do **not** trigger GitHub Actions):
+
+- **Manual publish (GitHub UI):** Go to **Actions → Publish Maps & Web Demo → Run workflow** on `main` to deploy the web demo (`deploy_pages`) and/or publish a new release by entering a `release_tag` (e.g., `v0.1.0-pre.2`).
+- **Tag publish (Git CLI):** Push an annotated `v*` tag (e.g., `git tag -a v0.1.0-pre.2 -m "Pre-production preview" && git push origin v0.1.0-pre.2`) to validate, build print packs, publish the GitHub Release, and deploy the web demo in a single run *(note: deploying GitHub Pages from `v*` tags requires allowing `v*` under Settings → Environments → `github-pages` → Deployment branches and tags)*. Tags containing `-` are automatically marked as GitHub Pre-releases by [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
 ---
 
@@ -89,5 +92,5 @@ To publish a pre-production GitHub Release with attached vector, PDF, and 300-DP
 - `docs/` — bundle contract (`BUNDLE_FORMAT.md`), v2 terrain design (`TERRAIN_V2.md`), and per-phase design specs
 - `web-demo/` — static Vite + TypeScript viewer and SVG/PNG exporter (deployed to GitHub Pages)
 - `packages/flutter_bible_maps/` — zero-dependency Flutter `CustomPainter` package and example app
-- `.github/workflows/build.yml` — CI validation, Flutter tests, print-pack builds, GitHub Pages deploy, and pre-release publishing
+- `.github/workflows/build.yml` — on-demand (`workflow_dispatch` and `v*` tag) validation, print-pack builds, GitHub Pages deploy, and release publishing
 - `dist/` — compiled bundles (`dist/bundles/`) and SVGs (`dist/svg/`); generated `dist/png/`, `dist/pdf/`, and `dist/release/` archives are gitignored

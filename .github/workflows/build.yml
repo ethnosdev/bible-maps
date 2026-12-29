@@ -1,24 +1,25 @@
-name: Build, Validate & Deploy
+name: Publish Maps & Web Demo
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
     inputs:
-      build_print_packs:
-        description: "Export 300-DPI PNG and vector PDF print packs via Playwright"
+      deploy_pages:
+        description: "Deploy web demo to GitHub Pages"
         type: boolean
         default: true
+      release_tag:
+        description: "Optional release tag to publish (e.g. v0.1.0-pre.2); leave blank to skip print packs & release"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  cancel-in-progress: false
 
 jobs:
   validate-and-build:
@@ -65,12 +66,12 @@ jobs:
           path: dist/release/bible-maps-vectors-preprod.zip
           if-no-files-found: error
 
-      - name: Upload GitHub Pages artifact
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Prepare GitHub Pages artifact
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.deploy_pages)
         run: touch web-demo/dist/.nojekyll
 
       - name: Stage Pages artifact
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.deploy_pages)
         uses: actions/upload-pages-artifact@v3
         with:
           path: web-demo/dist
@@ -97,13 +98,29 @@ jobs:
   #         flutter analyze
   #         flutter test
 
+  deploy-pages:
+    name: Deploy Web Demo to GitHub Pages
+    needs: [validate-and-build]
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.deploy_pages)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
   print-packs:
     name: Export Print Packs (300-DPI PNG & PDF)
     needs: [validate-and-build]
-    if: >-
-      startsWith(github.ref, 'refs/tags/v') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_dispatch' && inputs.build_print_packs != false)
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -137,29 +154,10 @@ jobs:
           path: dist/release/*.zip
           if-no-files-found: error
 
-  deploy-pages:
-    name: Deploy Web Demo to GitHub Pages
-    needs: [validate-and-build]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
   release:
     name: Publish GitHub Release
     needs: [validate-and-build, print-packs]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -170,17 +168,26 @@ jobs:
           name: preprod-map-packs
           path: release-assets
 
-      - name: Create GitHub Release
+      - name: Create or Update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TARGET_SHA: ${{ github.sha }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
         run: |
+          TAG="$(echo "$TAG" | xargs)"
+          if [[ -z "$TAG" ]]; then
+            echo "Release tag is empty" >&2
+            exit 1
+          fi
+
           ls -lh release-assets
 
           PRERELEASE_FLAG=""
+          TITLE="Bible Maps $TAG"
           if [[ "$TAG" == *-* ]]; then
             PRERELEASE_FLAG="--prerelease"
+            TITLE="Bible Maps $TAG (Pre-production)"
           fi
 
           cat <<'EOF' > release-notes.md
@@ -199,12 +206,13 @@ jobs:
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/*.zip --repo "$REPO" --clobber
             gh release edit "$TAG" --repo "$REPO" \
-              --title "Bible Maps $TAG (Pre-production)" \
+              --title "$TITLE" \
               --notes-file release-notes.md \
               $PRERELEASE_FLAG
           else
             gh release create "$TAG" release-assets/*.zip --repo "$REPO" \
-              --title "Bible Maps $TAG (Pre-production)" \
+              --target "$TARGET_SHA" \
+              --title "$TITLE" \
               --notes-file release-notes.md \
               $PRERELEASE_FLAG
           fi
