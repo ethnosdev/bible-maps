@@ -465,6 +465,9 @@
     "legend_empire_babylon": "Babylonian Empire (c. 560 BC)",
     "legend_empire_persia": "Persian Empire (c. 500 BC)",
     "legend_exile_assyria": "Assyrian Exile (722 BC)",
-    "legend_exile_babylon": "Babylonian Exile (586 BC)"
+    "legend_exile_babylon": "Babylonian Exile (586 BC)",
+    "preprod_badge": "Pre-production",
+    "preprod_notice": "Pre-production preview — maps are not yet production quality and still need visual, cartographic, and scholarly review.",
+    "preprod_roadmap": "View roadmap"
   }
 }

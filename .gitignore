@@ -4,6 +4,7 @@ node_modules/
 *.log
 dist/png/
 dist/pdf/
+dist/release/
 web-demo/dist/
 web-demo/public/data/
 packages/flutter_bible_maps/example/assets/

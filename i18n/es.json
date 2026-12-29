@@ -465,6 +465,9 @@
     "legend_empire_babylon": "Imperio babilónico (c. 560 a. C.)",
     "legend_empire_persia": "Imperio persa (c. 500 a. C.)",
     "legend_exile_assyria": "Exilio asirio (722 a. C.)",
-    "legend_exile_babylon": "Exilio babilónico (586 a. C.)"
+    "legend_exile_babylon": "Exilio babilónico (586 a. C.)",
+    "preprod_badge": "Preproducción",
+    "preprod_notice": "Vista previa de preproducción: los mapas aún no tienen calidad de producción y requieren revisión visual, cartográfica y académica.",
+    "preprod_roadmap": "Ver hoja de ruta"
   }
 }

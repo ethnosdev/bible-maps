@@ -3,14 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Public Domain Bible Maps (CC0)</title>
+    <title>Public Domain Bible Maps (CC0) — Pre-production Preview</title>
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
     <div id="app" class="app">
       <aside id="sidebar" class="sidebar" aria-label="Map controls">
         <header class="sidebar-header">
-          <h1><span data-ui="app_title">Bible Maps</span> <span class="badge">CC0</span></h1>
+          <h1>
+            <span data-ui="app_title">Bible Maps</span>
+            <span class="badge">CC0</span>
+            <span class="badge badge-preprod" data-ui="preprod_badge">Pre-production</span>
+          </h1>
           <p class="subtitle" data-ui="app_subtitle">Public domain vector cartography</p>
         </header>
 
@@ -56,27 +60,49 @@
           <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">
             CC0 1.0 Universal
           </a>
+          ·
+          <a href="https://github.com/ethnosdev/bible-maps" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
         </footer>
       </aside>
 
       <main class="viewer">
-        <div class="toolbar">
-          <button id="sidebar-toggle" type="button" class="tool-btn" aria-label="Toggle controls">
-            ☰
-          </button>
-          <div class="zoom-controls">
-            <button id="zoom-out" type="button" class="tool-btn" aria-label="Zoom out">−</button>
-            <span id="zoom-level" class="zoom-level">100%</span>
-            <button id="zoom-in" type="button" class="tool-btn" aria-label="Zoom in">+</button>
-            <button id="zoom-reset" type="button" class="tool-btn" aria-label="Reset view" data-ui="zoom_reset">Reset</button>
+        <div class="preprod-banner" role="status">
+          <strong class="preprod-tag" data-ui="preprod_badge">Pre-production</strong>
+          <span class="preprod-text" data-ui="preprod_notice">
+            Pre-production preview — maps are not yet production quality and still need visual, cartographic, and scholarly review.
+          </span>
+          <a
+            class="preprod-link"
+            href="https://github.com/ethnosdev/bible-maps#what-needs-to-be-done-before-production-v10"
+            target="_blank"
+            rel="noreferrer"
+            data-ui="preprod_roadmap"
+          >
+            View roadmap
+          </a>
+        </div>
+
+        <div class="stage-wrap">
+          <div class="toolbar">
+            <button id="sidebar-toggle" type="button" class="tool-btn" aria-label="Toggle controls">
+              ☰
+            </button>
+            <div class="zoom-controls">
+              <button id="zoom-out" type="button" class="tool-btn" aria-label="Zoom out">−</button>
+              <span id="zoom-level" class="zoom-level">100%</span>
+              <button id="zoom-in" type="button" class="tool-btn" aria-label="Zoom in">+</button>
+              <button id="zoom-reset" type="button" class="tool-btn" aria-label="Reset view" data-ui="zoom_reset">Reset</button>
+            </div>
           </div>
-        </div>
 
-        <div id="map-stage" class="map-stage" role="img" aria-label="Interactive Bible map">
-          <div id="map-canvas" class="map-canvas"></div>
-        </div>
+          <div id="map-stage" class="map-stage" role="img" aria-label="Interactive Bible map">
+            <div id="map-canvas" class="map-canvas"></div>
+          </div>
 
-        <div id="toast" class="toast" hidden></div>
+          <div id="toast" class="toast" hidden></div>
+        </div>
       </main>
     </div>
 

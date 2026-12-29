@@ -112,7 +112,15 @@ async function walk(dir: string, ext: string): Promise<string[]> {
 const rel = (p: string): string => path.relative(ROOT, p);
 
 async function checkRequiredFiles(): Promise<void> {
-  for (const f of ["LICENSE", "SOURCES.md", "README.md", "package.json", "docs/BUNDLE_FORMAT.md"]) {
+  for (const f of [
+    "LICENSE",
+    "SOURCES.md",
+    "README.md",
+    "CONTRIBUTING.md",
+    "package.json",
+    "docs/BUNDLE_FORMAT.md",
+    "docs/TERRAIN_V2.md",
+  ]) {
     if (!existsSync(path.join(ROOT, f))) fail(`Missing required file: ${f}`);
   }
   const license = existsSync(path.join(ROOT, "LICENSE"))

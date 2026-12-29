@@ -440,6 +440,9 @@
     "legend_empire_babylon": "האימפריה הבבלית (כ־560 לפנה״ס)",
     "legend_empire_persia": "האימפריה הפרסית (כ־500 לפנה״ס)",
     "legend_exile_assyria": "גלות אשור (722 לפנה״ס)",
-    "legend_exile_babylon": "גלות בבל (586 לפנה״ס)"
+    "legend_exile_babylon": "גלות בבל (586 לפנה״ס)",
+    "preprod_badge": "טרום-הפקה",
+    "preprod_notice": "תצוגה מקדימה בטרום-הפקה — המפות עדיין אינן באיכות הפקה ודורשות ביקורת חזותית, קרטוגרפית ומחקרית.",
+    "preprod_roadmap": "מפת דרכים"
   }
 }

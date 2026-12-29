@@ -1,0 +1,194 @@
+name: Build, Validate & Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build_print_packs:
+        description: "Export 300-DPI PNG and vector PDF print packs via Playwright"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  validate-and-build:
+    name: Validate, Test & Build Web Demo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate data, provenance & budgets
+        run: npm run validate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run TypeScript tests
+        run: npm test
+
+      - name: Build bundles, SVGs & sync assets
+        run: npm run build
+
+      - name: Re-validate freshly built outputs
+        run: npm run validate
+
+      - name: Build static web demo
+        run: npm run build:web
+
+      - name: Package pre-production vector archive
+        run: npm run package:release
+
+      - name: Upload vector bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: preprod-vectors
+          path: dist/release/bible-maps-vectors-preprod.zip
+          if-no-files-found: error
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: touch web-demo/dist/.nojekyll
+
+      - name: Stage Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-demo/dist
+
+  flutter-test:
+    name: Flutter Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Analyze and test flutter_bible_maps
+        working-directory: packages/flutter_bible_maps
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  print-packs:
+    name: Export Print Packs (300-DPI PNG & PDF)
+    needs: [validate-and-build]
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.build_print_packs != false)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build bundles & SVGs
+        run: npm run build
+
+      - name: Export 300-DPI PNGs & vector PDFs
+        run: npm run export:print
+
+      - name: Package pre-production release archives
+        run: npm run package:release
+
+      - name: Upload pre-production map packs
+        uses: actions/upload-artifact@v4
+        with:
+          name: preprod-map-packs
+          path: dist/release/*.zip
+          if-no-files-found: error
+
+  deploy-pages:
+    name: Deploy Web Demo to GitHub Pages
+    needs: [validate-and-build, flutter-test]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    name: Publish GitHub Release
+    needs: [validate-and-build, flutter-test, print-packs]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download packaged map archives
+        uses: actions/download-artifact@v4
+        with:
+          name: preprod-map-packs
+          path: release-assets
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          PRERELEASE_FLAG=""
+          if [[ "$TAG" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          cat <<'EOF' > release-notes.md
+          > **Pre-production Release:** These maps are **not yet production quality**. They are published for preview, testing, and community feedback while visual, cartographic, scholarly, and translation audits are still pending.
+          >
+          > See the [roadmap before v1.0](https://github.com/ethnosdev/bible-maps#what-needs-to-be-done-before-production-v10) and the [interactive web demo](https://ethnosdev.github.io/bible-maps/).
+
+          ### Included Archives (100% CC0 1.0 Public Domain)
+          - **`bible-maps-vectors-preprod.zip`** — Compiled `.bundle.json` files, layered SVGs (7 maps × 4 themes × 4 languages), `i18n/`, and `themes/`
+          - **`bible-maps-print-pdf-preprod.zip`** — Print-ready vector PDFs with embedded Noto fonts
+          - **`bible-maps-print-png-preprod.zip`** — 300-DPI PNG exports
+
+          All 7 core regional maps are included: `nt-palestine`, `pauls-journeys`, `exodus`, `twelve-tribes`, `monarchy`, `ancient-near-east`, and `ot-empires`.
+          EOF
+
+          gh release create "$TAG" release-assets/*.zip \
+            --title "Bible Maps $TAG (Pre-production)" \
+            --notes-file release-notes.md \
+            $PRERELEASE_FLAG

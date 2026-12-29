@@ -16,6 +16,7 @@
     "build:bundles": "tsx scripts/build-bundles.ts",
     "render:svg": "tsx scripts/render-svg.ts",
     "export:print": "tsx scripts/export-print.ts",
+    "package:release": "tsx scripts/package-release.ts",
     "build": "npm run build:bundles && npm run render:svg && npm run sync:assets",
     "sync:assets": "tsx scripts/sync-assets.ts",
     "dev": "npm run sync:assets && vite",
