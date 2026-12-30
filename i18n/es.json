@@ -141,6 +141,7 @@
     "dead_sea": {
       "default": "Mar Muerto",
       "eras": {
+        "exodus": "Mar Salado",
         "twelve-tribes": "Mar Salado",
         "monarchy": "Mar Salado",
         "ancient-near-east": "Mar Salado"
@@ -149,6 +150,7 @@
     "mediterranean_sea": {
       "default": "Mar Mediterráneo",
       "eras": {
+        "exodus": "Mar Grande",
         "twelve-tribes": "Mar Grande",
         "monarchy": "Mar Grande",
         "ancient-near-east": "Mar Grande",

@@ -33,6 +33,7 @@
       "eras": {
         "nt-palestine": "أورشليم",
         "pauls-journeys": "أورشليم",
+        "exodus": "أورشليم",
         "twelve-tribes": "يبوس (أورشليم)",
         "monarchy": "أورشليم",
         "ancient-near-east": "سالم (أورشليم)",
@@ -147,6 +148,7 @@
     "dead_sea": {
       "default": "البحر الميت",
       "eras": {
+        "exodus": "بحر الملح",
         "twelve-tribes": "بحر الملح",
         "monarchy": "بحر الملح",
         "ancient-near-east": "بحر الملح"
@@ -155,6 +157,7 @@
     "mediterranean_sea": {
       "default": "البحر الأبيض المتوسط",
       "eras": {
+        "exodus": "البحر الكبير",
         "twelve-tribes": "البحر الكبير",
         "monarchy": "البحر الكبير",
         "ancient-near-east": "البحر الكبير",

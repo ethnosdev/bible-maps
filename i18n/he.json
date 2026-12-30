@@ -124,6 +124,7 @@
     "mediterranean_sea": {
       "default": "הים התיכון",
       "eras": {
+        "exodus": "הים הגדול",
         "twelve-tribes": "הים הגדול",
         "monarchy": "הים הגדול",
         "ancient-near-east": "הים הגדול",

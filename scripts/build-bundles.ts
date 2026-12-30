@@ -13,7 +13,17 @@ import { geoAlbers, geoConicConformal, geoDistance } from "d3-geo";
 import mapshaper from "mapshaper";
 import { Bundle, I18n, MapConfig, resolveName, type Anchor, type Confidence, type LabelPos } from "./lib/schemas.js";
 import { estimateTitleWidth, splitTwoLines } from "./lib/render.js";
-import { countSegHits, smoothLandFc, smoothLine, snapLineToPlaces, type Pos, type Seg } from "./lib/geom.js";
+import {
+  countSegHits,
+  createRegionPinner,
+  roundPolygonPath,
+  roundPolylinePath,
+  smoothLandFc,
+  smoothLine,
+  snapLineToPlaces,
+  type Pos,
+  type Seg,
+} from "./lib/geom.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = path.join(ROOT, "data");
@@ -900,6 +910,20 @@ async function buildMap(cfgPath: string): Promise<void> {
     if (riverHits(shrunk) > 0) riverCrossingIds.push(pb.id);
   }
 
+  // Build unsmoothed clipped+simplified river segments for region-border pinning.
+  const rawRiverSegs: Seg[] = [];
+  const cachedRivers = geoByLayer.get("rivers");
+  if (cachedRivers) {
+    const pushRaw = (coords: Pos[]) => {
+      const line = coords.map(project);
+      for (let i = 1; i < line.length; i++) rawRiverSegs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
+    };
+    for (const f of cachedRivers.features) {
+      if (f.geometry.type === "LineString") pushRaw(f.geometry.coordinates as Pos[]);
+      else if (f.geometry.type === "MultiLineString") (f.geometry.coordinates as Pos[][]).forEach(pushRaw);
+    }
+  }
+
   /* assemble layers */
   for (const layer of cfg.layers) {
     if (layer.type === "background") {
@@ -932,6 +956,8 @@ async function buildMap(cfgPath: string): Promise<void> {
       }
       let innerBorders: string | undefined;
       const isRegionsLayer = layer.id === "regions" || layer.role === "regions";
+      const smoothPolygons = layer.type === "polygon" && layer.smooth === true;
+      let ibFc: Fc | undefined;
       const isInlandEmpire =
         layer.role === "empire" &&
         layer.inlandBorderOnly &&
@@ -942,11 +968,7 @@ async function buildMap(cfgPath: string): Promise<void> {
           "-i emp.json land.json combine-files -erase emp target=land -merge-layers target=emp,land force -innerlines -o out.json format=geojson precision=0.0001",
           { "emp.json": JSON.stringify(fc), "land.json": JSON.stringify(landFc) },
         );
-        const ibFc = toFc(JSON.parse(ibOut["out.json"]!));
-        const parts = ibFc.features
-          .map((f) => geometryPath(f.geometry, project))
-          .filter(Boolean);
-        if (parts.length > 0) innerBorders = parts.join("");
+        ibFc = toFc(JSON.parse(ibOut["out.json"]!));
       } else if (isRegionsLayer && !layer.noInnerBorders && fc.features.length > 1) {
         const ibOut =
           layer.includeOuterLandBorders && landFc.features.length > 0
@@ -958,18 +980,45 @@ async function buildMap(cfgPath: string): Promise<void> {
                 "-i in.json -innerlines -o out.json format=geojson precision=0.0001",
                 { "in.json": JSON.stringify(fc) },
               );
-        const ibFc = toFc(JSON.parse(ibOut["out.json"]!));
+        ibFc = toFc(JSON.parse(ibOut["out.json"]!));
+      }
+      const lineToRings = (g: Geom): Pos[][] => {
+        if (g.type === "LineString") return [(g.coordinates as Pos[]).map(project)];
+        if (g.type === "MultiLineString") return (g.coordinates as Pos[][]).map((l) => l.map(project));
+        return [];
+      };
+      const isPinned = smoothPolygons
+        ? createRegionPinner({
+            width: W,
+            height: H,
+            rings: fc.features.flatMap((f) => polyRings(f.geometry, project)),
+            lines: ibFc ? ibFc.features.flatMap((f) => lineToRings(f.geometry)) : [],
+            landSegs: coastSegs,
+            riverSegs: rawRiverSegs,
+          })
+        : undefined;
+      if (ibFc) {
         const parts = ibFc.features
-          .map((f) => geometryPath(f.geometry, project))
+          .map((f) =>
+            isPinned
+              ? lineToRings(f.geometry)
+                  .map((l) => roundPolylinePath(l, isPinned))
+                  .join("")
+              : geometryPath(f.geometry, project),
+          )
           .filter(Boolean);
         if (parts.length > 0) innerBorders = parts.join("");
       }
       const features: any[] = [];
-      const shouldSmooth = layer.id === "roads" || layer.smooth === true;
+      const shouldSmooth = layer.type === "line" && (layer.id === "roads" || layer.smooth === true);
       const shouldSnap = layer.id === "roads" || layer.snapToPlaces === true;
       fc.features.forEach((f, i) => {
         let d: string;
-        if (shouldSmooth && f.geometry.type === "LineString") {
+        if (isPinned && (f.geometry.type === "Polygon" || f.geometry.type === "MultiPolygon")) {
+          d = polyRings(f.geometry, project)
+            .map((r) => roundPolygonPath(r, isPinned))
+            .join("");
+        } else if (shouldSmooth && f.geometry.type === "LineString") {
           const { pts, pinned } = shouldSnap
             ? snapLineToPlaces(f.geometry.coordinates as Pos[], placeSnapCoords)
             : { pts: f.geometry.coordinates as Pos[], pinned: new Set<number>() };

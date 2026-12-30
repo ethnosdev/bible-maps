@@ -17,6 +17,8 @@ app-light.en.png
 
 ## Exodus
 
+exodus/app-light.en.png
+
 - The river on the left of Goshen doesn't go all the way to the Mediterranian Sea.
 - Are Gulf of Suez and Gulf of Aqaba historically accurate for this time period?
 - The bottom right of Egypt has a strip of light brown instead of filling in the darker brown for the rest of Egypt. Is this based on historical fact?

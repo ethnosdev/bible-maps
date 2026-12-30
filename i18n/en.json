@@ -141,6 +141,7 @@
     "dead_sea": {
       "default": "Dead Sea",
       "eras": {
+        "exodus": "Salt Sea",
         "twelve-tribes": "Salt Sea",
         "monarchy": "Salt Sea",
         "ancient-near-east": "Salt Sea"
@@ -149,6 +150,7 @@
     "mediterranean_sea": {
       "default": "Mediterranean Sea",
       "eras": {
+        "exodus": "Great Sea",
         "twelve-tribes": "Great Sea",
         "monarchy": "Great Sea",
         "ancient-near-east": "Great Sea",

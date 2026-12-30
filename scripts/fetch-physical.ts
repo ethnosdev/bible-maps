@@ -219,6 +219,17 @@ async function main(): Promise<void> {
     if (ds.out === "rivers-10m.geojson") {
       features = features.filter((f) => f.properties?.id !== "river_jordan");
       features.push(...hydroRivers);
+      // Extend the Rosetta Branch slightly north past the Rosetta promontory
+      // (31.4912°N) so clipRiversToLand trims it flush to the Mediterranean shore.
+      for (const f of features) {
+        if (f.properties?.id === "river_rosetta_branch") {
+          const g = f.geometry as { type: string; coordinates: [number, number][] };
+          if (g.type === "LineString" && g.coordinates.length > 0) {
+            const last = g.coordinates[g.coordinates.length - 1]!;
+            if (last[1] < 31.495) g.coordinates.push([30.39, 31.5]);
+          }
+        }
+      }
     }
 
     if (listLakes && ds.ne === "ne_10m_lakes") {
