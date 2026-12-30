@@ -66,6 +66,7 @@
       "role": "empire",
       "source": "eras/ot-empires/empire-persia.geojson",
       "clipToLand": true,
+      "inlandBorderOnly": true,
       "defaultVisible": true
     },
     {
@@ -74,6 +75,7 @@
       "role": "empire",
       "source": "eras/ot-empires/empire-assyria.geojson",
       "clipToLand": true,
+      "inlandBorderOnly": true,
       "defaultVisible": true
     },
     {
@@ -82,6 +84,7 @@
       "role": "empire",
       "source": "eras/ot-empires/empire-babylon.geojson",
       "clipToLand": true,
+      "inlandBorderOnly": true,
       "defaultVisible": true
     },
     {
@@ -207,6 +210,9 @@
     }
   ],
   "defaultVariants": {},
+  "importanceOverrides": {
+    "sardis": 2
+  },
   "labelOverrides": {
     "mediterranean_sea": { "anchor": "center", "dx": -195, "dy": -56 },
     "aegean_sea": { "anchor": "center", "dx": 12, "dy": 4, "twoLine": true },
@@ -215,52 +221,62 @@
     "persian_gulf": { "anchor": "center", "dx": 36, "dy": 12, "twoLine": true },
     "nile_river": { "anchor": "center", "dx": 4, "dy": 44, "rotation": -80 },
     "euphrates_river": { "anchor": "center", "dx": -56, "dy": 12, "rotation": 34 },
-    "tigris_river": { "anchor": "center", "dx": 24, "dy": -16, "rotation": 54 },
-    "lake_van": { "anchor": "center", "dx": 0, "dy": -22 },
+    "tigris_river": { "anchor": "center", "dx": 4, "dy": 6, "rotation": 56 },
+    "lake_van": { "anchor": "left", "dx": 18, "dy": 0 },
     "lake_urmia": { "anchor": "left", "dx": 20, "dy": 6 },
-    "aegyptus": { "anchor": "center", "dx": -10, "dy": 118 },
-    "judah": { "anchor": "center", "dx": 22, "dy": 30 },
+    "aegyptus": { "anchor": "center", "dx": -68, "dy": 118 },
+    "judah": { "anchor": "center", "dx": 2, "dy": 30 },
     "cyprus": { "anchor": "center", "dx": 2, "dy": 28 },
     "lydia": { "anchor": "center", "dx": 42, "dy": -4 },
     "urartu": { "anchor": "center", "dx": -26, "dy": -30 },
-    "assyria": { "anchor": "center", "dx": 22, "dy": -56 },
+    "assyria": { "anchor": "center", "dx": 2, "dy": -46 },
     "babylonia": { "anchor": "center", "dx": 44, "dy": 22 },
-    "elam": { "anchor": "center", "dx": 4, "dy": 40 },
+    "elam": { "anchor": "center", "dx": 8, "dy": 58 },
     "media": { "anchor": "center", "dx": 44, "dy": -8 },
     "persia": { "anchor": "center", "dx": 12, "dy": -16 },
     "syrian_desert": { "anchor": "center", "dx": 16, "dy": 18, "twoLine": true },
-    "jerusalem": { "anchor": "left", "dx": 11, "dy": 6 },
+    "jerusalem": { "anchor": "left", "dx": 11, "dy": 10 },
     "sebaste": { "anchor": "right", "dx": -11, "dy": -4 },
     "nineveh": { "anchor": "right", "dx": -10, "dy": 14 },
     "babylon": { "anchor": "right", "dx": -11, "dy": 6 },
-    "susa": { "anchor": "left", "dx": 11, "dy": 4 },
+    "susa": { "anchor": "left", "dx": 11, "dy": -4 },
     "ecbatana": { "anchor": "left", "dx": 11, "dy": 4 },
     "persepolis": { "anchor": "right", "dx": -11, "dy": 6 },
     "sardis": { "anchor": "left", "dx": 8, "dy": -4 },
-    "ephesus": { "anchor": "right", "dx": -8, "dy": 6 },
-    "tarsus": { "anchor": "right", "dx": -8, "dy": -4 },
+    "ephesus": { "anchor": "left", "dx": 8, "dy": 4 },
+    "tarsus": { "anchor": "center", "dx": -2, "dy": -10 },
     "carchemish": { "anchor": "right", "dx": -8, "dy": -6 },
     "haran": { "anchor": "center", "dx": 0, "dy": -12 },
     "gozan": { "anchor": "left", "dx": 8, "dy": -6 },
     "aleppo": { "anchor": "right", "dx": -8, "dy": 2 },
-    "hamath": { "anchor": "left", "dx": 8, "dy": 4 },
+    "hamath": { "anchor": "right", "dx": -8, "dy": 0 },
     "riblah": { "anchor": "left", "dx": 8, "dy": 6 },
     "damascus": { "anchor": "left", "dx": 8, "dy": 8 },
     "sidon": { "anchor": "right", "dx": -8, "dy": -6 },
     "tyre": { "anchor": "right", "dx": -8, "dy": 5 },
     "gaza": { "anchor": "right", "dx": -8, "dy": 6 },
     "tahpanhes": { "anchor": "center", "dx": 0, "dy": 15 },
-    "memphis": { "anchor": "right", "dx": -9, "dy": 4 },
+    "memphis": { "anchor": "left", "dx": 9, "dy": 4 },
     "thebes_egypt": { "anchor": "right", "dx": -9, "dy": 4 },
     "asshur": { "anchor": "right", "dx": -8, "dy": 6 },
-    "arbela": { "anchor": "left", "dx": 8, "dy": 4 },
+    "arbela": { "anchor": "center", "dx": 4, "dy": -10 },
     "nippur": { "anchor": "left", "dx": 8, "dy": 4 },
     "ur": { "anchor": "right", "dx": -9, "dy": 6 }
+  },
+  "labelOverridesByLang": {
+    "he": {
+      "ur": { "anchor": "right", "dx": -9, "dy": 6, "twoLine": true },
+      "thebes_egypt": { "anchor": "right", "dx": -9, "dy": 4, "twoLine": true }
+    },
+    "ar": {
+      "ur": { "anchor": "right", "dx": -9, "dy": -2, "twoLine": true },
+      "thebes_egypt": { "anchor": "right", "dx": -9, "dy": 4, "twoLine": true }
+    }
   },
   "furniture": {
     "title": { "x": 38, "y": 54 },
     "northArrow": { "x": 1188, "y": 86 },
-    "scaleBar": { "x": 402, "y": 710, "kmChoices": [100, 200, 300, 400, 500] },
-    "legend": { "x": 632, "y": 534, "width": 316, "height": 214 }
+    "scaleBar": { "x": 422, "y": 694, "kmChoices": [100, 200, 300, 400] },
+    "legend": { "x": 670, "y": 536, "width": 274, "height": 220 }
   }
 }

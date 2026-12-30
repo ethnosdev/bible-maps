@@ -767,7 +767,9 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       { key: "legend_road", symbol: "road" },
       { key: "legend_road_uncertain", symbol: "road_uncertain" },
     ];
-    const hasInnerBorders = bundle.layers.some((l) => l.kind === "polygon" && Boolean(l.innerBorders));
+    const hasInnerBorders = bundle.layers.some(
+      (l) => l.kind === "polygon" && (l.id === "regions" || l.role === "regions") && Boolean(l.innerBorders),
+    );
     const showRegionBorders = Boolean(theme.regions.stroke) && hasInnerBorders;
     const rawLegendDefs = bundle.legendItems?.length ? [...bundle.legendItems] : defaultLegendDefs;
     const legendDefs = rawLegendDefs.filter((d) => d.symbol !== "region_border" || showRegionBorders);

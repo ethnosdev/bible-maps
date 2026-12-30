@@ -1025,7 +1025,7 @@ async function buildMap(cfgPath: string): Promise<void> {
         if (!isRegion) o.onWater = isWater(label.x, label.y - cfg.typography.water * 0.35);
         return o;
       }
-      const o: any = { id: p.id, x: num1(it.x), y: num1(it.y), category: p.category, importance: p.importance, label };
+      const o: any = { id: p.id, x: num1(it.x), y: num1(it.y), category: p.category, importance: it.importance, label };
       if (it.confidence !== "high") o.confidence = it.confidence;
       if (p.alternate_group) {
         o.group = p.alternate_group;

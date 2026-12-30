@@ -433,19 +433,19 @@ test("Phase 2.2: exodus renders unified route/Mt. Sinai hypotheses, distinct rou
   const ntEn = renderSvg(ntBundle, en, printColor);
   assert.ok(ntEn.includes(">Philadelphia</text>"));
 
-  // Print B&W retains distinct dash patterns + solid exodus_canaan with white casing and does NOT append Region boundary (noInnerBorders: true)
+  // Print B&W retains distinct dash patterns + solid exodus_canaan with white casing and appends Region boundary (11 rows = 260)
   const bwEn = renderSvg(bundle, en, printBw);
   assert.ok(bwEn.includes('stroke-dasharray="7 3.5"'));
   assert.ok(bwEn.includes('stroke-dasharray="2 3"'));
   assert.ok(bwEn.includes('stroke-dasharray="9 3 1.8 3"'));
   assert.ok(bwEn.includes('data-id="route_exodus_canaan-casing"'));
-  assert.ok(!bwEn.includes(">Region boundary</text>"));
+  assert.ok(bwEn.includes(">Region boundary</text>"));
 
   for (const tr of [en, es, he, ar]) {
     const svg = renderSvg(bundle, tr, printBw, {}, en);
     const lgMatch = svg.match(/<g id="legend"><rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/);
     assert.ok(lgMatch, `${tr._meta.lang}: missing legend rect`);
-    assert.equal(Number(lgMatch[2]), 240, `${tr._meta.lang}: 10-row exodus legend height should be 240`);
+    assert.equal(Number(lgMatch[2]), 260, `${tr._meta.lang}: 11-row exodus B&W legend height should be 260`);
   }
 
   // Unified variant filtering: selecting exodus_midian isolates Midian route + Jabal al-Lawz (short name) + keeps shared Canaan leg
@@ -785,12 +785,12 @@ test("Phase 2.6: ot-empires renders 3 toggleable nested empires, 7 capital stars
   assert.ok(colorEn.includes(">Great Sea</text>"), "mediterranean_sea must resolve as Great Sea");
   assert.ok(colorEn.includes(">Persepolis</text>") && colorEn.includes(">Ecbatana</text>") && colorEn.includes(">Thebes</text>"));
 
-  // Arabic & Hebrew biblical era overrides
+  // Arabic & Hebrew biblical era overrides (thebes_egypt wraps onto two <tspan> lines via byLang)
   const colorAr = renderSvg(bundle, ar, printColor, {}, en);
   assert.ok(colorAr.includes("أورشليم") && colorAr.includes("السامرة") && colorAr.includes("البحر الكبير"));
-  assert.ok(colorAr.includes("أحمثا (إكباتانا)") && colorAr.includes("نو آمون (طيبة)") && colorAr.includes("برسبوليس"));
+  assert.ok(colorAr.includes("أحمثا (إكباتانا)") && colorAr.includes("نو آمون") && colorAr.includes("(طيبة)") && colorAr.includes("برسبوليس"));
   const colorHe = renderSvg(bundle, he, printColor, {}, en);
-  assert.ok(colorHe.includes("שומרון") && colorHe.includes("אחמתא") && colorHe.includes("נא אמון (תבאי)"));
+  assert.ok(colorHe.includes("שומרון") && colorHe.includes("אחמתא") && colorHe.includes("נא אמון") && colorHe.includes("(תבאי)"));
 
   // Confirm earlier maps did NOT regress
   assert.ok(renderSvg(ntBundle, en, printColor).includes(">Sebaste</text>"));

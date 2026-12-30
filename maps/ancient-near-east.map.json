@@ -151,30 +151,30 @@
   "defaultVariants": {},
   "labelOverrides": {
     "mediterranean_sea": { "anchor": "center", "dx": -210, "dy": -66 },
-    "red_sea": { "anchor": "center", "dx": -28, "dy": -46, "rotation": 52 },
+    "red_sea": { "anchor": "center", "dx": -62, "dy": -60, "rotation": 62 },
     "persian_gulf": { "anchor": "center", "dx": 12, "dy": 2, "twoLine": true },
     "nile_river": { "anchor": "center", "dx": 16, "dy": 44, "rotation": -84 },
     "euphrates_river": { "anchor": "center", "dx": -24, "dy": 18, "rotation": 36 },
     "tigris_river": { "anchor": "center", "dx": 14, "dy": -12, "rotation": 54 },
     "dead_sea": { "anchor": "left", "dx": 16, "dy": 8 },
-    "lake_van": { "anchor": "center", "dx": 0, "dy": -24 },
+    "lake_van": { "anchor": "center", "dx": 0, "dy": -32 },
     "lake_urmia": { "anchor": "left", "dx": 26, "dy": 4 },
-    "aegyptus": { "anchor": "center", "dx": 26, "dy": 82 },
+    "aegyptus": { "anchor": "center", "dx": 15, "dy": 82 },
     "canaan": { "anchor": "center", "dx": -90, "dy": -22, "rotation": -66 },
-    "cyprus": { "anchor": "center", "dx": 6, "dy": 28 },
+    "cyprus": { "anchor": "center", "dx": 6, "dy": 38 },
     "hatti": { "anchor": "center", "dx": -24, "dy": 48 },
-    "paddan_aram": { "anchor": "center", "dx": 92, "dy": -28 },
-    "assyria": { "anchor": "center", "dx": 44, "dy": -18 },
-    "babylonia": { "anchor": "center", "dx": 34, "dy": -52 },
+    "paddan_aram": { "anchor": "center", "dx": 84, "dy": -38 },
+    "assyria": { "anchor": "center", "dx": 48, "dy": -12 },
+    "babylonia": { "anchor": "center", "dx": 24, "dy": -76 },
     "elam": { "anchor": "center", "dx": 28, "dy": -46 },
     "syrian_desert": { "anchor": "center", "dx": 22, "dy": 34, "twoLine": true },
     "memphis": { "anchor": "right", "dx": -9, "dy": 6 },
     "on_heliopolis": { "anchor": "left", "dx": 8, "dy": 6 },
-    "zoan": { "anchor": "left", "dx": 6, "dy": -6 },
+    "zoan": { "anchor": "left", "dx": 6, "dy": -10 },
     "kadesh_barnea": { "anchor": "right", "dx": -9, "dy": 8 },
-    "beersheba": { "anchor": "right", "dx": -8, "dy": 12 },
-    "gaza": { "anchor": "right", "dx": -10, "dy": 6 },
-    "hebron": { "anchor": "right", "dx": -8, "dy": -9 },
+    "beersheba": { "anchor": "center", "dx": -6, "dy": 16 },
+    "gaza": { "anchor": "right", "dx": -10, "dy": 8 },
+    "hebron": { "anchor": "right", "dx": -8, "dy": -10, "leader": true },
     "sodom": { "anchor": "left", "dx": 8, "dy": 10 },
     "jerusalem": { "anchor": "left", "dx": 9, "dy": -4 },
     "bethel": { "anchor": "right", "dx": -9, "dy": -5 },
@@ -194,20 +194,28 @@
     "kanesh": { "anchor": "left", "dx": 8, "dy": 4 },
     "mount_ararat": { "anchor": "left", "dx": 11, "dy": 4 },
     "mari": { "anchor": "right", "dx": -8, "dy": 6 },
-    "nineveh": { "anchor": "right", "dx": -9, "dy": -4 },
+    "nineveh": { "anchor": "center", "dx": 0, "dy": -12 },
     "asshur": { "anchor": "right", "dx": -9, "dy": 4 },
     "nuzi": { "anchor": "left", "dx": 8, "dy": 4 },
     "babylon": { "anchor": "right", "dx": -9, "dy": 6 },
     "nippur": { "anchor": "left", "dx": 8, "dy": 4 },
-    "uruk": { "anchor": "right", "dx": -8, "dy": 4 },
+    "uruk": { "anchor": "left", "dx": 8, "dy": -10 },
     "ur": { "anchor": "left", "dx": 9, "dy": -3 },
-    "eridu": { "anchor": "left", "dx": 8, "dy": 12 },
+    "eridu": { "anchor": "right", "dx": -8, "dy": 10 },
     "susa": { "anchor": "left", "dx": 9, "dy": 4 }
+  },
+  "labelOverridesByLang": {
+    "he": {
+      "ur": { "anchor": "left", "dx": 9, "dy": 2, "twoLine": true }
+    },
+    "ar": {
+      "ur": { "anchor": "left", "dx": 9, "dy": 2, "twoLine": true }
+    }
   },
   "furniture": {
     "title": { "x": 38, "y": 54 },
     "northArrow": { "x": 1188, "y": 86 },
-    "scaleBar": { "x": 432, "y": 730, "kmChoices": [100, 200, 300, 400, 500] },
-    "legend": { "x": 668, "y": 586, "width": 286, "height": 178 }
+    "scaleBar": { "x": 350, "y": 714, "kmChoices": [100, 200, 300, 400, 500] },
+    "legend": { "x": 616, "y": 594, "width": 286, "height": 180 }
   }
 }

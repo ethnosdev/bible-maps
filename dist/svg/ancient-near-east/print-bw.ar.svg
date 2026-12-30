@@ -106,13 +106,13 @@
 <path d="M292.9,575.3 L286.9,571.8 L292.9,568.3" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="layer-region_labels">
-<text x="333" y="370.8" text-anchor="middle" font-size="14.5" data-id="cyprus" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">قبرص</text>
-<text x="155.4" y="693.5" text-anchor="middle" font-size="14.5" data-id="aegyptus" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">مصر</text>
+<text x="333" y="380.8" text-anchor="middle" font-size="14.5" data-id="cyprus" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">قبرص</text>
+<text x="144.4" y="693.5" text-anchor="middle" font-size="14.5" data-id="aegyptus" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">مصر</text>
 <text x="320.3" y="497.8" text-anchor="middle" font-size="14.5" transform="rotate(-66 320.3 497.8)" data-id="canaan" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">كنعان</text>
 <text x="371.7" y="156.8" text-anchor="middle" font-size="14.5" data-id="hatti" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">حاتي</text>
-<text x="693.5" y="295.1" text-anchor="middle" font-size="14.5" data-id="paddan_aram" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">فدان أرام</text>
-<text x="846.9" y="278.7" text-anchor="middle" font-size="14.5" data-id="assyria" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">آشور</text>
-<text x="928.9" y="472.1" text-anchor="middle" font-size="14.5" data-id="babylonia" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">بابل</text>
+<text x="685.5" y="285.1" text-anchor="middle" font-size="14.5" data-id="paddan_aram" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">فدان أرام</text>
+<text x="850.9" y="284.7" text-anchor="middle" font-size="14.5" data-id="assyria" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">آشور</text>
+<text x="918.9" y="448.1" text-anchor="middle" font-size="14.5" data-id="babylonia" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">بابل</text>
 <text x="1100.5" y="424.6" text-anchor="middle" font-size="14.5" data-id="elam" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">عيلام</text>
 <text x="651.9" y="555.3" text-anchor="middle" font-size="14.5" data-id="syrian_desert" fill="#222222" fill-opacity="0.75" font-weight="700" letter-spacing="0" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke"><tspan x="651.9" y="547.8">بادية</tspan><tspan x="651.9" y="564.5">الشام</tspan></text>
 </g>
@@ -120,11 +120,11 @@
 <text x="442.5" y="564.5" text-anchor="end" font-size="12.5" data-id="dead_sea" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">بحر الملح</text>
 <text x="158.2" y="441.4" text-anchor="middle" font-size="12.5" data-id="mediterranean_sea" fill="#111111" stroke="#c8c8c8" stroke-width="3" stroke-linejoin="round" paint-order="stroke">البحر الكبير</text>
 <text x="221.3" y="711.3" text-anchor="middle" font-size="12.5" transform="rotate(-84 221.3 711.3)" data-id="nile_river" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">نهر النيل</text>
-<text x="343.1" y="734.7" text-anchor="middle" font-size="12.5" transform="rotate(52 343.1 734.7)" data-id="red_sea" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">البحر الأحمر</text>
+<text x="309.1" y="720.7" text-anchor="middle" font-size="12.5" transform="rotate(62 309.1 720.7)" data-id="red_sea" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">البحر الأحمر</text>
 <text x="725.8" y="437.9" text-anchor="middle" font-size="12.5" transform="rotate(36 725.8 437.9)" data-id="euphrates_river" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">نهر الفرات</text>
 <text x="863.8" y="386.9" text-anchor="middle" font-size="12.5" transform="rotate(54 863.8 386.9)" data-id="tigris_river" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">نهر دجلة</text>
 <text x="1140.5" y="690" text-anchor="middle" font-size="12.5" data-id="persian_gulf" fill="#111111" stroke="#c8c8c8" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="1140.5" y="683.5">الخليج</tspan><tspan x="1140.5" y="697.9">الفارسي</tspan></text>
-<text x="781.3" y="121.6" text-anchor="middle" font-size="10" data-id="lake_van" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">بحيرة وان</text>
+<text x="781.3" y="113.6" text-anchor="middle" font-size="10" data-id="lake_van" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">بحيرة وان</text>
 <text x="923.6" y="197.6" text-anchor="end" font-size="10" data-id="lake_urmia" fill="#111111" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">بحيرة أرومية</text>
 </g>
 <g id="layer-minor_places">
@@ -136,8 +136,8 @@
 <g data-id="tadmor"><circle cx="566.3" cy="379.1" r="2.6" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="qadesh_orontes"><circle cx="483.1" cy="377" r="2.6" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="kanesh"><circle cx="450.4" cy="127.2" r="2.6" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
-<text x="383.6" y="576.9" text-anchor="start" font-size="10.5" data-id="beersheba" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">بئر السبع</text>
-<text x="956.2" y="597.3" text-anchor="end" font-size="10.5" data-id="eridu" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">إريدو</text>
+<text x="385.6" y="580.9" text-anchor="middle" font-size="10.5" data-id="beersheba" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">بئر السبع</text>
+<text x="940.2" y="595.3" text-anchor="start" font-size="10.5" data-id="eridu" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">إريدو</text>
 <text x="913.8" y="515.8" text-anchor="end" font-size="10.5" data-id="nippur" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">نيبور</text>
 <text x="857.2" y="331" text-anchor="end" font-size="10.5" data-id="nuzi" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">نوزي</text>
 <text x="506.2" y="311.6" text-anchor="end" font-size="10.5" data-id="ebla" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">إبلا</text>
@@ -149,6 +149,7 @@
 <g data-id="jerusalem"><circle cx="415" cy="535.6" r="4.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="gaza"><circle cx="376.2" cy="549.4" r="3.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="hebron"><circle cx="407.8" cy="549.3" r="3.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
+<line data-id="hebron-leader" x1="405.4" y1="543.8" x2="401.8" y2="535.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><line data-id="hebron-leader-core" x1="405.4" y1="543.8" x2="401.8" y2="535.8" stroke="#222222" stroke-width="0.75" stroke-opacity="0.7" stroke-linecap="round"/>
 <g data-id="damascus"><circle cx="470.3" cy="437" r="4.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="sidon"><circle cx="426.2" cy="432.7" r="3.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
 <g data-id="on_heliopolis"><circle cx="214.4" cy="618.8" r="3.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
@@ -174,8 +175,8 @@
 <g data-id="sodom"><path d="M428.2,566.7 L432.2,570.7 L428.2,574.7 L424.2,570.7 Z" fill="#ffffff" stroke="#000000" stroke-width="1.8"/></g>
 <g data-id="zoan"><circle cx="246.7" cy="572.1" r="3.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/></g>
 <text x="424" y="531.6" text-anchor="end" font-size="13" data-id="jerusalem" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">سالم (أورشليم)</text>
-<text x="366.2" y="555.4" text-anchor="start" font-size="11.5" data-id="gaza" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">غزة</text>
-<text x="399.8" y="540.3" text-anchor="start" font-size="11.5" data-id="hebron" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">حبرون</text>
+<text x="366.2" y="557.4" text-anchor="start" font-size="11.5" data-id="gaza" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">غزة</text>
+<text x="399.8" y="539.3" text-anchor="start" font-size="11.5" data-id="hebron" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">حبرون</text>
 <text x="479.3" y="441" text-anchor="end" font-size="13" data-id="damascus" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">دمشق</text>
 <text x="418.2" y="428.7" text-anchor="start" font-size="11.5" data-id="sidon" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">صيدا</text>
 <text x="222.4" y="624.8" text-anchor="end" font-size="11.5" data-id="on_heliopolis" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">أون (هليوبوليس)</text>
@@ -184,12 +185,12 @@
 <text x="409.4" y="504.4" text-anchor="start" font-size="13" data-id="shechem" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">شكيم</text>
 <text x="429.9" y="453.2" text-anchor="start" font-size="13" data-id="dan" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">دان</text>
 <text x="405.8" y="521.6" text-anchor="start" font-size="11.5" data-id="bethel" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">بيت إيل</text>
-<text x="961.9" y="573.4" text-anchor="end" font-size="13" data-id="ur" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">أور الكلدانيين</text>
-<text x="920.5" y="561.1" text-anchor="start" font-size="11.5" data-id="uruk" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">أوروك (أرك)</text>
+<text x="961.9" y="578.4" text-anchor="end" font-size="13" data-id="ur" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="961.9" y="571.7">أور</tspan><tspan x="961.9" y="586.6">الكلدانيين</tspan></text>
+<text x="936.5" y="547.1" text-anchor="end" font-size="11.5" data-id="uruk" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">أوروك (أرك)</text>
 <text x="856" y="495.8" text-anchor="start" font-size="13" data-id="babylon" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">بابل</text>
 <text x="1062.5" y="501.5" text-anchor="end" font-size="13" data-id="susa" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">شوشن</text>
 <text x="793.2" y="327.8" text-anchor="start" font-size="13" data-id="asshur" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">آشور</text>
-<text x="786.2" y="267.8" text-anchor="start" font-size="13" data-id="nineveh" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">نينوى</text>
+<text x="795.2" y="259.8" text-anchor="middle" font-size="13" data-id="nineveh" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">نينوى</text>
 <text x="683.2" y="385.1" text-anchor="start" font-size="11.5" data-id="mari" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">ماري</text>
 <text x="612.3" y="241.8" text-anchor="end" font-size="13" data-id="haran" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">حاران</text>
 <text x="548.2" y="243.2" text-anchor="start" font-size="11.5" data-id="carchemish" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">كركميش</text>
@@ -199,28 +200,28 @@
 <text x="416.7" y="61.4" text-anchor="end" font-size="13" data-id="hattusa" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">خاتوشا</text>
 <text x="850.4" y="80" text-anchor="end" font-size="13" data-id="mount_ararat" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">جبل أراراط (؟)</text>
 <text x="436.2" y="580.7" text-anchor="end" font-size="11.5" data-id="sodom" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">سدوم (؟)</text>
-<text x="252.7" y="566.1" text-anchor="end" font-size="11.5" data-id="zoan" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">صوعن</text>
+<text x="252.7" y="562.1" text-anchor="end" font-size="11.5" data-id="zoan" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">صوعن</text>
 </g>
 <g id="layer-furniture">
 <g id="title-cartouche"><rect x="34" y="34" width="207" height="44" rx="4" fill="#ffffff" fill-opacity="1" stroke="#222222" stroke-width="1"/><text x="137.5" y="63" text-anchor="middle" font-size="21" font-weight="700" fill="#000000">عالم الآباء البطاركة</text></g>
 <g id="north-arrow"><path d="M1188,58 L1188,92 L1178,100 Z" fill="#000000" stroke="#000000" stroke-width="1" stroke-linejoin="round"/><path d="M1188,58 L1198,100 L1188,92 Z" fill="#ffffff" stroke="#000000" stroke-width="1" stroke-linejoin="round"/><text x="1188" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">ش</text></g>
-<g id="scale-bar"><rect x="432" y="726" width="104.1" height="4" fill="#000000" stroke="#000000" stroke-width="0.9"/><rect x="536.1" y="726" width="104.1" height="4" fill="#ffffff" stroke="#000000" stroke-width="0.9"/><path d="M432,723 L432,730 M536.1,724 L536.1,730 M640.1,723 L640.1,730" fill="none" stroke="#000000" stroke-width="1.2"/><text x="432" y="745" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٠</text><text x="536.05" y="745" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٢٠٠</text><text x="640.1" y="745" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٤٠٠</text><text x="656.1" y="745" text-anchor="start" direction="ltr" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">كم</text><rect x="432" y="756" width="104.7" height="4" fill="#000000" stroke="#000000" stroke-width="0.9"/><rect x="536.7" y="756" width="104.7" height="4" fill="#ffffff" stroke="#000000" stroke-width="0.9"/><path d="M432,753 L432,760 M536.7,754 L536.7,760 M641.3,753 L641.3,760" fill="none" stroke="#000000" stroke-width="1.2"/><text x="432" y="775" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٠</text><text x="536.65" y="775" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">١٢٥</text><text x="641.3" y="775" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٢٥٠</text><text x="657.3" y="775" text-anchor="start" direction="ltr" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">ميل</text></g>
-<g id="legend"><rect x="668" y="584" width="286" height="180" rx="6" fill="#ffffff" fill-opacity="1" stroke="#222222" stroke-width="1"/>
-<text x="940" y="608" text-anchor="start" font-size="14" font-weight="700" fill="#000000">مفتاح الخريطة</text>
-<circle cx="924" cy="630" r="4.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/>
-<text x="896" y="634" text-anchor="start" font-size="12" fill="#000000">مدينة أو بلدة رئيسية</text>
-<circle cx="924" cy="650" r="2.6" fill="#000000" stroke="#ffffff" stroke-width="1.2"/>
-<text x="896" y="654" text-anchor="start" font-size="12" fill="#000000">مدينة أو بلدة</text>
-<path d="M924,666.1 L927.9,670 L924,673.9 L920.1,670 Z" fill="#000000" stroke="#ffffff" stroke-width="1.2"/>
-<text x="896" y="674" text-anchor="start" font-size="12" fill="#000000">حصن أو موقع</text>
-<path d="M924,684.5 L929.8,694 L918.2,694 Z" fill="#4a4a4a" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
-<text x="896" y="694" text-anchor="start" font-size="12" fill="#000000">جبل</text>
-<circle cx="930" cy="710" r="3.5" fill="#ffffff" stroke="#000000" stroke-width="1.8"/><text x="917" y="713.5" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">؟</text>
-<text x="896" y="714" text-anchor="start" font-size="12" fill="#000000">موقع غير مؤكد أو تقليدي</text>
-<path d="M907,730 Q918,727 924,730 T941,730" fill="none" stroke="#5a5a5a" stroke-width="1.6" stroke-linecap="round"/>
-<text x="896" y="734" text-anchor="start" font-size="12" fill="#000000">نهر</text>
-<path d="M907,750 L941,750" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><path d="M907,750 L941,750" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 3.5"/><path d="M929,747 L934,750 L929,753" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M929,747 L934,750 L929,753" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="896" y="754" text-anchor="start" font-size="12" fill="#000000">هجرة إبراهيم (تك ١١–١٢)</text>
+<g id="scale-bar"><rect x="350" y="710" width="104.1" height="4" fill="#000000" stroke="#000000" stroke-width="0.9"/><rect x="454.1" y="710" width="104.1" height="4" fill="#ffffff" stroke="#000000" stroke-width="0.9"/><path d="M350,707 L350,714 M454.1,708 L454.1,714 M558.1,707 L558.1,714" fill="none" stroke="#000000" stroke-width="1.2"/><text x="350" y="729" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٠</text><text x="454.05" y="729" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٢٠٠</text><text x="558.1" y="729" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٤٠٠</text><text x="574.1" y="729" text-anchor="start" direction="ltr" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">كم</text><rect x="350" y="740" width="104.7" height="4" fill="#000000" stroke="#000000" stroke-width="0.9"/><rect x="454.7" y="740" width="104.7" height="4" fill="#ffffff" stroke="#000000" stroke-width="0.9"/><path d="M350,737 L350,744 M454.7,738 L454.7,744 M559.3,737 L559.3,744" fill="none" stroke="#000000" stroke-width="1.2"/><text x="350" y="759" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٠</text><text x="454.65" y="759" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">١٢٥</text><text x="559.3" y="759" text-anchor="middle" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">٢٥٠</text><text x="575.3" y="759" text-anchor="start" direction="ltr" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">ميل</text></g>
+<g id="legend"><rect x="616" y="594" width="286" height="180" rx="6" fill="#ffffff" fill-opacity="1" stroke="#222222" stroke-width="1"/>
+<text x="888" y="618" text-anchor="start" font-size="14" font-weight="700" fill="#000000">مفتاح الخريطة</text>
+<circle cx="872" cy="640" r="4.5" fill="#000000" stroke="#ffffff" stroke-width="1.2"/>
+<text x="844" y="644" text-anchor="start" font-size="12" fill="#000000">مدينة أو بلدة رئيسية</text>
+<circle cx="872" cy="660" r="2.6" fill="#000000" stroke="#ffffff" stroke-width="1.2"/>
+<text x="844" y="664" text-anchor="start" font-size="12" fill="#000000">مدينة أو بلدة</text>
+<path d="M872,676.1 L875.9,680 L872,683.9 L868.1,680 Z" fill="#000000" stroke="#ffffff" stroke-width="1.2"/>
+<text x="844" y="684" text-anchor="start" font-size="12" fill="#000000">حصن أو موقع</text>
+<path d="M872,694.5 L877.8,704 L866.2,704 Z" fill="#4a4a4a" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="844" y="704" text-anchor="start" font-size="12" fill="#000000">جبل</text>
+<circle cx="878" cy="720" r="3.5" fill="#ffffff" stroke="#000000" stroke-width="1.8"/><text x="865" y="723.5" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">؟</text>
+<text x="844" y="724" text-anchor="start" font-size="12" fill="#000000">موقع غير مؤكد أو تقليدي</text>
+<path d="M855,740 Q866,737 872,740 T889,740" fill="none" stroke="#5a5a5a" stroke-width="1.6" stroke-linecap="round"/>
+<text x="844" y="744" text-anchor="start" font-size="12" fill="#000000">نهر</text>
+<path d="M855,760 L889,760" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><path d="M855,760 L889,760" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 3.5"/><path d="M877,757 L882,760 L877,763" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M877,757 L882,760 L877,763" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="844" y="764" text-anchor="start" font-size="12" fill="#000000">هجرة إبراهيم (تك ١١–١٢)</text>
 </g>
 </g>
 </g>

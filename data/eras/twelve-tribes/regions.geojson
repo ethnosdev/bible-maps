@@ -3,7 +3,7 @@
   "features": [
     {
       "type": "Feature",
-      "properties": { "id": "tribe_dan_north", "fill_index": 7, "confidence": "moderate", "source": "original-cc0" },
+      "properties": { "id": "tribe_dan_north", "fill_index": 5, "confidence": "moderate", "source": "original-cc0" },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[[35.57,33.3],[35.66,33.35],[35.75,33.35],[35.74,33.29],[35.6939,33.2472],[35.67,33.232],[35.644,33.205],[35.624,33.165],[35.58,33.22],[35.57,33.3]]]
@@ -75,7 +75,7 @@
     },
     {
       "type": "Feature",
-      "properties": { "id": "tribe_benjamin", "fill_index": 2, "confidence": "moderate", "source": "original-cc0" },
+      "properties": { "id": "tribe_benjamin", "fill_index": 1, "confidence": "moderate", "source": "original-cc0" },
       "geometry": {
         "type": "Polygon",
         "coordinates": [[[35.05,31.97],[35.18,31.945],[35.26,31.94],[35.39,31.95],[35.542,31.945],[35.536,31.9],[35.542,31.86],[35.54,31.835],[35.548,31.795],[35.559,31.76],[35.38,31.77],[35.24,31.775],[35.16,31.785],[35.06,31.81],[35.07,31.89],[35.05,31.97]]]
