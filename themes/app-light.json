@@ -50,8 +50,8 @@
   "marker": { "fill": "#2b2b2b", "stroke": "#ffffff", "strokeWidth": 1.2, "hollowFill": "#ffffff", "hollowStroke": "#2b2b2b" },
   "mountain": { "fill": "#8a6f4d", "stroke": "#4d3c27" },
   "label": { "fill": "#222222", "halo": "#fffdf6", "haloWidth": 3 },
-  "regionLabel": { "fill": "#544b3a", "opacity": 0.78, "letterSpacing": 3.5, "uppercase": true },
-  "waterLabel": { "fill": "#3f7ea3" },
-  "ui": { "text": "#222222", "panel": "#ffffff", "panelStroke": "#b8ae98", "panelOpacity": 0.85 },
+  "regionLabel": { "fill": "#544b3a", "opacity": 0.80, "letterSpacing": 3.5, "uppercase": true, "halo": "#f7f2e7", "haloWidth": 2.4, "haloOpacity": 0.72 },
+  "waterLabel": { "fill": "#2d6d94", "halo": "#cde2ee" },
+  "ui": { "text": "#222222", "panel": "#ffffff", "panelStroke": "#b8ae98", "panelOpacity": 0.85, "leaderStroke": "#554e42" },
   "frame": { "stroke": "#9c927d", "strokeWidth": 1, "inset": 6 }
 }

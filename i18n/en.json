@@ -399,6 +399,7 @@
     "legend_city": "Major city or town",
     "legend_town": "City or town",
     "legend_site": "Fortress or site",
+    "legend_site_landmark": "Site or landmark",
     "legend_mountain": "Mountain",
     "legend_uncertain": "Uncertain or traditional location",
     "legend_river": "River",

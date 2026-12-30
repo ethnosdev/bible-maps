@@ -93,64 +93,79 @@
 </g>
 <g id="layer-journey_1">
 <path data-id="paul_1_out" d="M1121.4,435.2L1114.5,439.7L1109,443.5L1102.5,448.1L1094.4,454L1084.5,461.2L1074.6,468.3L1064.8,475.3L1052.4,484L1030,499.3L1013.3,511.7L1004,517.5L996.5,520.9L987.2,523.5L970.5,526.4L947.2,499.4L935,484.8L926.1,473.6L917.9,462.8L910.5,452.5L904.9,444.6L901.1,439.1L899.2,436.2L899.1,435.7L898.8,434.2L898.2,431.7L897.3,427.1L895.2,417.2L895.3,396.8L895.9,385.6L897.1,376.7L899.3,365.7L904.1,346L920.6,351.3L929.5,354.3L936.4,356.6L944.7,359.4L959.2,364.3L959.2,379.9L1000.7,388" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1025.2,507.2 L1018.3,508 L1021.1,501.6" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1010.3,517.7 L1003.3,517.9 L1006.6,511.8" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M924.4,477.2 L923.6,470.3 L930,473" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M897.3,359 L902.1,354 L904.1,360.7" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M893.5,376.8 L898.1,371.6 L900.4,378.1" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-id="paul_1_return" d="M1000.7,388L987.3,389.6L980.2,389.6L975,388.6L969.1,386L959.2,379.9L943.7,371L935.1,365.9L928.2,361.7L919.6,356.2L904.1,346L894.7,368L891,379.8L889.9,388.7L890.8,399.2L895.2,417.2L892.5,423.6L891.8,426.9L892.2,429.1L893.6,431L895.7,432.5L899.4,435.2L904.5,439L911.3,443.8L919.5,449.8L930.5,454.5L944.2,458L960.7,460.2L980,461.1L998.6,461.4L1016.7,461L1034.2,459.9L1051.1,458.1L1066.6,455.5L1080.6,452.1L1096.1,446.6L1121.4,435.2" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M909,343.4 L903.4,347.6 L902.6,340.7" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M901.9,360 L896.4,364.1 L895.5,357.2" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M908.4,437.5 L911.3,443.8 L904.4,443.2" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1011.1,457.6 L1017.2,461 L1011.2,464.6" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="layer-journey_2">
 <path data-id="paul_2_out" d="M1121.4,435.2L1119.7,418.2L1117.3,410.1L1113.7,405.1L1108.5,401.5L1101.9,399.1L1095.2,397.9L1088.4,397.8L1079.8,399.4L1064.1,404.3L1057.2,394.2L1050.9,389.9L1043,387.9L1029.4,387.1L1000.7,388L959.2,379.9L959.2,364.3L904.1,346L872,326.9L853.2,316.9L837,309.6L819.8,302.9L801.8,296.9L783.3,291.8L764.4,287.7L740.3,284L696.1,279.3L671.7,242.6L647.2,229.8L635.9,223.7L629.4,220.1L624.8,217.2L620.4,213.9L604.6,221.3L596.1,224.9L589.4,227.3L581.3,229.7L567,233L537.3,238.5L547,258.6L555.1,270.7L565,281.3L577.6,292.8L593,305.2L604.6,318.1L612.5,331.4L616.6,345.4L617,359.8L616,370.1L613.6,376.2L608.6,377.6L597.2,372.7L562.1,376.4" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M950.3,365 L945.7,359.8 L952.5,358.4" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1027.8,390.7 L1021.7,387.3 L1027.6,383.7" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M880.6,336.1 L877.2,330 L884.2,330.1" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M741.2,287.6 L735.6,283.5 L741.9,280.7" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M548.2,240 L541.7,237.7 L547,233.2" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M604,225.3 L597.1,224.5 L601.3,218.9" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M576.8,287.7 L579.3,294.2 L572.4,293.1" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-id="paul_2_return" d="M562.1,376.4L574.1,384.1L584.4,387.6L596.9,389.6L613.1,390.7L632.8,391.1L652.8,390.3L673.2,388.2L699.2,383.6L746.6,373.3L732.8,398.4L728.6,413L729.6,425.3L734.1,438.3L742.2,451.8L754.6,464.6L771.5,476.7L792.7,488.1L818.2,498.8L845,509.5L873.1,520.3L902.4,531.2L933,542.2L960.8,552.6L985.8,562.4L1008,571.6L1027.5,580.3L1044.2,589.4L1058.1,598.9L1071.2,611.4L1089.8,634.7L1109.2,670.9L1113.1,629.5L1115.4,605.7L1117.5,585.8L1119.8,565.1L1122.4,543.6L1124,522.7L1124.7,502.4L1124.1,478L1121.4,435.2" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M732.1,412.5 L729.1,418.8 L725.1,413.1" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M917.9,533.1 L922.4,538.4 L915.5,539.6" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1109.3,663.7 L1109.1,670.7 L1103.2,667" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M689,381.9 L695.5,384.3 L690.2,388.7" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M741.1,443.1 L741.1,450 L735,446.7" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M854.3,509.3 L858.7,514.8 L851.8,515.9" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M981.6,557 L985.9,562.4 L979,563.5" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1069.8,605.2 L1071.7,611.9 L1064.9,610.2" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1117.2,557.4 L1121.4,551.9 L1124.2,558.2" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="layer-journey_3">
 <path data-id="paul_3_out" d="M1121.4,435.2L1122.8,415.7L1121.5,406.2L1118.1,400.2L1112.6,395.5L1105.1,392L1097.6,390.6L1090.1,391L1080.8,394.5L1064.1,404.3L1036.2,384.6L1020.3,375.5L1007.2,370.5L990.3,367.1L959.2,364.3L904.1,346L872.3,351.7L854.8,354.8L841,357.3L827.5,359.7L814.2,362.1L801.2,364.4L788.6,366.5L773.4,369L746.6,373.3L736.2,350.5L730.2,338.3L725.3,329L720.2,320L714.9,311.5L710.2,303.9L706.2,297.2L702.2,290.2L696.1,279.3L686.3,253L678.4,240.2L668.9,232L653.2,224.4L620.4,213.9L604.7,216.6L596.1,218.6L589.4,221L581.3,224.9L567,233L537.3,238.5L538.3,271.2L539.5,288.6L541.1,301.8L543.3,314.3L546.1,326.2L549,337.1L551.8,347.1L555.5,358.2L562.1,376.4" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M956.2,367 L951.6,361.8 L958.4,360.3" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M742.6,372.9 L743.3,366 L748.9,370" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M615.4,218.3 L608.9,215.9 L614.2,211.4" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1025.6,382.6 L1022.2,376.6 L1029.1,376.5" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M888.4,352.4 L881.9,350 L887.1,345.5" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M780.7,371.3 L774.2,368.9 L779.5,364.4" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M685,259.4 L686.1,252.6 L691.5,257" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M541.6,265.2 L538.3,271.3 L534.6,265.4" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-id="paul_3_return" d="M562.1,376.4L550.9,355.1L545.2,342.6L541.2,331.7L537.6,320.2L534.6,307.9L532.7,295.5L532.1,283L533.2,267.2L537.3,238.5L567,233L620.4,213.9L639.9,232.5L651.1,242.8L660.5,251L673,261.1L696.1,279.3L712.7,312.8L710.1,336.1L710,348.8L711.6,358.5L714.6,367.9L719,377L723.4,384.1L728,389.1L733.9,392.4L744.7,394.7L749.4,416.2L753.3,427.1L758.1,434.6L766.1,442.5L782.9,454.8L832.7,457.8L883.2,500.1L911.7,521.3L935,535.4L958.8,547.2L983,556.6L1006.1,565.1L1028.1,572.5L1054,580.4L1098.7,593L1089.8,634.7L1109.2,670.9" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M629,217.3 L630.9,224 L624.2,222.3" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M751.7,410.2 L749.5,416.8 L744.8,411.7" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M943.8,535.9 L947.6,541.7 L940.7,542.1" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M530,265 L534.3,259.6 L536.9,266" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M641.2,228.9 L643.2,235.6 L636.5,234.1" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M714.9,357.2 L713.3,364 L708.2,359.3" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M765.6,437.8 L768.3,444.1 L761.4,443.4" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M913.8,518.5 L917.2,524.6 L910.2,524.5" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1041.1,572.8 L1045.8,577.9 L1039.1,579.5" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="layer-voyage_rome">
 <path data-id="paul_voyage_rome" d="M1089.8,634.7L1090.9,616.1L1092.2,606.3L1094,599.1L1097.4,590.8L1104.6,576.9L1093.5,539.8L1087.9,520.8L1084.1,507.4L1080.7,495.6L1078,485.4L1072.9,476.5L1065.7,468.9L1056.2,462.6L1044.4,457.7L1029.8,454.1L1012.3,452.1L991.8,451.4L968.5,452.2L946.5,452.9L925.8,453.7L901.8,454.6L861.1,456.2L827.5,469.2L807.5,477.1L790.1,484.2L771.3,492.1L751.4,500.6L734.8,508.6L721.6,516L711.9,522.7L705.6,528.9L697.5,533.1L687.6,535.2L672.6,535L642.4,530.9L609.6,537.3L588.8,539.4L569.1,539.4L547,538.1L522.2,535.3L496.6,531.9L470.2,527.8L442.8,523.1L414.6,517.8L387.4,512.3L361.1,506.6L335.9,500.6L311.7,494.4L289,488.2L267.8,481.9L243.4,473.8L202.2,459.1L218.8,442.8L226.9,433.7L232.2,426.6L237.2,417.8L244.3,402L264.4,349.4L256.5,318.7L251.5,301.5L246.8,287.6L241.5,273.6L235.5,259.4L230.5,246.4L226.6,234.5L223.1,221.3L218.6,199.8L204.5,185.7L197.2,178.4L191.8,173.2L186.9,168.6L182.4,164.4L178.1,160.1L173.9,155.4L169,149.3L160.3,137.7" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M890.2,458.6 L884.1,455.3 L889.9,451.6" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M548.3,541.8 L542.7,537.6 L549.1,534.8" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M202.9,453.5 L209.6,451.8 L207.8,458.5" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1075.2,487.6 L1075.3,480.7 L1081.3,484.1" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M930.2,457 L924.1,453.8 L930,450" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M777.7,493.2 L770.8,492.3 L775,486.8" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M629,537.1 L622.5,534.8 L627.7,530.2" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M468.6,531.1 L463.3,526.6 L469.8,524.2" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M311.5,498 L306.6,493 L313.3,491.2" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M229.3,424.7 L235.3,421.2 L235.3,428.2" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M239.2,277.3 L240.1,270.4 L245.7,274.5" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="layer-region_labels">
-<text x="1126.9" y="705" text-anchor="middle" font-size="12.5" data-id="judea" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">JUDEA</text>
-<text x="1169.8" y="487.2" text-anchor="middle" font-size="12.5" data-id="syria" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">SYRIA</text>
-<text x="224" y="139.2" text-anchor="middle" font-size="12.5" transform="rotate(40 224 139.2)" data-id="italia" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">ITALY</text>
-<text x="436.4" y="131.1" text-anchor="middle" font-size="12.5" transform="rotate(24 436.4 131.1)" data-id="illyricum" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">ILLYRICUM</text>
-<text x="540.4" y="179.8" text-anchor="middle" font-size="12.5" data-id="macedonia" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">MACEDONIA</text>
-<text x="679.6" y="152.7" text-anchor="middle" font-size="12.5" data-id="thracia" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">THRACE</text>
-<text x="518.7" y="349.7" text-anchor="middle" font-size="12.5" data-id="achaia" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">ACHAIA</text>
-<text x="808.5" y="322" text-anchor="middle" font-size="12.5" data-id="asia_province" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">ASIA</text>
-<text x="905.4" y="226" text-anchor="middle" font-size="12.5" data-id="bithynia_pontus" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">BITHYNIA</text>
-<text x="983.1" y="313.9" text-anchor="middle" font-size="12.5" data-id="galatia" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">GALATIA</text>
-<text x="1115.4" y="299" text-anchor="middle" font-size="12.5" data-id="cappadocia" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">CAPPADOCIA</text>
-<text x="1014.4" y="422.4" text-anchor="middle" font-size="12.5" transform="rotate(-12 1014.4 422.4)" data-id="cilicia" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">CILICIA</text>
-<text x="1016.3" y="546.8" text-anchor="middle" font-size="12.5" data-id="cyprus" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">CYPRUS</text>
-<text x="646.4" y="518.5" text-anchor="middle" font-size="12.5" data-id="creta" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">CRETE</text>
-<text x="822.4" y="747.8" text-anchor="middle" font-size="12.5" data-id="aegyptus" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">EGYPT</text>
-<text x="498.7" y="691.8" text-anchor="middle" font-size="12.5" data-id="cyrenaica" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">CYRENAICA</text>
+<text x="1126.9" y="705" text-anchor="middle" font-size="12.5" data-id="judea" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">JUDEA</text>
+<text x="1169.8" y="487.2" text-anchor="middle" font-size="12.5" data-id="syria" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">SYRIA</text>
+<text x="224" y="139.2" text-anchor="middle" font-size="12.5" transform="rotate(40 224 139.2)" data-id="italia" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">ITALY</text>
+<text x="436.4" y="131.1" text-anchor="middle" font-size="12.5" transform="rotate(24 436.4 131.1)" data-id="illyricum" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">ILLYRICUM</text>
+<text x="540.4" y="179.8" text-anchor="middle" font-size="12.5" data-id="macedonia" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">MACEDONIA</text>
+<text x="679.6" y="152.7" text-anchor="middle" font-size="12.5" data-id="thracia" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">THRACE</text>
+<text x="518.7" y="349.7" text-anchor="middle" font-size="12.5" data-id="achaia" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">ACHAIA</text>
+<text x="808.5" y="322" text-anchor="middle" font-size="12.5" data-id="asia_province" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">ASIA</text>
+<text x="905.4" y="226" text-anchor="middle" font-size="12.5" data-id="bithynia_pontus" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">BITHYNIA</text>
+<text x="983.1" y="313.9" text-anchor="middle" font-size="12.5" data-id="galatia" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">GALATIA</text>
+<text x="1115.4" y="299" text-anchor="middle" font-size="12.5" data-id="cappadocia" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">CAPPADOCIA</text>
+<text x="1014.4" y="422.4" text-anchor="middle" font-size="12.5" transform="rotate(-12 1014.4 422.4)" data-id="cilicia" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">CILICIA</text>
+<text x="1016.3" y="546.8" text-anchor="middle" font-size="12.5" data-id="cyprus" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">CYPRUS</text>
+<text x="646.4" y="518.5" text-anchor="middle" font-size="12.5" data-id="creta" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">CRETE</text>
+<text x="822.4" y="747.8" text-anchor="middle" font-size="12.5" data-id="aegyptus" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">EGYPT</text>
+<text x="498.7" y="691.8" text-anchor="middle" font-size="12.5" data-id="cyrenaica" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">CYRENAICA</text>
 </g>
 <g id="layer-water_labels">
-<text x="742.5" y="632.8" text-anchor="middle" font-size="13" data-id="mediterranean_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mediterranean Sea</text>
-<text x="639.6" y="339.9" text-anchor="middle" font-size="13" data-id="aegean_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="639.6" y="333.2">Aegean</tspan><tspan x="639.6" y="348.1">Sea</tspan></text>
-<text x="330.1" y="184.8" text-anchor="middle" font-size="13" transform="rotate(38 330.1 184.8)" data-id="adriatic_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Adriatic Sea</text>
-<text x="383.9" y="390.8" text-anchor="middle" font-size="13" data-id="ionian_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="383.9" y="384.1">Ionian</tspan><tspan x="383.9" y="399">Sea</tspan></text>
-<text x="952" y="119.5" text-anchor="middle" font-size="13" data-id="black_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Black Sea</text>
+<text x="742.5" y="632.8" text-anchor="middle" font-size="13" data-id="mediterranean_sea" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mediterranean Sea</text>
+<text x="639.6" y="339.9" text-anchor="middle" font-size="13" data-id="aegean_sea" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="639.6" y="333.2">Aegean</tspan><tspan x="639.6" y="348.1">Sea</tspan></text>
+<text x="330.1" y="184.8" text-anchor="middle" font-size="13" transform="rotate(38 330.1 184.8)" data-id="adriatic_sea" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Adriatic Sea</text>
+<text x="383.9" y="390.8" text-anchor="middle" font-size="13" data-id="ionian_sea" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><tspan x="383.9" y="384.1">Ionian</tspan><tspan x="383.9" y="399">Sea</tspan></text>
+<text x="952" y="119.5" text-anchor="middle" font-size="13" data-id="black_sea" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Black Sea</text>
 </g>
 <g id="layer-minor_places">
 <g data-id="rhegium"><circle cx="264.4" cy="349.4" r="2.5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
@@ -237,27 +252,27 @@
 <text x="881.8" y="725.9" text-anchor="start" font-size="13" data-id="alexandria" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Alexandria</text>
 </g>
 <g id="layer-furniture">
-<text x="38" y="54" text-anchor="start" font-size="24" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Paul's Missionary Journeys</text>
-<g id="north-arrow"><path d="M1188,58 L1198,100 L1188,92 L1178,100 Z" fill="#222222" stroke="#fffdf6" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/><text x="1188" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">N</text></g>
-<g id="scale-bar"><path d="M332,725 L332,730 L520.6,730 L520.6,725 M426.3,726 L426.3,730" fill="none" stroke="#222222" stroke-width="1.6" stroke-linejoin="miter"/><text x="332" y="744" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="426.3" y="744" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">200</text><text x="520.6" y="744" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">400 km</text><path d="M332,755 L332,760 L521.7,760 L521.7,755 M426.85,756 L426.85,760" fill="none" stroke="#222222" stroke-width="1.6" stroke-linejoin="miter"/><text x="332" y="774" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="426.85" y="774" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">125</text><text x="521.7" y="774" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">250 mi</text></g>
-<g id="legend"><rect x="36" y="572" width="270" height="196" rx="6" fill="#ffffff" fill-opacity="0.85" stroke="#b8ae98" stroke-width="1"/>
-<text x="50" y="595" text-anchor="start" font-size="14" font-weight="700" fill="#222222">Legend</text>
-<circle cx="62" cy="614" r="4.5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
-<text x="88" y="618" text-anchor="start" font-size="12" fill="#222222">Major city or town</text>
-<circle cx="62" cy="632" r="2.5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
-<text x="88" y="636" text-anchor="start" font-size="12" fill="#222222">City or town</text>
-<path d="M62,647.1 L64.9,650 L62,652.9 L59.1,650 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
-<text x="88" y="654" text-anchor="start" font-size="12" fill="#222222">Fortress or site</text>
-<path d="M48,668 Q57,665 62,668 T76,668" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round"/>
-<text x="88" y="672" text-anchor="start" font-size="12" fill="#222222">River</text>
-<path d="M48,686 L76,686" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round"/><path d="M60,683 L65,686 L60,689" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="690" text-anchor="start" font-size="12" fill="#222222">First Journey (Acts 13–14)</text>
-<path d="M48,704 L76,704" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round"/><path d="M60,701 L65,704 L60,707" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="708" text-anchor="start" font-size="12" fill="#222222">Second Journey (Acts 15–18)</text>
-<path d="M48,722 L76,722" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round"/><path d="M60,719 L65,722 L60,725" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="726" text-anchor="start" font-size="12" fill="#222222">Third Journey (Acts 18–21)</text>
-<path d="M48,740 L76,740" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round"/><path d="M60,737 L65,740 L60,743" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="744" text-anchor="start" font-size="12" fill="#222222">Voyage to Rome (Acts 27–28)</text>
+<text x="38" y="54" text-anchor="start" font-size="24" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke">Paul's Missionary Journeys</text>
+<g id="north-arrow"><path d="M1188,58 L1188,92 L1178,100 Z" fill="#222222" stroke="#222222" stroke-width="1" stroke-linejoin="round"/><path d="M1188,58 L1198,100 L1188,92 Z" fill="#ffffff" stroke="#222222" stroke-width="1" stroke-linejoin="round"/><text x="1188" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">N</text></g>
+<g id="scale-bar"><rect x="332" y="726" width="94.3" height="4" fill="#222222" stroke="#222222" stroke-width="0.9"/><rect x="426.3" y="726" width="94.3" height="4" fill="#ffffff" stroke="#222222" stroke-width="0.9"/><path d="M332,723 L332,730 M426.3,724 L426.3,730 M520.6,723 L520.6,730" fill="none" stroke="#222222" stroke-width="1.2"/><text x="332" y="745" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="426.3" y="745" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">200</text><text x="520.6" y="745" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">400</text><text x="536.6" y="745" text-anchor="start" direction="ltr" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">km</text><rect x="332" y="756" width="94.9" height="4" fill="#222222" stroke="#222222" stroke-width="0.9"/><rect x="426.9" y="756" width="94.9" height="4" fill="#ffffff" stroke="#222222" stroke-width="0.9"/><path d="M332,753 L332,760 M426.9,754 L426.9,760 M521.7,753 L521.7,760" fill="none" stroke="#222222" stroke-width="1.2"/><text x="332" y="775" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="426.85" y="775" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">125</text><text x="521.7" y="775" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">250</text><text x="537.7" y="775" text-anchor="start" direction="ltr" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">mi</text></g>
+<g id="legend"><rect x="36" y="568" width="270" height="200" rx="6" fill="#ffffff" fill-opacity="0.85" stroke="#b8ae98" stroke-width="1"/>
+<text x="50" y="592" text-anchor="start" font-size="14" font-weight="700" fill="#222222">Legend</text>
+<circle cx="66" cy="614" r="4.5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="94" y="618" text-anchor="start" font-size="12" fill="#222222">Major city or town</text>
+<circle cx="66" cy="634" r="2.5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="94" y="638" text-anchor="start" font-size="12" fill="#222222">City or town</text>
+<path d="M66,650.1 L69.9,654 L66,657.9 L62.1,654 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="94" y="658" text-anchor="start" font-size="12" fill="#222222">Fortress or site</text>
+<path d="M49,674 Q60,671 66,674 T83,674" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round"/>
+<text x="94" y="678" text-anchor="start" font-size="12" fill="#222222">River</text>
+<path d="M49,694 L83,694" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round"/><path d="M71,691 L76,694 L71,697" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="698" text-anchor="start" font-size="12" fill="#222222">First Journey (Acts 13–14)</text>
+<path d="M49,714 L83,714" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round"/><path d="M71,711 L76,714 L71,717" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="718" text-anchor="start" font-size="12" fill="#222222">Second Journey (Acts 15–18)</text>
+<path d="M49,734 L83,734" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round"/><path d="M71,731 L76,734 L71,737" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="738" text-anchor="start" font-size="12" fill="#222222">Third Journey (Acts 18–21)</text>
+<path d="M49,754 L83,754" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round"/><path d="M71,751 L76,754 L71,757" fill="none" stroke="#7a448c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="758" text-anchor="start" font-size="12" fill="#222222">Voyage to Rome (Acts 27–28)</text>
 </g>
 </g>
 </g>

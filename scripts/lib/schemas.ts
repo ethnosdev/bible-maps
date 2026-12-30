@@ -27,6 +27,7 @@ const LabelOverride = z
     dy: z.number().default(0),
     rotation: z.number().min(-90).max(90).optional(),
     twoLine: z.boolean().optional(),
+    leader: z.boolean().optional(),
   })
   .strict();
 
@@ -95,6 +96,7 @@ export const MapConfig = z
         snapToPlaces: z.boolean().optional(),
         noInnerBorders: z.boolean().optional(),
         includeOuterLandBorders: z.boolean().optional(),
+        inlandBorderOnly: z.boolean().optional(),
         defaultVisible: z.boolean(),
         future: z.boolean().optional(),
       }),
@@ -112,7 +114,9 @@ export const MapConfig = z
       .optional(),
     legendItems: z.array(LegendItem).optional(),
     defaultVariants: z.record(z.string(), z.string()).default({}),
+    importanceOverrides: z.record(z.string(), z.union([z.literal(1), z.literal(2), z.literal(3)])).optional(),
     labelOverrides: z.record(z.string(), LabelOverride).default({}),
+    labelOverridesByLang: z.record(z.string(), z.record(z.string(), LabelOverride)).optional(),
     furniture: z.object({
       title: z.object({ x: z.number(), y: z.number() }),
       northArrow: z.object({ x: z.number(), y: z.number() }),
@@ -161,6 +165,7 @@ export const Theme = z
     }),
     routeColors: z.record(z.string(), z.string()).optional(),
     routeDashes: z.record(z.string(), z.string()).optional(),
+    routeCasing: z.object({ stroke: z.string(), widthAdd: z.number().positive() }).optional(),
     empireColors: z
       .record(
         z.string(),
@@ -194,6 +199,9 @@ export const Theme = z
       opacity: z.number(),
       letterSpacing: z.number(),
       uppercase: z.boolean().optional(),
+      halo: z.string().optional(),
+      haloWidth: z.number().optional(),
+      haloOpacity: z.number().min(0).max(1).optional(),
     }),
     waterLabel: z.object({ fill: z.string(), halo: z.string().optional() }),
     ui: z.object({
@@ -202,6 +210,7 @@ export const Theme = z
       panelStroke: z.string(),
       panelOpacity: z.number(),
       titlePanel: z.boolean().optional(),
+      leaderStroke: z.string().optional(),
     }),
     frame: z
       .object({
@@ -258,12 +267,17 @@ export function resolveName(entry: NameEntry | undefined, era?: string, useShort
 export const Anchor = z.enum(["left", "center", "right"]);
 export type Anchor = z.infer<typeof Anchor>;
 
-const LabelPos = z.object({
+const LabelPosBase = z.object({
   x: z.number(),
   y: z.number(),
   anchor: Anchor,
   rotation: z.number().optional(),
   twoLine: z.boolean().optional(),
+  leader: z.boolean().optional(),
+});
+
+const LabelPos = LabelPosBase.extend({
+  byLang: z.record(z.string(), LabelPosBase.partial()).optional(),
 });
 export type LabelPos = z.infer<typeof LabelPos>;
 
@@ -302,6 +316,7 @@ const LabelFeature = z.object({
   ns: z.enum(["places", "regions"]),
   importance: z.number().int().min(1).max(3).optional(),
   confidence: Confidence.optional(),
+  onWater: z.boolean().optional(),
   label: LabelPos,
 });
 

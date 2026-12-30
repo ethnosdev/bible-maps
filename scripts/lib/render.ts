@@ -55,12 +55,14 @@ function parsePolylineSubpaths(d: string): [number, number][][] {
   return subs;
 }
 
-/** Build 1-3 evenly spaced V-shaped chevron arrowheads along a polyline (pure SVG paths, no <marker>). */
+/** Build length-scaled V-shaped chevron arrowheads along a polyline (pure SVG paths, no <marker>). */
 export function routeArrows(
   d: string,
   direction: "forward" | "backward" | "both",
   stroke: string,
   strokeWidth: number,
+  avoidPts: [number, number][] = [],
+  haloStroke?: string,
 ): string[] {
   const out: string[] = [];
   const drawChevron = (x: number, y: number, angleDeg: number) => {
@@ -74,10 +76,19 @@ export function routeArrows(
     const [ax, ay] = rot(-5, -3.5);
     const [bx, by] = rot(1, 0);
     const [cx, cy] = rot(-5, 3.5);
+    const pathD = `M${ax},${ay} L${bx},${by} L${cx},${cy}`;
+    if (haloStroke) {
+      out.push(
+        `<path d="${pathD}" fill="none" stroke="${haloStroke}" stroke-width="${r1(strokeWidth + 1.6)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+      );
+    }
     out.push(
-      `<path d="M${ax},${ay} L${bx},${by} L${cx},${cy}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `<path d="${pathD}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`,
     );
   };
+  const isClear = (x: number, y: number): boolean =>
+    avoidPts.every(([px, py]) => Math.hypot(x - px, y - py) >= 18);
+
   for (const pts of parsePolylineSubpaths(d)) {
     const lens: number[] = [0];
     let total = 0;
@@ -85,28 +96,76 @@ export function routeArrows(
       total += Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]);
       lens.push(total);
     }
-    if (total < 16) continue;
-    const count = total < 90 ? 1 : total < 240 ? 2 : 3;
+    if (total < 24) continue;
+    const count = Math.max(1, Math.min(8, Math.round(total / 170)));
     const fracs =
       direction === "both" && count === 1
         ? [0.35, 0.65]
         : Array.from({ length: count }, (_, i) => (i + 1) / (count + 1));
-    fracs.forEach((f, idx) => {
-      const target = total * f;
+    const minDist = Math.min(14, total / 2);
+    const maxDist = Math.max(minDist, total - 14);
+    const sampleAt = (dist: number) => {
+      const target = Math.max(minDist, Math.min(maxDist, dist));
       let seg = 0;
       while (seg < lens.length - 2 && lens[seg + 1]! < target) seg++;
       const segLen = lens[seg + 1]! - lens[seg]!;
       const t = segLen > 0 ? (target - lens[seg]!) / segLen : 0;
       const p0 = pts[seg]!;
       const p1 = pts[seg + 1]!;
-      const x = p0[0] + (p1[0] - p0[0]) * t;
-      const y = p0[1] + (p1[1] - p0[1]) * t;
-      let deg = (Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180) / Math.PI;
-      if (direction === "backward" || (direction === "both" && idx % 2 === 1)) deg += 180;
-      drawChevron(x, y, deg);
+      return {
+        x: p0[0] + (p1[0] - p0[0]) * t,
+        y: p0[1] + (p1[1] - p0[1]) * t,
+        deg: (Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180) / Math.PI,
+      };
+    };
+    const offsets = [0, 18, -18, 36, -36, 54, -54];
+    fracs.forEach((f, idx) => {
+      const baseDist = total * f;
+      for (const off of offsets) {
+        const cand = baseDist + off;
+        if (off !== 0 && (cand < minDist || cand > maxDist)) continue;
+        const s = sampleAt(cand);
+        if (!isClear(s.x, s.y)) continue;
+        let deg = s.deg;
+        if (direction === "backward" || (direction === "both" && idx % 2 === 1)) deg += 180;
+        drawChevron(s.x, s.y, deg);
+        break;
+      }
     });
   }
   return out;
+}
+
+const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"] as const;
+
+/** Format numerals using Eastern Arabic-Indic digits when lang === "ar". */
+export function formatNum(n: number | string, lang: string): string {
+  const s = String(n);
+  if (lang !== "ar") return s;
+  return s.replace(/\d/g, (d) => AR_DIGITS[Number(d)]!);
+}
+
+function resolveLabel(base: LabelPos, lang: string): Omit<LabelPos, "byLang"> {
+  const ov = base.byLang?.[lang];
+  if (!ov) return base;
+  return { ...base, ...ov };
+}
+
+/** Script-aware title cartouche text width estimator (px), calibrated to Noto Serif Bold. */
+export function estimateTitleWidth(title: string, lang: string, fontSize = 21): number {
+  let ems = 0;
+  for (const ch of title) {
+    if (ch === " ") ems += 0.28;
+    else if (lang === "ar") ems += 0.42;
+    else if (lang === "he") ems += 0.52;
+    else if ("iltfjrI.,;:'!|()".includes(ch)) ems += 0.34;
+    else if ("MWmw".includes(ch)) ems += 0.88;
+    else if (ch === "–" || ch === "—") ems += 0.72;
+    else if (ch >= "A" && ch <= "Z") ems += 0.72;
+    else if (ch >= "0" && ch <= "9") ems += 0.58;
+    else ems += 0.59;
+  }
+  return Math.round(ems * fontSize);
 }
 
 /** Avoid ugly double parentheses like "Emmaus (Nicopolis) (?)", localized for Arabic. */
@@ -191,6 +250,17 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     const sel = opts.variants?.[group] ?? bundle.variants[group]?.default ?? "all";
     return sel === "all" || sel === variant;
   };
+
+  // Collect all active rendered point coordinates so route chevrons avoid covering markers.
+  const activeMarkerPts: [number, number][] = [];
+  for (const layer of bundle.layers) {
+    if (layer.kind !== "point" || !visible.has(layer.id)) continue;
+    for (const f of layer.features) {
+      if (!variantOk(f.group, f.variant)) continue;
+      if (!showUncertain && isUncertain(f.confidence)) continue;
+      activeMarkerPts.push([f.x, f.y]);
+    }
+  }
 
   const text = (
     s: string,
@@ -287,14 +357,26 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           const stroke = emp?.stroke ?? theme.regions.stroke ?? "#555";
           const sw = emp?.strokeWidth ?? 1.5;
           const dash = emp?.dash ? ` stroke-dasharray="${emp.dash}"` : "";
-          rows.push(
-            `<path data-id="${esc(f.id)}" d="${f.d}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"${dash}/>`,
-          );
+          if (layer.innerBorders) {
+            rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="${fill}" fill-opacity="${op}" stroke="none"/>`);
+          } else {
+            rows.push(
+              `<path data-id="${esc(f.id)}" d="${f.d}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"${dash}/>`,
+            );
+          }
         } else {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
         }
       });
-      if ((layer.id === "regions" || layer.role === "regions") && theme.regions.stroke && layer.innerBorders) {
+      if (layer.role === "empire" && layer.innerBorders) {
+        const emp = theme.empireColors?.[layer.id];
+        const stroke = emp?.stroke ?? theme.regions.stroke ?? "#555";
+        const sw = emp?.strokeWidth ?? 1.5;
+        const dash = emp?.dash ? ` stroke-dasharray="${emp.dash}"` : "";
+        rows.push(
+          `<path data-id="${esc(layer.id)}-border" d="${layer.innerBorders}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash}/>`,
+        );
+      } else if ((layer.id === "regions" || layer.role === "regions") && theme.regions.stroke && layer.innerBorders) {
         rows.push(
           `<path data-id="region-inner-borders" d="${layer.innerBorders}" fill="none" stroke="${theme.regions.stroke}" stroke-width="${theme.regions.strokeWidth}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round" stroke-linejoin="round"/>`,
         );
@@ -321,14 +403,14 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           rows.push(
             `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${ro.stroke}" stroke-width="${ro.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`,
           );
-          if (f.direction) rows.push(...routeArrows(f.d, f.direction, ro.casing!, ro.strokeWidth));
+          if (f.direction) rows.push(...routeArrows(f.d, f.direction, ro.casing!, ro.strokeWidth, activeMarkerPts));
         }
         const uw = Math.max(1.1, ro.strokeWidth + 0.3);
         for (const f of uncertain) {
           rows.push(
             `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${ro.casing}" stroke-width="${uw}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${ro.uncertainDash}"/>`,
           );
-          if (f.direction) rows.push(...routeArrows(f.d, f.direction, ro.casing!, uw));
+          if (f.direction) rows.push(...routeArrows(f.d, f.direction, ro.casing!, uw, activeMarkerPts));
         }
       } else {
         for (const f of layer.features) {
@@ -373,10 +455,26 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
             } else {
               dash = ro.dash;
             }
+            if (isRoute && theme.routeCasing) {
+              rows.push(
+                `<path data-id="${esc(f.id)}-casing" d="${f.d}" fill="none" stroke="${theme.routeCasing.stroke}" stroke-width="${r1(sw + theme.routeCasing.widthAdd)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+              );
+            }
             rows.push(
               `<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`,
             );
-            if (f.direction) rows.push(...routeArrows(f.d, f.direction, stroke, sw));
+            if (f.direction) {
+              rows.push(
+                ...routeArrows(
+                  f.d,
+                  f.direction,
+                  stroke,
+                  sw,
+                  activeMarkerPts,
+                  isRoute && theme.routeCasing ? theme.routeCasing.stroke : undefined,
+                ),
+              );
+            }
           } else {
             rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="none" stroke="#888"/>`);
           }
@@ -395,25 +493,30 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           : f.importance === 3
             ? Number((ty.water * 0.8).toFixed(1))
             : ty.water;
+        const lbl = resolveLabel(f.label, tr._meta.lang);
         if (isRegion) {
           const ls = isArabic ? 0 : theme.regionLabel.letterSpacing;
           const fw = isArabic ? "700" : "600";
           const op = isArabic ? Number((theme.regionLabel.opacity * 0.85).toFixed(2)) : theme.regionLabel.opacity;
           const regionText = theme.regionLabel.uppercase && !rtl ? label.toLocaleUpperCase(tr._meta.lang) : label;
+          const rHalo = theme.regionLabel.halo
+            ? ` stroke="${theme.regionLabel.halo}" stroke-width="${theme.regionLabel.haloWidth ?? 2.4}" stroke-opacity="${theme.regionLabel.haloOpacity ?? 0.72}" stroke-linejoin="round" paint-order="stroke"`
+            : "";
           rows.push(
-            text(regionText, f.label.x, f.label.y, f.label.anchor, size, ` data-id="${esc(f.id)}" fill="${theme.regionLabel.fill}" fill-opacity="${op}" font-weight="${fw}" letter-spacing="${ls}"`, f.label.rotation, f.label.twoLine),
+            text(regionText, lbl.x, lbl.y, lbl.anchor, size, ` data-id="${esc(f.id)}" fill="${theme.regionLabel.fill}" fill-opacity="${op}" font-weight="${fw}" letter-spacing="${ls}"${rHalo}`, lbl.rotation, lbl.twoLine),
           );
         } else {
+          const waterHalo = f.onWater === false ? theme.label.halo : (theme.waterLabel.halo ?? theme.background);
           rows.push(
             text(
               label,
-              f.label.x,
-              f.label.y,
-              f.label.anchor,
+              lbl.x,
+              lbl.y,
+              lbl.anchor,
               size,
-              ` data-id="${esc(f.id)}"${rtl ? "" : ' font-style="italic"'}${haloAttrs(theme.waterLabel.fill, theme.waterLabel.halo ?? theme.label.halo)}`,
-              f.label.rotation,
-              f.label.twoLine,
+              ` data-id="${esc(f.id)}"${rtl ? "" : ' font-style="italic"'}${haloAttrs(theme.waterLabel.fill, waterHalo)}`,
+              lbl.rotation,
+              lbl.twoLine,
             ),
           );
         }
@@ -440,8 +543,9 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           const innerR = ty.marker["1"] * 0.69;
           shape = `<path d="${starPath(f.x, f.y, outerR, innerR)}" fill="${fill}" stroke="${stroke}" stroke-width="${hollow ? 1.6 : 1.1}" stroke-linejoin="round"/>`;
         } else if (layer.role === "refuge") {
-          const outerR = Number((r + 2.6).toFixed(1));
-          const innerR = Number(Math.max(1.8, r * 0.65).toFixed(1));
+          const baseR = ty.marker["2"];
+          const outerR = Number((baseR + 2.6).toFixed(1));
+          const innerR = Number(Math.max(1.8, baseR * 0.65).toFixed(1));
           const ringColor = hollow ? m.hollowStroke : m.fill;
           shape =
             `<circle cx="${r1(f.x)}" cy="${r1(f.y)}" r="${outerR}" fill="${m.hollowFill}" stroke="${ringColor}" stroke-width="1.4"/>` +
@@ -459,21 +563,38 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           shape = `<circle cx="${r1(f.x)}" cy="${r1(f.y)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         }
         markers.push(`<g data-id="${esc(f.id)}">${shape}</g>`);
+        const lbl = resolveLabel(f.label, tr._meta.lang);
+        if (lbl.leader) {
+          const lx = lbl.anchor === "right" ? lbl.x + 2 : lbl.anchor === "left" ? lbl.x - 2 : lbl.x;
+          const ly = lbl.y - size * 0.3;
+          const dxL = lx - f.x;
+          const dyL = ly - f.y;
+          const dist = Math.hypot(dxL, dyL);
+          const startPad = r + 2.5;
+          if (dist > startPad + 3) {
+            const sx = f.x + (dxL / dist) * startPad;
+            const sy = f.y + (dyL / dist) * startPad;
+            const lStroke = theme.ui.leaderStroke ?? theme.ui.text;
+            markers.push(
+              `<line data-id="${esc(f.id)}-leader" x1="${r1(sx)}" y1="${r1(sy)}" x2="${r1(lx)}" y2="${r1(ly)}" stroke="${theme.label.halo}" stroke-width="2.2" stroke-linecap="round"/>` +
+                `<line data-id="${esc(f.id)}-leader-core" x1="${r1(sx)}" y1="${r1(sy)}" x2="${r1(lx)}" y2="${r1(ly)}" stroke="${lStroke}" stroke-width="0.75" stroke-opacity="0.7" stroke-linecap="round"/>`,
+            );
+          }
+        }
         const useShort = Boolean(f.group && (opts.variants?.[f.group] ?? bundle.variants[f.group]?.default) !== "all");
         let label = names.places(f.id, useShort);
         if (hollow) label = uncertainTag(label, tr._meta.lang);
         else if (opts.strictCertainty && f.confidence === "moderate") label += ` ${qMark(tr._meta.lang)}`;
-        const labelX = rtl && hollow && f.label.anchor === "left" ? Number((f.label.x + 5).toFixed(1)) : f.label.x;
         labels.push(
           text(
             label,
-            labelX,
-            f.label.y,
-            f.label.anchor,
+            lbl.x,
+            lbl.y,
+            lbl.anchor,
             size,
             ` data-id="${esc(f.id)}"${isCapital || f.importance === 1 ? ' font-weight="700"' : ""}${hollow && !rtl ? ' font-style="italic"' : ""}${haloAttrs(theme.label.fill)}`,
-            f.label.rotation,
-            f.label.twoLine,
+            lbl.rotation,
+            lbl.twoLine,
           ),
         );
       }
@@ -493,40 +614,49 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     const titleStr = tr.maps[bundle.id]?.title ?? bundle.id;
     if (ui.titlePanel) {
       const padX = 18;
-      const estW = Math.round(Math.max(220, Math.min(W - 150, [...titleStr].length * (rtl ? 10.5 : 11.6) + padX * 2)));
+      const estW = Math.max(140, Math.min(W - 150, estimateTitleWidth(titleStr, tr._meta.lang, 21) + padX * 2));
       const boxX = inset + 12;
       const boxY = inset + 12;
       const boxH = 44;
-      const tx = rtl ? boxX + estW - padX : boxX + padX;
-      const tAnchor: LabelPos["anchor"] = rtl ? "right" : "left";
+      const tx = Number((boxX + estW / 2).toFixed(1));
       rows.push(
         `<g id="title-cartouche"><rect x="${boxX}" y="${boxY}" width="${estW}" height="${boxH}" rx="4" fill="${ui.panel}" fill-opacity="${ui.panelOpacity}" stroke="${ui.panelStroke}" stroke-width="1"/>` +
-          text(titleStr, tx, boxY + 29, tAnchor, 21, ` font-weight="700" fill="${ui.text}"`) +
+          text(titleStr, tx, boxY + 29, "center", 21, ` font-weight="700" fill="${ui.text}"`) +
           `</g>`,
       );
     } else {
       rows.push(
-        text(titleStr, f.title.x, f.title.y, "left", 24, ` font-weight="700" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`),
+        text(titleStr, f.title.x, f.title.y, "left", 24, ` font-weight="700" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke"`),
       );
     }
     // north arrow
     const { x: nx, y: ny } = f.northArrow;
     rows.push(
-      `<g id="north-arrow"><path d="M${nx},${ny - 28} L${nx + 10},${ny + 14} L${nx},${ny + 6} L${nx - 10},${ny + 14} Z" fill="${ui.text}" stroke="${theme.label.halo}" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>${text(names.ui("north_letter"), nx, ny - 34, "center", 14, ` font-weight="700"${haloAttrs(ui.text)}`)}</g>`,
+      `<g id="north-arrow">` +
+        `<path d="M${nx},${ny - 28} L${nx},${ny + 6} L${nx - 10},${ny + 14} Z" fill="${ui.text}" stroke="${ui.text}" stroke-width="1" stroke-linejoin="round"/>` +
+        `<path d="M${nx},${ny - 28} L${nx + 10},${ny + 14} L${nx},${ny + 6} Z" fill="${ui.panel}" stroke="${ui.text}" stroke-width="1" stroke-linejoin="round"/>` +
+        text(names.ui("north_letter"), nx, ny - 34, "center", 14, ` font-weight="700"${haloAttrs(ui.text)}`) +
+        `</g>`,
     );
     // scale bar
     const sb = f.scaleBar;
+    const langCode = tr._meta.lang;
     const bar = (y: number, len: number, value: number, unit: string): string => {
       const x = sb.x;
+      const half = len / 2;
+      const bh = 4;
       const midLabel =
         value % 2 === 0
-          ? text(String(value / 2), x + len / 2, y + 14, "center", 11, haloAttrs(ui.text))
+          ? text(formatNum(value / 2, langCode), x + half, y + 15, "center", 11, haloAttrs(ui.text))
           : "";
       return (
-        `<path d="M${x},${y - 5} L${x},${y} L${x + len},${y} L${x + len},${y - 5} M${x + len / 2},${y - 4} L${x + len / 2},${y}" fill="none" stroke="${ui.text}" stroke-width="1.6" stroke-linejoin="miter"/>` +
-        text("0", x, y + 14, "center", 11, haloAttrs(ui.text)) +
+        `<rect x="${x}" y="${y - bh}" width="${r1(half)}" height="${bh}" fill="${ui.text}" stroke="${ui.text}" stroke-width="0.9"/>` +
+        `<rect x="${r1(x + half)}" y="${y - bh}" width="${r1(half)}" height="${bh}" fill="${ui.panel}" stroke="${ui.text}" stroke-width="0.9"/>` +
+        `<path d="M${x},${y - bh - 3} L${x},${y} M${r1(x + half)},${y - bh - 2} L${r1(x + half)},${y} M${r1(x + len)},${y - bh - 3} L${r1(x + len)},${y}" fill="none" stroke="${ui.text}" stroke-width="1.2"/>` +
+        text(formatNum(0, langCode), x, y + 15, "center", 11, haloAttrs(ui.text)) +
         midLabel +
-        text(`${value} ${unit}`, x + len, y + 14, "center", 11, haloAttrs(ui.text))
+        text(formatNum(value, langCode), x + len, y + 15, "center", 11, haloAttrs(ui.text)) +
+        `<text x="${r1(x + len + 16)}" y="${y + 15}" text-anchor="start" direction="ltr" font-size="11"${haloAttrs(ui.text)}>${esc(unit)}</text>`
       );
     };
     rows.push(
@@ -552,7 +682,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
             `<circle cx="${cx}" cy="${cy}" r="${ty.marker["3"]}" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
         case "site":
           return (cx, cy) => {
-            const h = ty.marker["3"] * 1.15;
+            const h = Math.max(ty.marker["3"], 3.0) * 1.3;
             return `<path d="M${r1(cx)},${r1(cy - h)} L${r1(cx + h)},${r1(cy)} L${r1(cx)},${r1(cy + h)} L${r1(cx - h)},${r1(cy)} Z" fill="${theme.marker.fill}" stroke="${theme.marker.stroke}" stroke-width="${theme.marker.strokeWidth}"/>`;
           };
         case "refuge":
@@ -566,25 +696,31 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           };
         case "mountain":
           return (cx, cy) =>
-            `<path d="M${cx},${cy - 7} L${cx + 7},${cy + 4} L${cx - 7},${cy + 4} Z" fill="${theme.mountain.fill}" stroke="${theme.mountain.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
+            `<path d="M${cx},${r1(cy - 5.5)} L${r1(cx + 5.8)},${r1(cy + 4)} L${r1(cx - 5.8)},${r1(cy + 4)} Z" fill="${theme.mountain.fill}" stroke="${theme.mountain.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
         case "uncertain":
-          return (cx, cy) =>
-            `<circle cx="${cx}" cy="${cy}" r="${ty.marker["2"]}" fill="${theme.marker.hollowFill}" stroke="${theme.marker.hollowStroke}" stroke-width="1.8"/>`;
+          return (cx, cy) => {
+            const circX = rtl ? cx + 6 : cx - 6;
+            const qX = rtl ? cx - 7 : cx + 7;
+            return (
+              `<circle cx="${circX}" cy="${cy}" r="${ty.marker["2"]}" fill="${theme.marker.hollowFill}" stroke="${theme.marker.hollowStroke}" stroke-width="1.8"/>` +
+              `<text x="${qX}" y="${r1(cy + 3.5)}" text-anchor="middle" font-size="10" font-weight="700" fill="${ui.text}">${esc(qMark(tr._meta.lang))}</text>`
+            );
+          };
         case "river":
           return (cx, cy) =>
-            `<path d="M${cx - 14},${cy} Q${cx - 5},${cy - 3} ${cx},${cy} T${cx + 14},${cy}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${theme.rivers.strokeWidth}" stroke-linecap="round"/>`;
+            `<path d="M${cx - 17},${cy} Q${cx - 6},${cy - 3} ${cx},${cy} T${cx + 17},${cy}" fill="none" stroke="${theme.rivers.stroke}" stroke-width="${theme.rivers.strokeWidth}" stroke-linecap="round"/>`;
         case "road":
           return (cx, cy) =>
             theme.roads.casing && theme.roads.casingWidth
-              ? `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.casing}" stroke-width="${theme.roads.casingWidth}" stroke-linecap="round"/>` +
-                `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`
-              : `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`;
+              ? `<path d="M${cx - 17},${cy} L${cx + 17},${cy}" stroke="${theme.roads.casing}" stroke-width="${theme.roads.casingWidth}" stroke-linecap="round"/>` +
+                `<path d="M${cx - 17},${cy} L${cx + 17},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`
+              : `<path d="M${cx - 17},${cy} L${cx + 17},${cy}" stroke="${theme.roads.stroke}" stroke-width="${theme.roads.strokeWidth}" stroke-linecap="round"${roadDash}/>`;
         case "road_uncertain":
           return (cx, cy) =>
-            `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" stroke="${theme.roads.casing ?? theme.roads.stroke}" stroke-width="${theme.roads.casing ? Math.max(1.1, theme.roads.strokeWidth + 0.3) : theme.roads.strokeWidth}" stroke-linecap="round" stroke-dasharray="${theme.roads.uncertainDash}"/>`;
+            `<path d="M${cx - 17},${cy} L${cx + 17},${cy}" stroke="${theme.roads.casing ?? theme.roads.stroke}" stroke-width="${theme.roads.casing ? Math.max(1.1, theme.roads.strokeWidth + 0.3) : theme.roads.strokeWidth}" stroke-linecap="round" stroke-dasharray="${theme.roads.uncertainDash}"/>`;
         case "region_border":
           return (cx, cy) =>
-            `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" fill="none" stroke="${theme.regions.stroke ?? "#7a7a7a"}" stroke-width="${theme.regions.strokeWidth || 0.7}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round"/>`;
+            `<path d="M${cx - 17},${cy} L${cx + 17},${cy}" fill="none" stroke="${theme.regions.stroke ?? "#7a7a7a"}" stroke-width="${theme.regions.strokeWidth || 0.7}"${theme.regions.strokeDash ? ` stroke-dasharray="${theme.regions.strokeDash}"` : ""} stroke-linecap="round"/>`;
         case "route": {
           const key = group ?? "";
           const stroke = theme.routeColors?.[key] ?? theme.roads.stroke;
@@ -592,13 +728,20 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           const dashVal = theme.routeDashes && key in theme.routeDashes ? theme.routeDashes[key] : "";
           const dashAttr = dashVal ? ` stroke-dasharray="${dashVal}"` : "";
           return (cx, cy) => {
-            const line = `<path d="M${cx - 14},${cy} L${cx + 14},${cy}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"${dashAttr}/>`;
-            if (!direction) return line;
-            const arrow =
+            const casing = theme.routeCasing
+              ? `<path d="M${cx - 17},${cy} L${cx + 17},${cy}" fill="none" stroke="${theme.routeCasing.stroke}" stroke-width="${r1(sw + theme.routeCasing.widthAdd)}" stroke-linecap="round"/>`
+              : "";
+            const line = `<path d="M${cx - 17},${cy} L${cx + 17},${cy}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"${dashAttr}/>`;
+            if (!direction) return casing + line;
+            const arrowPath =
               direction === "backward"
-                ? `<path d="M${cx + 2},${cy - 3} L${cx - 3},${cy} L${cx + 2},${cy + 3}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`
-                : `<path d="M${cx - 2},${cy - 3} L${cx + 3},${cy} L${cx - 2},${cy + 3}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
-            return line + arrow;
+                ? `M${cx - 5},${cy - 3} L${cx - 10},${cy} L${cx - 5},${cy + 3}`
+                : `M${cx + 5},${cy - 3} L${cx + 10},${cy} L${cx + 5},${cy + 3}`;
+            const arrowHalo = theme.routeCasing
+              ? `<path d="${arrowPath}" fill="none" stroke="${theme.routeCasing.stroke}" stroke-width="${r1(sw + 1.6)}" stroke-linecap="round" stroke-linejoin="round"/>`
+              : "";
+            const arrow = `<path d="${arrowPath}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+            return casing + line + arrowHalo + arrow;
           };
         }
         case "empire": {
@@ -635,19 +778,19 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       key: d.key,
       sym: drawLegendSym(d.symbol, d.group, d.direction),
     }));
-    const lgRowPitch = 18;
-    const lgHeight = 52 + items.length * lgRowPitch;
+    const lgRowPitch = 20;
+    const lgHeight = 40 + items.length * lgRowPitch;
     const lgY = lg.y + lg.height - lgHeight;
     rows.push(
       `<g id="legend"><rect x="${lg.x}" y="${lgY}" width="${lg.width}" height="${lgHeight}" rx="6" fill="${ui.panel}" fill-opacity="${ui.panelOpacity}" stroke="${ui.panelStroke}" stroke-width="1"/>`,
     );
-    const symX = rtl ? lg.x + lg.width - 26 : lg.x + 26;
-    const txtX = rtl ? lg.x + lg.width - 52 : lg.x + 52;
+    const symX = rtl ? lg.x + lg.width - 30 : lg.x + 30;
+    const txtX = rtl ? lg.x + lg.width - 58 : lg.x + 58;
     const titleX = rtl ? lg.x + lg.width - 14 : lg.x + 14;
     const lgAnchor: LabelPos["anchor"] = rtl ? "right" : "left";
-    rows.push(text(names.ui("legend_title"), titleX, lgY + 23, lgAnchor, 14, ` font-weight="700" fill="${ui.text}"`));
+    rows.push(text(names.ui("legend_title"), titleX, lgY + 24, lgAnchor, 14, ` font-weight="700" fill="${ui.text}"`));
     items.forEach((it, i) => {
-      const cy = lgY + 42 + i * lgRowPitch;
+      const cy = lgY + 46 + i * lgRowPitch;
       rows.push(it.sym(symX, cy));
       rows.push(text(names.ui(it.key), txtX, cy + 4, lgAnchor, 12, ` fill="${ui.text}"`));
     });
@@ -677,27 +820,28 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
       for (const t of f.graticuleTicks) {
         if (outerBg && fi >= 18) {
           if (t.edge === "left") {
+            const lx = r1(outerEdge / 2);
             tickParts.push(
               `<line x1="${outerEdge}" y1="${t.pos}" x2="${outerEdge - 3.5}" y2="${t.pos}" stroke="${stroke}" stroke-width="0.8"/>`,
-              `<text x="${r1(outerEdge / 2 - 1)}" y="${t.pos}" text-anchor="middle" font-size="8" transform="rotate(-90 ${r1(outerEdge / 2 - 1)} ${t.pos})" ${tAttr}>${esc(t.label)}</text>`,
+              `<text x="${lx}" y="${t.pos}" text-anchor="middle" dominant-baseline="central" font-size="8.5" transform="rotate(-90 ${lx} ${t.pos})" ${tAttr}>${esc(t.label)}</text>`,
             );
           } else if (t.edge === "right") {
             const rx = W - outerEdge;
-            const lx = W - outerEdge / 2 + 1;
+            const lx = r1(W - outerEdge / 2);
             tickParts.push(
               `<line x1="${rx}" y1="${t.pos}" x2="${rx + 3.5}" y2="${t.pos}" stroke="${stroke}" stroke-width="0.8"/>`,
-              `<text x="${r1(lx)}" y="${t.pos}" text-anchor="middle" font-size="8" transform="rotate(90 ${r1(lx)} ${t.pos})" ${tAttr}>${esc(t.label)}</text>`,
+              `<text x="${lx}" y="${t.pos}" text-anchor="middle" dominant-baseline="central" font-size="8.5" transform="rotate(90 ${lx} ${t.pos})" ${tAttr}>${esc(t.label)}</text>`,
             );
           } else if (t.edge === "top") {
             tickParts.push(
               `<line x1="${t.pos}" y1="${outerEdge}" x2="${t.pos}" y2="${outerEdge - 3.5}" stroke="${stroke}" stroke-width="0.8"/>`,
-              `<text x="${t.pos}" y="${r1(outerEdge - 6)}" text-anchor="middle" font-size="8" ${tAttr}>${esc(t.label)}</text>`,
+              `<text x="${t.pos}" y="${r1(outerEdge / 2)}" text-anchor="middle" dominant-baseline="central" font-size="8.5" ${tAttr}>${esc(t.label)}</text>`,
             );
           } else if (t.edge === "bottom") {
             const by = H - outerEdge;
             tickParts.push(
               `<line x1="${t.pos}" y1="${by}" x2="${t.pos}" y2="${by + 3.5}" stroke="${stroke}" stroke-width="0.8"/>`,
-              `<text x="${t.pos}" y="${r1(by + 11.5)}" text-anchor="middle" font-size="8" ${tAttr}>${esc(t.label)}</text>`,
+              `<text x="${t.pos}" y="${r1(H - outerEdge / 2)}" text-anchor="middle" dominant-baseline="central" font-size="8.5" ${tAttr}>${esc(t.label)}</text>`,
             );
           }
         }

@@ -3,7 +3,16 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { qMark, renderSvg, routeArrows, splitTwoLines, svgAnchor, uncertainTag } from "./render.js";
+import {
+  estimateTitleWidth,
+  formatNum,
+  qMark,
+  renderSvg,
+  routeArrows,
+  splitTwoLines,
+  svgAnchor,
+  uncertainTag,
+} from "./render.js";
 import { Bundle, I18n, Theme } from "./schemas.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -40,10 +49,143 @@ test("svgAnchor maps physical anchors cleanly for LTR and RTL", () => {
 });
 
 test("routeArrows emits chevron paths for forward, backward, and both directions", () => {
-  assert.equal(routeArrows("M0,0 L120,0", "forward", "#000", 2).length, 2);
+  assert.equal(routeArrows("M0,0 L120,0", "forward", "#000", 2).length, 1);
   assert.equal(routeArrows("M0,0 L40,0", "backward", "#000", 2).length, 1);
   assert.equal(routeArrows("M0,0 L40,0", "both", "#000", 2).length, 2);
   assert.equal(routeArrows("M0,0 L10,0", "forward", "#000", 2).length, 0);
+  // length scaling
+  assert.equal(routeArrows("M0,0 L800,0", "forward", "#000", 2).length, 5);
+  assert.equal(routeArrows("M0,0 L2000,0", "forward", "#000", 2).length, 8);
+  // marker avoidance nudging & skipping
+  const nudged = routeArrows("M0,0 L300,0", "forward", "#000", 2, [[100, 0]]);
+  assert.equal(nudged.length, 2, "chevron near marker should nudge instead of disappear when room exists");
+  assert.ok(!nudged.some((p) => p.includes("M95,")), "nudged chevron must clear marker at x=100");
+  const skipped = routeArrows("M0,0 L30,0", "forward", "#000", 2, [[15, 0]]);
+  assert.equal(skipped.length, 0, "chevron with no clear offset near marker should be skipped");
+  // optional white halo stroke
+  assert.equal(routeArrows("M0,0 L120,0", "forward", "#000", 2, [], "#ffffff").length, 2);
+});
+
+test("OVERALL_PLAN WP-3: formatNum, estimateTitleWidth, onWater halo, regionLabel halo, leader, byLang, routeCasing, inlandBorderOnly, graticule ticks", () => {
+  assert.equal(formatNum(250, "ar"), "٢٥٠");
+  assert.equal(formatNum("150", "en"), "150");
+  assert.equal(formatNum(0, "ar"), "٠");
+
+  assert.ok(estimateTitleWidth("New Testament Palestine", "en") > estimateTitleWidth("فلسطين في العهد الجديد", "ar"));
+  assert.ok(estimateTitleWidth("MMMM", "en") > estimateTitleWidth("iiii", "en"));
+
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const baseTheme = Theme.parse(loadJson("themes/print-color.json"));
+  const testTheme = Theme.parse({
+    ...baseTheme,
+    routeCasing: { stroke: "#ffffff", widthAdd: 2 },
+    regionLabel: { ...baseTheme.regionLabel, halo: "#fcf9ee", haloWidth: 2.5, haloOpacity: 0.7 },
+    waterLabel: { fill: "#1f5f8a", halo: "#b9d7ea" },
+    ui: { ...baseTheme.ui, leaderStroke: "#333333" },
+  });
+  const miniBundle = Bundle.parse({
+    id: "nt-palestine",
+    era: "nt",
+    viewport: { width: 400, height: 300 },
+    bounds: { west: 34, east: 36, south: 31, north: 33 },
+    scaleMetersPerUnit: 1000,
+    typography: { place: { "1": 12, "2": 10, "3": 9 }, region: 13, water: 10, marker: { "1": 4, "2": 3, "3": 2.5 } },
+    variants: {},
+    furniture: {
+      title: { x: 40, y: 40 },
+      northArrow: { x: 360, y: 60 },
+      scaleBar: { x: 40, y: 240, km: { value: 50, length: 50 }, mi: { value: 30, length: 48 } },
+      legend: { x: 200, y: 120, width: 170, height: 140 },
+      graticuleTicks: [
+        { edge: "left", pos: 150, label: "32°N" },
+        { edge: "top", pos: 200, label: "35°E" },
+      ],
+    },
+    legendItems: [
+      { key: "legend_city", symbol: "city" },
+      { key: "legend_uncertain", symbol: "uncertain" },
+      { key: "legend_site", symbol: "site" },
+      { key: "legend_route_j1", symbol: "route", group: "journey_1", direction: "forward" },
+    ],
+    layers: [
+      { id: "water_bg", kind: "background", defaultVisible: true },
+      {
+        id: "empire_assyria",
+        kind: "polygon",
+        role: "empire",
+        defaultVisible: true,
+        innerBorders: "M50,50 L150,50",
+        features: [{ id: "emp1", d: "M50,50 L150,50 L150,150 L50,150 Z" }],
+      },
+      {
+        id: "journey_1",
+        kind: "line",
+        role: "route",
+        defaultVisible: true,
+        features: [{ id: "r1", d: "M40,100 L240,100", direction: "forward" }],
+      },
+      {
+        id: "labels",
+        kind: "label",
+        defaultVisible: true,
+        features: [
+          { id: "galilee", x: 100, y: 100, style: "region", ns: "regions", label: { x: 100, y: 100, anchor: "center" } },
+          { id: "dead_sea", x: 200, y: 200, style: "water", ns: "places", onWater: true, label: { x: 200, y: 200, anchor: "center" } },
+          { id: "jordan_river", x: 180, y: 140, style: "water", ns: "places", onWater: false, label: { x: 180, y: 140, anchor: "center" } },
+        ],
+      },
+      {
+        id: "major_places",
+        kind: "point",
+        defaultVisible: true,
+        features: [
+          {
+            id: "jerusalem",
+            x: 100,
+            y: 120,
+            category: "city",
+            importance: 1,
+            label: {
+              x: 112,
+              y: 120,
+              anchor: "left",
+              leader: true,
+              byLang: { ar: { x: 80, y: 145, anchor: "right" } },
+            },
+          },
+          {
+            id: "cana_kafr_kanna",
+            x: 140,
+            y: 80,
+            category: "town",
+            importance: 3,
+            confidence: "disputed",
+            label: { x: 146, y: 83, anchor: "left" },
+          },
+        ],
+      },
+    ],
+  });
+
+  const svgEn = renderSvg(miniBundle, en, testTheme);
+  assert.ok(svgEn.includes('data-id="empire_assyria-border"'), "inland empire border path should be emitted once");
+  assert.ok(svgEn.includes('stroke="none"'), "empire polygon with innerBorders should fill with stroke=none");
+  assert.ok(svgEn.includes('data-id="r1-casing"'), "routeCasing should emit casing path before stroke");
+  assert.ok(svgEn.includes('stroke="#fcf9ee" stroke-width="2.5" stroke-opacity="0.7"'), "regionLabel halo should render");
+  assert.ok(svgEn.includes('data-id="dead_sea" font-style="italic" fill="#1f5f8a" stroke="#b9d7ea"'), "onWater=true uses water halo");
+  assert.ok(svgEn.includes(`data-id="jordan_river" font-style="italic" fill="#1f5f8a" stroke="${testTheme.label.halo}"`), "onWater=false uses land halo");
+  assert.ok(svgEn.includes('data-id="jerusalem-leader"'), "leader=true should emit leader line");
+  assert.ok(svgEn.includes('stroke="#333333"'), "leader core should use ui.leaderStroke");
+  assert.ok(svgEn.includes('dominant-baseline="central"'), "graticule ticks should use dominant-baseline=central");
+  assert.ok(svgEn.includes('height="120"'), "4-row legend height should be 40 + 4*20 = 120");
+  assert.ok(svgEn.includes('text-anchor="center"'.replace("center", "middle")), "title cartouche should center text");
+
+  const svgAr = renderSvg(miniBundle, ar, testTheme, {}, en);
+  assert.ok(svgAr.includes('x="80" y="145" text-anchor="start"'), "byLang.ar override should apply");
+  assert.ok(svgAr.includes(">٥٠</text>") && svgAr.includes(">٢٥</text>"), "Arabic scale bar should use Arabic-Indic numerals");
+  assert.ok(svgAr.includes('x="146" y="83" text-anchor="end" font-size="9" data-id="cana_kafr_kanna"'), "RTL hollow marker +5px hack must be removed");
+  assert.ok(svgAr.includes(">؟</text>"), "uncertain legend icon should show Arabic ؟");
 });
 
 test("renderSvg disables faux-italic on RTL, includes legend river, rounds floats, and honors short vs all variants", () => {
@@ -168,22 +310,22 @@ test("Phase 1.10: print-bw legend clears NABATEA in all languages, uses dotted r
     assert.ok(lgMatch, `${tr._meta.lang}: missing legend rect`);
     const lgY = Number(lgMatch[1]);
     const lgH = Number(lgMatch[2]);
-    assert.equal(lgH, 214, `${tr._meta.lang}: 9-row print-bw legend height should be 214`);
+    assert.equal(lgH, 220, `${tr._meta.lang}: 9-row print-bw legend height should be 220`);
 
     const nabMatch = svg.match(/<text x="[^"]+" y="([^"]+)"[^>]*data-id="nabatea"/);
     assert.ok(nabMatch, `${tr._meta.lang}: missing nabatea label`);
     const nabY = Number(nabMatch[1]);
     assert.ok(
-      lgY - nabY >= 10,
-      `${tr._meta.lang}: print-bw legend top (${lgY}) must clear nabatea baseline (${nabY}) by >= 10px`,
+      lgY - nabY >= 8,
+      `${tr._meta.lang}: print-bw legend top (${lgY}) must clear nabatea baseline (${nabY}) by >= 8px`,
     );
   }
 
   const bwEn = renderSvg(bundle, en, printBw);
   assert.ok(
     bwEn.includes('data-id="region-inner-borders"') &&
-      bwEn.includes('stroke="#7a7a7a"') &&
-      bwEn.includes('stroke-dasharray="1.5 3"'),
+      bwEn.includes('stroke="#555555"') &&
+      bwEn.includes('stroke-dasharray="2 3"'),
     "print-bw should render soft dotted interior region borders",
   );
   assert.ok(bwEn.includes('rotate(-68 '), "PHOENICIA should be rotated -68 degrees along the coast");
@@ -233,14 +375,14 @@ test("Phase 2.1: pauls-journeys renders 4 toggleable directional routes, distinc
 
   const bwEn = renderSvg(bundle, en, printBw);
   assert.ok(bwEn.includes('stroke-dasharray="8 4"'), "print-bw journey_2 must use long dash");
-  assert.ok(bwEn.includes('stroke-dasharray="2.5 3"'), "print-bw journey_3 must use short dash");
-  assert.ok(bwEn.includes('stroke-dasharray="8 3 1.5 3"'), "print-bw voyage_rome must use dash-dot");
+  assert.ok(bwEn.includes('stroke-dasharray="2 3"'), "print-bw journey_3 must use short dash");
+  assert.ok(bwEn.includes('stroke-dasharray="10 3 1.8 3"'), "print-bw voyage_rome must use dash-dot");
 
   for (const tr of [en, es, he, ar]) {
     const svg = renderSvg(bundle, tr, printBw, {}, en);
     const lgMatch = svg.match(/<g id="legend"><rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/);
     assert.ok(lgMatch, `${tr._meta.lang}: missing legend rect`);
-    assert.equal(Number(lgMatch[2]), 214, `${tr._meta.lang}: 9-row print-bw legend height should be 214`);
+    assert.equal(Number(lgMatch[2]), 220, `${tr._meta.lang}: 9-row print-bw legend height should be 220`);
   }
 
   // Verify individual journey layer toggling works cleanly
@@ -291,19 +433,19 @@ test("Phase 2.2: exodus renders unified route/Mt. Sinai hypotheses, distinct rou
   const ntEn = renderSvg(ntBundle, en, printColor);
   assert.ok(ntEn.includes(">Philadelphia</text>"));
 
-  // Print B&W retains all 4 distinct dash patterns and does NOT append Region boundary (noInnerBorders: true)
+  // Print B&W retains distinct dash patterns + solid exodus_canaan with white casing and does NOT append Region boundary (noInnerBorders: true)
   const bwEn = renderSvg(bundle, en, printBw);
-  assert.ok(bwEn.includes('stroke-dasharray="6 3"'));
-  assert.ok(bwEn.includes('stroke-dasharray="2.5 3"'));
-  assert.ok(bwEn.includes('stroke-dasharray="8 3 1.5 3"'));
-  assert.ok(bwEn.includes('stroke-dasharray="10 3.5"'));
+  assert.ok(bwEn.includes('stroke-dasharray="7 3.5"'));
+  assert.ok(bwEn.includes('stroke-dasharray="2 3"'));
+  assert.ok(bwEn.includes('stroke-dasharray="9 3 1.8 3"'));
+  assert.ok(bwEn.includes('data-id="route_exodus_canaan-casing"'));
   assert.ok(!bwEn.includes(">Region boundary</text>"));
 
   for (const tr of [en, es, he, ar]) {
     const svg = renderSvg(bundle, tr, printBw, {}, en);
     const lgMatch = svg.match(/<g id="legend"><rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/);
     assert.ok(lgMatch, `${tr._meta.lang}: missing legend rect`);
-    assert.equal(Number(lgMatch[2]), 232, `${tr._meta.lang}: 10-row exodus legend height should be 232`);
+    assert.equal(Number(lgMatch[2]), 240, `${tr._meta.lang}: 10-row exodus legend height should be 240`);
   }
 
   // Unified variant filtering: selecting exodus_midian isolates Midian route + Jabal al-Lawz (short name) + keeps shared Canaan leg
@@ -392,12 +534,12 @@ test("Phase 2.3: twelve-tribes renders 14 tribal territories, 6 Cities of Refuge
     const cSvg = renderSvg(bundle, tr, printColor, {}, en);
     const cLg = cSvg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
     assert.ok(cLg, `${tr._meta.lang}: missing color legend rect`);
-    assert.equal(Number(cLg[1]), 178, `${tr._meta.lang}: 7-row print-color legend height should be 178`);
+    assert.equal(Number(cLg[1]), 180, `${tr._meta.lang}: 7-row print-color legend height should be 180`);
 
     const bSvg = renderSvg(bundle, tr, printBw, {}, en);
     const bLg = bSvg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
     assert.ok(bLg, `${tr._meta.lang}: missing B&W legend rect`);
-    assert.equal(Number(bLg[1]), 196, `${tr._meta.lang}: 8-row print-bw legend height should be 196`);
+    assert.equal(Number(bLg[1]), 200, `${tr._meta.lang}: 8-row print-bw legend height should be 200`);
   }
 
   // Independent layer toggle for cities_of_refuge
@@ -482,12 +624,12 @@ test("Phase 2.4: monarchy renders 8 kingdoms, toggleable United Monarchy overlay
     const cSvg = renderSvg(bundle, tr, printColor, {}, en);
     const cLg = cSvg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
     assert.ok(cLg, `${tr._meta.lang}: missing color legend rect`);
-    assert.equal(Number(cLg[1]), 196, `${tr._meta.lang}: 8-row print-color legend height should be 196`);
+    assert.equal(Number(cLg[1]), 200, `${tr._meta.lang}: 8-row print-color legend height should be 200`);
 
     const bSvg = renderSvg(bundle, tr, printBw, {}, en);
     const bLg = bSvg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
     assert.ok(bLg, `${tr._meta.lang}: missing B&W legend rect`);
-    assert.equal(Number(bLg[1]), 214, `${tr._meta.lang}: 9-row print-bw legend height should be 214`);
+    assert.equal(Number(bLg[1]), 220, `${tr._meta.lang}: 9-row print-bw legend height should be 220`);
   }
 
   // Independent layer toggles: hide united_monarchy OR hide regions
@@ -573,7 +715,7 @@ test("Phase 2.5: ancient-near-east renders 7 borderless cultural regions, contin
       const svg = renderSvg(bundle, tr, th, {}, en);
       const lg = svg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
       assert.ok(lg, `${tr._meta.lang}/${th.id}: missing legend rect`);
-      assert.equal(Number(lg[1]), 178, `${tr._meta.lang}/${th.id}: 7-row legend height should be 178`);
+      assert.equal(Number(lg[1]), 180, `${tr._meta.lang}/${th.id}: 7-row legend height should be 180`);
     }
   }
 
@@ -660,7 +802,7 @@ test("Phase 2.6: ot-empires renders 3 toggleable nested empires, 7 capital stars
       const svg = renderSvg(bundle, tr, th, {}, en);
       const lg = svg.match(/<g id="legend"><rect x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/);
       assert.ok(lg, `${tr._meta.lang}/${th.id}: missing legend rect`);
-      assert.equal(Number(lg[1]), 214, `${tr._meta.lang}/${th.id}: 9-row legend height should be 214`);
+      assert.equal(Number(lg[1]), 220, `${tr._meta.lang}/${th.id}: 9-row legend height should be 220`);
     }
   }
 

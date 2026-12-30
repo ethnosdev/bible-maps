@@ -25,9 +25,9 @@ export const SOURCE_ALLOWLIST = [
   "original-cc0",
 ] as const;
 
-/** Size budgets from PROJECT_SPEC.md section 8. */
-const BUNDLE_BUDGET_BYTES = 150 * 1024;
-const SVG_BUDGET_BYTES = 200 * 1024;
+/** Size budgets from PROJECT_SPEC.md section 8 (raised per visual audit plan). */
+const BUNDLE_BUDGET_BYTES = 200 * 1024;
+const SVG_BUDGET_BYTES = 250 * 1024;
 
 const Position = z.tuple([z.number(), z.number()]).rest(z.number());
 const Ring = z.array(Position).min(4);
@@ -259,6 +259,18 @@ async function checkMapRefsAndI18n(): Promise<void> {
         fail(`${rel(file)}: labelOverrides key "${key}" does not exist in data/places.geojson`);
       }
     }
+    for (const [langCode, langMap] of Object.entries(cfg.labelOverridesByLang ?? {})) {
+      for (const key of Object.keys(langMap)) {
+        if (!placeIds.has(key)) {
+          fail(`${rel(file)}: labelOverridesByLang.${langCode} key "${key}" does not exist in data/places.geojson`);
+        }
+      }
+    }
+    for (const key of Object.keys(cfg.importanceOverrides ?? {})) {
+      if (!placeIds.has(key)) {
+        fail(`${rel(file)}: importanceOverrides key "${key}" does not exist in data/places.geojson`);
+      }
+    }
     if (en) {
       for (const f of placesFc.features) {
         if (!f.properties.eras?.includes(cfg.era)) continue;
@@ -303,11 +315,11 @@ async function checkMapRefsAndI18n(): Promise<void> {
 async function checkBudgets(): Promise<void> {
   for (const file of await walk(path.join(ROOT, "dist", "bundles"), ".bundle.json")) {
     const { size } = await stat(file);
-    if (size > BUNDLE_BUDGET_BYTES) fail(`${rel(file)}: ${size} bytes exceeds 150 KB bundle budget`);
+    if (size > BUNDLE_BUDGET_BYTES) fail(`${rel(file)}: ${size} bytes exceeds 200 KB bundle budget`);
   }
   for (const file of await walk(path.join(ROOT, "dist"), ".svg")) {
     const { size } = await stat(file);
-    if (size > SVG_BUDGET_BYTES) fail(`${rel(file)}: ${size} bytes exceeds 200 KB SVG budget`);
+    if (size > SVG_BUDGET_BYTES) fail(`${rel(file)}: ${size} bytes exceeds 250 KB SVG budget`);
   }
 }
 

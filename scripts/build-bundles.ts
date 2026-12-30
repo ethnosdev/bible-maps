@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { geoAlbers, geoConicConformal, geoDistance } from "d3-geo";
 import mapshaper from "mapshaper";
 import { Bundle, I18n, MapConfig, resolveName, type Anchor, type Confidence, type LabelPos } from "./lib/schemas.js";
-import { splitTwoLines } from "./lib/render.js";
+import { estimateTitleWidth, splitTwoLines } from "./lib/render.js";
 import { countSegHits, smoothLandFc, smoothLine, snapLineToPlaces, type Pos, type Seg } from "./lib/geom.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -382,8 +382,9 @@ async function buildMap(cfgPath: string): Promise<void> {
       const p = f.properties;
       if (!inEra(f)) continue;
       if (flt.categories && !flt.categories.includes(p.category)) continue;
-      if (flt.minImportance !== undefined && p.importance < flt.minImportance) continue;
-      if (flt.maxImportance !== undefined && p.importance > flt.maxImportance) continue;
+      const effImportance = cfg.importanceOverrides?.[p.id] ?? p.importance;
+      if (flt.minImportance !== undefined && effImportance < flt.minImportance) continue;
+      if (flt.maxImportance !== undefined && effImportance > flt.maxImportance) continue;
       if (flt.includeIds?.length && !flt.includeIds.includes(p.id)) continue;
       if (flt.excludeIds?.length && flt.excludeIds.includes(p.id)) continue;
       const [x, y] = project(f.geometry.coordinates as Pos);
@@ -395,14 +396,25 @@ async function buildMap(cfgPath: string): Promise<void> {
         layerType: layer.type as "point" | "label",
         x,
         y,
-        importance: p.importance,
+        importance: effImportance,
         confidence: p.confidence ?? "high",
       });
     }
   }
 
-  /* label placement */
+  /* scale bar */
+  const pick = (choices: number[], unitM: number) => {
+    let best = choices[0]!;
+    for (const c of choices) if ((c * unitM) / scaleMetersPerUnit <= 220) best = c;
+    return { value: best, length: num1((best * unitM) / scaleMetersPerUnit) };
+  };
   const fur = cfg.furniture;
+  const km = pick(fur.scaleBar.kmChoices, 1000);
+  const mi = pick([5, 10, 20, 30, 50, 100, 200, 250, 300, 500, 1000], 1609.344);
+  const sbMaxLen = Math.max(km.length, mi.length);
+
+  /* label placement */
+  const FRAME_INSET = 22;
   const hasRegionsWithBorders = cfg.layers.some(
     (l) => (l.id === "regions" || l.role === "regions") && !l.noInnerBorders,
   );
@@ -410,12 +422,12 @@ async function buildMap(cfgPath: string): Promise<void> {
     ? cfg.legendItems.length +
       (hasRegionsWithBorders && !cfg.legendItems.some((i) => i.symbol === "region_border") ? 1 : 0)
     : 9;
-  const MAX_LEGEND_HEIGHT = 52 + maxLegendRows * 18;
+  const MAX_LEGEND_HEIGHT = 40 + maxLegendRows * 20;
   const legendBottom = fur.legend.y + fur.legend.height;
   const legendTop = Math.min(fur.legend.y, legendBottom - MAX_LEGEND_HEIGHT);
   const titleWidths = [...i18n.values()].map((t) => {
     const s = t.maps[cfg.id]?.title ?? cfg.id;
-    return Math.round(Math.max(220, Math.min(W - 150, [...s].length * (t._meta.dir === "rtl" ? 10.5 : 11.6) + 36)));
+    return Math.max(140, Math.min(W - 150, estimateTitleWidth(s, t._meta.lang, 21) + 36));
   });
   const titleBoxW = titleWidths.length ? Math.max(...titleWidths) : 450;
   const fixedBoxes: Box[] = [
@@ -426,12 +438,23 @@ async function buildMap(cfgPath: string): Promise<void> {
       y1: Math.max(fur.title.y + 10, 78),
     },
     { x0: fur.northArrow.x - 30, y0: fur.northArrow.y - 40, x1: fur.northArrow.x + 30, y1: fur.northArrow.y + 40 },
-    { x0: fur.scaleBar.x - 8, y0: fur.scaleBar.y - 26, x1: fur.scaleBar.x + 260, y1: fur.scaleBar.y + 36 },
+    {
+      x0: fur.scaleBar.x - 10,
+      y0: fur.scaleBar.y - 12,
+      x1: fur.scaleBar.x + sbMaxLen + 46,
+      y1: fur.scaleBar.y + 50,
+    },
     { x0: fur.legend.x, y0: legendTop, x1: fur.legend.x + fur.legend.width, y1: legendBottom },
   ];
   const placedBoxes: PlacedBox[] = [];
   const labelOf = new Map<string, LabelPos>();
   const warnings: string[] = [];
+  let collisions = 0;
+
+  if (fur.scaleBar.y + 46 > H - FRAME_INSET) {
+    collisions++;
+    warnings.push(`scaleBar extends too close to bottom frame (y=${fur.scaleBar.y}, max=${H - FRAME_INSET - 46})`);
+  }
 
   // Determine which variant points are active under defaultVariants so inactive variants
   // do not push active labels around during collision placement.
@@ -564,13 +587,58 @@ async function buildMap(cfgPath: string): Promise<void> {
       }
     return water / Math.max(n, 1);
   };
-  const FRAME_INSET = 22;
   const outside = (box: Box) =>
     box.x0 < FRAME_INSET || box.x1 > W - FRAME_INSET || box.y0 < FRAME_INSET || box.y1 > H - FRAME_INSET;
 
+  const singleLangNames = (
+    langCode: string,
+    ns: "places" | "regions",
+    id: string,
+    useShort: boolean,
+    confidence: Confidence,
+  ): string[] => {
+    const t = i18n.get(langCode);
+    if (!t) return namesFor(i18n, ns, id, cfg.era, useShort, confidence);
+    const raw = resolveName(t[ns][id], cfg.era, useShort);
+    if (!raw) return namesFor(i18n, ns, id, cfg.era, useShort, confidence);
+    const uncertain = confidence === "disputed" || confidence === "traditional";
+    return [uncertain ? uncertainTag(raw, t._meta.lang) : raw];
+  };
+
+  const applyByLang = (
+    lp: LabelPos,
+    it: PlaceItem,
+    id: string,
+    isLabel: boolean,
+    ns: "places" | "regions",
+    useShort: boolean,
+    confidence: Confidence,
+    fs: number,
+    ov: (typeof cfg.labelOverrides)[string] | undefined,
+  ): void => {
+    if (!cfg.labelOverridesByLang) return;
+    for (const [langCode, langMap] of Object.entries(cfg.labelOverridesByLang)) {
+      const lov = langMap[id];
+      if (!lov) continue;
+      const merged = { ...(ov ?? {}), ...lov };
+      const anchor: Anchor = merged.anchor ?? lp.anchor;
+      const twoLine = merged.twoLine ?? false;
+      const langMulti = isMultiLine(singleLangNames(langCode, ns, id, useShort, confidence), twoLine);
+      const entry: NonNullable<LabelPos["byLang"]>[string] = {
+        x: num1(it.x + merged.dx),
+        y: num1(it.y + merged.dy + (isLabel && !langMulti ? fs * 0.35 : 0)),
+        anchor,
+      };
+      if (merged.rotation !== undefined) entry.rotation = merged.rotation;
+      if (merged.twoLine !== undefined) entry.twoLine = merged.twoLine;
+      if (merged.leader !== undefined) entry.leader = merged.leader;
+      lp.byLang ??= {};
+      lp.byLang[langCode] = entry;
+    }
+  };
+
   // 1) Region + water labels: searched on a small grid around their anchor point, avoiding
   //    markers, map furniture, roads and each other. `labelOverrides` bypass the search.
-  let collisions = 0;
   const fixedLabels = items
     .filter((i) => i.layerType === "label")
     .sort((a, b) => (a.f.properties.category === "water_label" ? -1 : 1) - (b.f.properties.category === "water_label" ? -1 : 1));
@@ -625,6 +693,8 @@ async function buildMap(cfgPath: string): Promise<void> {
     const lp: LabelPos = { x: num1(chosen.x), y: num1(chosen.y), anchor: chosen.anchor };
     if (ov?.rotation !== undefined) lp.rotation = ov.rotation;
     if (ov?.twoLine) lp.twoLine = ov.twoLine;
+    if (ov?.leader) lp.leader = true;
+    applyByLang(lp, it, id, true, ns, false, isRegion ? "high" : it.confidence, fs, ov);
     labelOf.set(`${it.layerId}:${id}`, lp);
     if (outside(chosen.box)) {
       collisions++;
@@ -660,6 +730,19 @@ async function buildMap(cfgPath: string): Promise<void> {
     }
   }
 
+  // Sanity check: no active marker should overlap map furniture.
+  for (const it of activePointItems) {
+    const mb = markerBox(it);
+    const id = it.f.properties.id as string;
+    for (const fb of fixedBoxes) {
+      if (overlaps(mb, fb, 1)) {
+        collisions++;
+        warnings.push(`marker ${id} overlaps map furniture`);
+        break;
+      }
+    }
+  }
+
   // 3) Place labels, active points first (most important first), then inactive variants.
   const order = [...pointItems].sort(
     (a, b) =>
@@ -691,6 +774,8 @@ async function buildMap(cfgPath: string): Promise<void> {
       const lp: LabelPos = { x: num1(x), y: num1(y), anchor };
       if (ov.rotation !== undefined) lp.rotation = ov.rotation;
       if (ov.twoLine) lp.twoLine = ov.twoLine;
+      if (ov.leader) lp.leader = true;
+      applyByLang(lp, it, id, false, "places", useShort, it.confidence, fs, ov);
       labelOf.set(`${it.layerId}:${id}`, lp);
       if (active) {
         if (outside(box)) {
@@ -750,7 +835,9 @@ async function buildMap(cfgPath: string): Promise<void> {
       collisions++;
       warnings.push(`label ${id} has ${chosen.hits} collision(s)`);
     }
-    labelOf.set(`${it.layerId}:${id}`, { x: num1(chosen.c.x), y: num1(chosen.c.y), anchor: chosen.c.anchor });
+    const lp: LabelPos = { x: num1(chosen.c.x), y: num1(chosen.c.y), anchor: chosen.c.anchor };
+    applyByLang(lp, it, id, false, "places", useShort, it.confidence, fs, undefined);
+    labelOf.set(`${it.layerId}:${id}`, lp);
     if (active) placedBoxes.push({ id, box: chosen.box });
   }
 
@@ -845,7 +932,22 @@ async function buildMap(cfgPath: string): Promise<void> {
       }
       let innerBorders: string | undefined;
       const isRegionsLayer = layer.id === "regions" || layer.role === "regions";
-      if (isRegionsLayer && !layer.noInnerBorders && fc.features.length > 1) {
+      const isInlandEmpire =
+        layer.role === "empire" &&
+        layer.inlandBorderOnly &&
+        landFc.features.length > 0 &&
+        fc.features.length > 0;
+      if (isInlandEmpire) {
+        const ibOut = await ms(
+          "-i emp.json land.json combine-files -erase emp target=land -merge-layers target=emp,land force -innerlines -o out.json format=geojson precision=0.0001",
+          { "emp.json": JSON.stringify(fc), "land.json": JSON.stringify(landFc) },
+        );
+        const ibFc = toFc(JSON.parse(ibOut["out.json"]!));
+        const parts = ibFc.features
+          .map((f) => geometryPath(f.geometry, project))
+          .filter(Boolean);
+        if (parts.length > 0) innerBorders = parts.join("");
+      } else if (isRegionsLayer && !layer.noInnerBorders && fc.features.length > 1) {
         const ibOut =
           layer.includeOuterLandBorders && landFc.features.length > 0
             ? await ms(
@@ -920,6 +1022,7 @@ async function buildMap(cfgPath: string): Promise<void> {
         const o: any = { id: p.id, x: num1(it.x), y: num1(it.y), style: isRegion ? "region" : "water", ns: isRegion ? "regions" : "places", label };
         if (it.confidence !== "high") o.confidence = it.confidence;
         if (it.importance !== 1) o.importance = it.importance;
+        if (!isRegion) o.onWater = isWater(label.x, label.y - cfg.typography.water * 0.35);
         return o;
       }
       const o: any = { id: p.id, x: num1(it.x), y: num1(it.y), category: p.category, importance: p.importance, label };
@@ -1078,15 +1181,6 @@ async function buildMap(cfgPath: string): Promise<void> {
     v.default = def;
     v.options.push("all");
   }
-
-  /* scale bar */
-  const pick = (choices: number[], unitM: number) => {
-    let best = choices[0]!;
-    for (const c of choices) if ((c * unitM) / scaleMetersPerUnit <= 220) best = c;
-    return { value: best, length: num1((best * unitM) / scaleMetersPerUnit) };
-  };
-  const km = pick(fur.scaleBar.kmChoices, 1000);
-  const mi = pick([5, 10, 20, 30, 50, 100, 200, 250, 300, 500, 1000], 1609.344);
 
   /* neatline graticule ticks */
   const degSpan = Math.max(ve - vw, vn - vs);

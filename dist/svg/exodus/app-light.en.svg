@@ -55,42 +55,45 @@
 </g>
 <g id="layer-routes">
 <path data-id="route_exodus_south" d="M315.6,306.1L358.5,345.2L392.9,362.6L394.1,369.3L395.1,375L396.4,382L398.5,393.7L403,418.3L416.4,432.3L423.2,441.5L427.8,450.4L431.7,460.6L435,472.2L438.6,483.5L442.6,494.3L448,507.3L458.5,529.9L475.8,562.5L496.2,584.3L507.9,595.7L517.7,604L530.5,613.4L554.1,629.1L580.4,644.7L594.5,648.4L605.2,645.3L615.3,637.1L624.9,623.9L633.6,611.2L641.6,599L648.7,587.2L654.9,576L659.9,567.1L663.6,560.5L665.9,556.2L667,554.3L670.7,549.9L676.9,543.1L685.6,533.8L697,522.2L706.8,512.8L715.1,505.8L723.3,500.5L735.4,495.1L717.6,460.6L708.1,441.6L701,426.8L694.1,412.3L687.7,398.1L681.6,384.6L676,371.7L669.7,356.7L659.1,330.9" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 3"/>
-<path d="M436.4,464.3 L434.7,471 L429.7,466.2" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M560.2,628.6 L563.6,634.7 L556.6,634.7" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M700.9,513.2 L707.7,512 L705.4,518.5" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M400.5,385.2 L398.1,391.7 L393.6,386.4" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M447.7,497.6 L446.8,504.4 L441.3,500.2" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M575.7,637.8 L579.1,643.9 L572.1,643.8" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M654.8,569 L660.8,565.5 L660.9,572.5" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M717.2,467.4 L717.5,460.5 L723.4,464.2" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-id="route_exodus_north" d="M315.6,306.1L340.1,299.5L353.6,296.1L364.4,293.9L377.7,291.7L401.6,288.5L438.9,280.1L460,277L477.2,276.3L494.7,277.2L512.6,279.5L528.7,282.7L543.1,286.5L555.8,291.2L566.8,296.6L576.5,302.3L584.9,308.2L592.2,314.5L598.1,321L604.3,325.9L610.6,329.2L617.1,330.8L623.7,330.8L630.3,330.8L636.8,330.8L644.8,330.8L659.1,330.9" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.5 3"/>
-<path d="M398.2,285.7 L404.9,287.8 L399.8,292.5" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M488.2,273.4 L494,277.2 L487.8,280.4" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M576.2,297.8 L579.1,304.1 L572.2,303.5" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M427.6,279.1 L434.2,281.2 L429.1,285.9" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M548.2,284.6 L552.6,290 L545.7,291.2" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-id="route_exodus_midian" d="M315.6,306.1L358.5,345.2L379,361.7L389.2,369.8L395.8,375.1L401.1,379.4L405.2,382.6L413.1,388L425,395.5L440.7,405.1L460.4,416.8L480.9,429.2L502.5,442.4L525,456.4L548.4,471.1L570.5,485.7L591.1,500.4L610.4,515L628.3,529.6L642.3,541L652.4,549.3L658.6,554.3L660.9,556.3L664.3,559.1L668.9,563L674.6,567.7L681.5,573.5L688.4,578.1L695.4,581.7L702.5,584.3L709.6,585.8L716.6,588L723.6,591L730.5,594.8L737.3,599.3L744.5,604.7L752.1,610.9L760.1,617.9L768.5,625.8L773.5,628.1L774.9,625L773,616.5L767.5,602.4L762.5,588.6L757.8,575L753.5,561.7L749.7,548.6L746.2,536.7L743.2,525.9L740.1,514.2L735.4,495.1" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 3 1.5 3"/>
-<path d="M451.6,407.5 L455,413.6 L448,413.5" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M599.6,502.4 L602.3,508.8 L595.4,508" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M743.8,599.6 L746.3,606.1 L739.4,605.1" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M421.7,389.3 L424.9,395.4 L418,395.2" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M541.4,462.6 L544.7,468.8 L537.7,468.5" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M654.4,546.4 L656.9,552.9 L650,551.9" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M769.8,618 L770.9,611.1 L776.3,615.4" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-id="route_exodus_canaan" d="M659.1,330.9L681.6,345.3L694.4,354.2L704.9,362.3L715.7,371.4L726.8,381.3L736.6,391.6L745.1,402.3L752.3,413.4L758.1,424.9L760.5,436.9L759.5,449.2L753.1,465.3L735.4,495.1L768.5,486L786.7,478.9L801.2,471L815.5,461.1L829.7,449.2L841.7,436.1L851.4,421.6L859,405.8L864.3,388.7L868.9,371.5L872.7,354L875.7,336.4L878,318.6L879.9,300.9L881.5,283.5L882.8,266.3L883.8,249.3L883.1,234.6L880.9,222.3L877,212.3L871.6,204.7L865.9,199.2L859.9,195.9L852.1,194.8L837.5,196.8L840.1,150.4L833.9,153.3L830,154.1L826.2,153.6L820.7,151.6L809.9,146.4" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 3.5"/>
-<path d="M760.5,456.1 L755,460.4 L754,453.5" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M841.1,430.7 L847.4,427.6 L846.9,434.6" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M879.4,264.6 L883.2,258.8 L886.4,265" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M760.7,420.1 L758.5,426.7 L753.8,421.5" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M789.2,473.6 L796.1,473.8 L792.5,479.7" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M866.2,367.6 L870.8,362.5 L873,369.1" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M878.9,230.7 L881.2,224.2 L885.7,229.5" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="layer-region_labels">
-<text x="156.2" y="528.1" text-anchor="middle" font-size="14" data-id="aegyptus" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">EGYPT</text>
-<text x="210" y="268.7" text-anchor="middle" font-size="14" data-id="goshen" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">GOSHEN</text>
-<text x="745" y="113.4" text-anchor="middle" font-size="14" data-id="canaan" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">CANAAN</text>
-<text x="547.3" y="403.6" text-anchor="middle" font-size="14" data-id="sinai_wilderness" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5"><tspan x="547.3" y="396.4">WILDERNESS</tspan><tspan x="547.3" y="412.5">OF SINAI</tspan></text>
-<text x="907.5" y="400.3" text-anchor="middle" font-size="14" data-id="edom" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">EDOM</text>
-<text x="933.4" y="223" text-anchor="middle" font-size="14" data-id="moab" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">MOAB</text>
-<text x="933.6" y="97.1" text-anchor="middle" font-size="14" data-id="ammon" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">AMMON</text>
-<text x="927.7" y="675.7" text-anchor="middle" font-size="14" data-id="midian" fill="#544b3a" fill-opacity="0.78" font-weight="600" letter-spacing="3.5">MIDIAN</text>
+<text x="156.2" y="528.1" text-anchor="middle" font-size="14" data-id="aegyptus" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">EGYPT</text>
+<text x="210" y="268.7" text-anchor="middle" font-size="14" data-id="goshen" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">GOSHEN</text>
+<text x="745" y="113.4" text-anchor="middle" font-size="14" data-id="canaan" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">CANAAN</text>
+<text x="547.3" y="403.6" text-anchor="middle" font-size="14" data-id="sinai_wilderness" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke"><tspan x="547.3" y="396.4">WILDERNESS</tspan><tspan x="547.3" y="412.5">OF SINAI</tspan></text>
+<text x="907.5" y="400.3" text-anchor="middle" font-size="14" data-id="edom" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">EDOM</text>
+<text x="933.4" y="223" text-anchor="middle" font-size="14" data-id="moab" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">MOAB</text>
+<text x="933.6" y="97.1" text-anchor="middle" font-size="14" data-id="ammon" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">AMMON</text>
+<text x="927.7" y="675.7" text-anchor="middle" font-size="14" data-id="midian" fill="#544b3a" fill-opacity="0.8" font-weight="600" letter-spacing="3.5" stroke="#f7f2e7" stroke-width="2.4" stroke-opacity="0.72" stroke-linejoin="round" paint-order="stroke">MIDIAN</text>
 </g>
 <g id="layer-water_labels">
-<text x="801.6" y="220.2" text-anchor="middle" font-size="13" transform="rotate(-86 801.6 220.2)" data-id="dead_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Dead Sea</text>
-<text x="464.9" y="176.4" text-anchor="middle" font-size="13" data-id="mediterranean_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mediterranean Sea</text>
-<text x="799" y="78.4" text-anchor="middle" font-size="13" transform="rotate(-84 799 78.4)" data-id="jordan_river" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jordan River</text>
-<text x="847.7" y="76.1" text-anchor="start" font-size="10.4" data-id="river_jabbok" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jabbok R.</text>
-<text x="832.5" y="220.6" text-anchor="start" font-size="10.4" data-id="river_arnon" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Arnon R.</text>
-<text x="210.9" y="531.4" text-anchor="middle" font-size="13" transform="rotate(-84 210.9 531.4)" data-id="nile_river" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Nile River</text>
-<text x="702.2" y="806.1" text-anchor="middle" font-size="13" data-id="red_sea" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Red Sea</text>
-<text x="485.6" y="660" text-anchor="middle" font-size="10.4" transform="rotate(54 485.6 660)" data-id="gulf_of_suez" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Gulf of Suez</text>
-<text x="698.3" y="642.9" text-anchor="middle" font-size="10.4" transform="rotate(-70 698.3 642.9)" data-id="gulf_of_aqaba" font-style="italic" fill="#3f7ea3" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Gulf of Aqaba</text>
+<text x="801.6" y="220.2" text-anchor="middle" font-size="13" transform="rotate(-86 801.6 220.2)" data-id="dead_sea" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Dead Sea</text>
+<text x="464.9" y="176.4" text-anchor="middle" font-size="13" data-id="mediterranean_sea" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mediterranean Sea</text>
+<text x="799" y="78.4" text-anchor="middle" font-size="13" transform="rotate(-84 799 78.4)" data-id="jordan_river" font-style="italic" fill="#2d6d94" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jordan River</text>
+<text x="847.7" y="76.1" text-anchor="start" font-size="10.4" data-id="river_jabbok" font-style="italic" fill="#2d6d94" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Jabbok R.</text>
+<text x="832.5" y="220.6" text-anchor="start" font-size="10.4" data-id="river_arnon" font-style="italic" fill="#2d6d94" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Arnon R.</text>
+<text x="210.9" y="531.4" text-anchor="middle" font-size="13" transform="rotate(-84 210.9 531.4)" data-id="nile_river" font-style="italic" fill="#2d6d94" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Nile River</text>
+<text x="702.2" y="806.1" text-anchor="middle" font-size="13" data-id="red_sea" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Red Sea</text>
+<text x="485.6" y="660" text-anchor="middle" font-size="10.4" transform="rotate(54 485.6 660)" data-id="gulf_of_suez" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Gulf of Suez</text>
+<text x="698.3" y="642.9" text-anchor="middle" font-size="10.4" transform="rotate(-70 698.3 642.9)" data-id="gulf_of_aqaba" font-style="italic" fill="#2d6d94" stroke="#cde2ee" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Gulf of Aqaba</text>
 </g>
 <g id="layer-minor_places">
 <g data-id="beersheba"><circle cx="706.7" cy="237.1" r="2.8" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/></g>
@@ -157,31 +160,31 @@
 <text x="839.1" y="169.7" text-anchor="start" font-size="13.5" data-id="mount_nebo" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Mount Nebo</text>
 </g>
 <g id="layer-furniture">
-<text x="38" y="54" text-anchor="start" font-size="24" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="4" stroke-linejoin="round" paint-order="stroke">The Exodus and Wilderness Wanderings</text>
-<g id="north-arrow"><path d="M1038,58 L1048,100 L1038,92 L1028,100 Z" fill="#222222" stroke="#fffdf6" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/><text x="1038" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">N</text></g>
-<g id="scale-bar"><path d="M342,825 L342,830 L550.3,830 L550.3,825 M446.15,826 L446.15,830" fill="none" stroke="#222222" stroke-width="1.6" stroke-linejoin="miter"/><text x="342" y="844" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="446.15" y="844" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">75</text><text x="550.3" y="844" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">150 km</text><path d="M342,855 L342,860 L453.8,860 L453.8,855 M397.9,856 L397.9,860" fill="none" stroke="#222222" stroke-width="1.6" stroke-linejoin="miter"/><text x="342" y="874" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="397.9" y="874" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">25</text><text x="453.8" y="874" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">50 mi</text></g>
-<g id="legend"><rect x="36" y="634" width="286" height="232" rx="6" fill="#ffffff" fill-opacity="0.85" stroke="#b8ae98" stroke-width="1"/>
-<text x="50" y="657" text-anchor="start" font-size="14" font-weight="700" fill="#222222">Legend</text>
-<circle cx="62" cy="676" r="4.5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
-<text x="88" y="680" text-anchor="start" font-size="12" fill="#222222">Major city or town</text>
-<circle cx="62" cy="694" r="2.8" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
-<text x="88" y="698" text-anchor="start" font-size="12" fill="#222222">City or town</text>
-<path d="M62,708.8 L65.2,712 L62,715.2 L58.8,712 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
-<text x="88" y="716" text-anchor="start" font-size="12" fill="#222222">Fortress or site</text>
-<path d="M62,723 L69,734 L55,734 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/>
-<text x="88" y="734" text-anchor="start" font-size="12" fill="#222222">Mountain</text>
-<circle cx="62" cy="748" r="3.5" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/>
-<text x="88" y="752" text-anchor="start" font-size="12" fill="#222222">Uncertain or traditional location</text>
-<path d="M48,766 Q57,763 62,766 T76,766" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round"/>
-<text x="88" y="770" text-anchor="start" font-size="12" fill="#222222">River</text>
-<path d="M48,784 L76,784" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 3"/><path d="M60,781 L65,784 L60,787" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="788" text-anchor="start" font-size="12" fill="#222222">Traditional Route (Southern Sinai)</text>
-<path d="M48,802 L76,802" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 3"/><path d="M60,799 L65,802 L60,805" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="806" text-anchor="start" font-size="12" fill="#222222">Northern Route (Way of Shur)</text>
-<path d="M48,820 L76,820" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 3 1.5 3"/><path d="M60,817 L65,820 L60,823" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="824" text-anchor="start" font-size="12" fill="#222222">Arabian Route (Midian)</text>
-<path d="M48,838 L76,838" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 3.5"/><path d="M60,835 L65,838 L60,841" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="842" text-anchor="start" font-size="12" fill="#222222">Journey to Canaan (Num 20–21)</text>
+<text x="38" y="54" text-anchor="start" font-size="24" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke">The Exodus and Wilderness Wanderings</text>
+<g id="north-arrow"><path d="M1038,58 L1038,92 L1028,100 Z" fill="#222222" stroke="#222222" stroke-width="1" stroke-linejoin="round"/><path d="M1038,58 L1048,100 L1038,92 Z" fill="#ffffff" stroke="#222222" stroke-width="1" stroke-linejoin="round"/><text x="1038" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">N</text></g>
+<g id="scale-bar"><rect x="342" y="826" width="104.2" height="4" fill="#222222" stroke="#222222" stroke-width="0.9"/><rect x="446.2" y="826" width="104.2" height="4" fill="#ffffff" stroke="#222222" stroke-width="0.9"/><path d="M342,823 L342,830 M446.2,824 L446.2,830 M550.3,823 L550.3,830" fill="none" stroke="#222222" stroke-width="1.2"/><text x="342" y="845" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="446.15" y="845" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">75</text><text x="550.3" y="845" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">150</text><text x="566.3" y="845" text-anchor="start" direction="ltr" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">km</text><rect x="342" y="856" width="55.9" height="4" fill="#222222" stroke="#222222" stroke-width="0.9"/><rect x="397.9" y="856" width="55.9" height="4" fill="#ffffff" stroke="#222222" stroke-width="0.9"/><path d="M342,853 L342,860 M397.9,854 L397.9,860 M453.8,853 L453.8,860" fill="none" stroke="#222222" stroke-width="1.2"/><text x="342" y="875" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0</text><text x="397.9" y="875" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">25</text><text x="453.8" y="875" text-anchor="middle" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">50</text><text x="469.8" y="875" text-anchor="start" direction="ltr" font-size="11" fill="#222222" stroke="#fffdf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke">mi</text></g>
+<g id="legend"><rect x="36" y="626" width="286" height="240" rx="6" fill="#ffffff" fill-opacity="0.85" stroke="#b8ae98" stroke-width="1"/>
+<text x="50" y="650" text-anchor="start" font-size="14" font-weight="700" fill="#222222">Legend</text>
+<circle cx="66" cy="672" r="4.5" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="94" y="676" text-anchor="start" font-size="12" fill="#222222">Major city or town</text>
+<circle cx="66" cy="692" r="2.8" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="94" y="696" text-anchor="start" font-size="12" fill="#222222">City or town</text>
+<path d="M66,708.1 L69.9,712 L66,715.9 L62.1,712 Z" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.2"/>
+<text x="94" y="716" text-anchor="start" font-size="12" fill="#222222">Fortress or site</text>
+<path d="M66,726.5 L71.8,736 L60.2,736 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="94" y="736" text-anchor="start" font-size="12" fill="#222222">Mountain</text>
+<circle cx="60" cy="752" r="3.5" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/><text x="73" y="755.5" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">?</text>
+<text x="94" y="756" text-anchor="start" font-size="12" fill="#222222">Uncertain or traditional location</text>
+<path d="M49,772 Q60,769 66,772 T83,772" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round"/>
+<text x="94" y="776" text-anchor="start" font-size="12" fill="#222222">River</text>
+<path d="M49,792 L83,792" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 3"/><path d="M71,789 L76,792 L71,795" fill="none" stroke="#b8472a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="796" text-anchor="start" font-size="12" fill="#222222">Traditional Route (Southern Sinai)</text>
+<path d="M49,812 L83,812" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 3"/><path d="M71,809 L76,812 L71,815" fill="none" stroke="#2a6f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="816" text-anchor="start" font-size="12" fill="#222222">Northern Route (Way of Shur)</text>
+<path d="M49,832 L83,832" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 3 1.5 3"/><path d="M71,829 L76,832 L71,835" fill="none" stroke="#3d7a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="836" text-anchor="start" font-size="12" fill="#222222">Arabian Route (Midian)</text>
+<path d="M49,852 L83,852" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 3.5"/><path d="M71,849 L76,852 L71,855" fill="none" stroke="#7a5230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="856" text-anchor="start" font-size="12" fill="#222222">Journey to Canaan (Num 20–21)</text>
 </g>
 </g>
 </g>
