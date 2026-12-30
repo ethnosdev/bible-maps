@@ -469,6 +469,15 @@
     "legend_exile_babylon": "Exilio babilónico (586 a. C.)",
     "preprod_badge": "Preproducción",
     "preprod_notice": "Vista previa de preproducción: los mapas aún no tienen calidad de producción y requieren revisión visual, cartográfica y académica.",
-    "preprod_roadmap": "Ver hoja de ruta"
+    "preprod_roadmap": "Ver hoja de ruta",
+    "print_map": "Imprimir",
+    "exporting": "Exportando…",
+    "aria_controls": "Controles del mapa",
+    "aria_toggle_controls": "Mostrar u ocultar controles",
+    "aria_close_controls": "Cerrar controles",
+    "aria_zoom_in": "Acercar",
+    "aria_zoom_out": "Alejar",
+    "aria_zoom_reset": "Restablecer vista",
+    "aria_map_stage": "Mapa bíblico interactivo"
   }
 }

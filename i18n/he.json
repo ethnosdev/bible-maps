@@ -444,6 +444,15 @@
     "legend_exile_babylon": "גלות בבל (586 לפנה״ס)",
     "preprod_badge": "טרום-הפקה",
     "preprod_notice": "תצוגה מקדימה בטרום-הפקה — המפות עדיין אינן באיכות הפקה ודורשות ביקורת חזותית, קרטוגרפית ומחקרית.",
-    "preprod_roadmap": "מפת דרכים"
+    "preprod_roadmap": "מפת דרכים",
+    "print_map": "הדפסה",
+    "exporting": "מייצא…",
+    "aria_controls": "בקרי המפה",
+    "aria_toggle_controls": "הצג או הסתר בקרים",
+    "aria_close_controls": "סגור בקרים",
+    "aria_zoom_in": "הגדלה",
+    "aria_zoom_out": "הקטנה",
+    "aria_zoom_reset": "איפוס תצוגה",
+    "aria_map_stage": "מפת מקרא אינטראקטיבית"
   }
 }

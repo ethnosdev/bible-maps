@@ -30,6 +30,9 @@ interface Manifest {
 const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 const appEl = el<HTMLDivElement>("app");
+const sidebarEl = el<HTMLElement>("sidebar");
+const sidebarClose = el<HTMLButtonElement>("sidebar-close");
+const sidebarBackdrop = el<HTMLDivElement>("sidebar-backdrop");
 const mapSelect = el<HTMLSelectElement>("map-select");
 const themeSelect = el<HTMLSelectElement>("theme-select");
 const langSelect = el<HTMLSelectElement>("lang-select");
@@ -39,6 +42,7 @@ const uncertainToggle = el<HTMLInputElement>("uncertain-toggle");
 const strictToggle = el<HTMLInputElement>("strict-toggle");
 const downloadSvgBtn = el<HTMLButtonElement>("download-svg");
 const downloadPngBtn = el<HTMLButtonElement>("download-png");
+const printMapBtn = el<HTMLButtonElement>("print-map");
 const sidebarToggle = el<HTMLButtonElement>("sidebar-toggle");
 const zoomOutBtn = el<HTMLButtonElement>("zoom-out");
 const zoomInBtn = el<HTMLButtonElement>("zoom-in");
@@ -67,6 +71,17 @@ let scale = 1;
 let panX = 0;
 let panY = 0;
 let toastTimer: number | undefined;
+let requestSeq = 0;
+
+const mobileQuery = window.matchMedia("(max-width: 760px)");
+const isMobile = (): boolean => mobileQuery.matches;
+
+function setSidebarCollapsed(collapsed: boolean): void {
+  appEl.classList.toggle("sidebar-collapsed", collapsed);
+  sidebarEl.inert = collapsed;
+  sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+  sidebarBackdrop.hidden = collapsed || !isMobile();
+}
 
 async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(path);
@@ -116,6 +131,25 @@ function showToast(msg: string): void {
   }, 2400);
 }
 
+function showPlaceToast(name: string, id: string): void {
+  const nameEl = document.createElement("bdi");
+  nameEl.textContent = name;
+  const idEl = document.createElement("bdi");
+  idEl.dir = "ltr";
+  idEl.textContent = id;
+  toast.replaceChildren(
+    nameEl,
+    document.createTextNode(" ("),
+    idEl,
+    document.createTextNode(")"),
+  );
+  toast.hidden = false;
+  if (toastTimer) window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    toast.hidden = true;
+  }, 2400);
+}
+
 function applyTransform(): void {
   canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
   zoomLevel.textContent = `${Math.round(scale * 100)}%`;
@@ -144,8 +178,11 @@ function currentSvg(): string {
 
 function updateUiText(): void {
   const tr = cache.i18n.get(currentLang)!;
+  const en = cache.i18n.get("en");
   document.documentElement.lang = tr._meta.lang;
   document.documentElement.dir = tr._meta.dir;
+  const mapTitle = tr.maps[currentMapId]?.title ?? en?.maps[currentMapId]?.title ?? currentMapId;
+  document.title = `${mapTitle} — ${uiLabel("app_title")}`;
   document.querySelectorAll<HTMLElement>("[data-ui]").forEach((node) => {
     const key = node.dataset.ui!;
     node.textContent = uiLabel(key);
@@ -154,8 +191,15 @@ function updateUiText(): void {
     opt.textContent = uiLabel(`theme_${opt.value}`);
   }
   for (const opt of Array.from(mapSelect.options)) {
-    opt.textContent = tr.maps[opt.value]?.title ?? opt.value;
+    opt.textContent = tr.maps[opt.value]?.title ?? en?.maps[opt.value]?.title ?? opt.value;
   }
+  sidebarEl.setAttribute("aria-label", uiLabel("aria_controls"));
+  sidebarToggle.setAttribute("aria-label", uiLabel("aria_toggle_controls"));
+  sidebarClose.setAttribute("aria-label", uiLabel("aria_close_controls"));
+  zoomInBtn.setAttribute("aria-label", uiLabel("aria_zoom_in"));
+  zoomOutBtn.setAttribute("aria-label", uiLabel("aria_zoom_out"));
+  zoomResetBtn.setAttribute("aria-label", uiLabel("aria_zoom_reset"));
+  stage.setAttribute("aria-label", uiLabel("aria_map_stage"));
 }
 
 function rebuildLayerControls(bundle: Bundle): void {
@@ -211,6 +255,7 @@ function rebuildVariantControls(bundle: Bundle): void {
 }
 
 function render(): void {
+  appEl.classList.toggle("theme-dark", currentThemeId === "app-dark");
   updateUiText();
   const theme = cache.themes.get(currentThemeId)!;
   stage.style.background = theme.background;
@@ -228,6 +273,7 @@ function downloadBlob(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
+// Keep downloaded SVGs lightweight (no base64-embedded fonts) for clean vector editing.
 function exportSvg(): void {
   const svg = currentSvg();
   const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
@@ -235,6 +281,41 @@ function exportSvg(): void {
 }
 
 const fontCssCache = new Map<string, string>();
+
+function parseUnicodeRanges(rangeText: string): [number, number][] {
+  const intervals: [number, number][] = [];
+  for (const part of rangeText.split(",")) {
+    const token = part.trim().replace(/^U\+/i, "");
+    if (!token) continue;
+    if (token.includes("?")) {
+      const start = Number.parseInt(token.replace(/\?/g, "0"), 16);
+      const end = Number.parseInt(token.replace(/\?/g, "F"), 16);
+      if (Number.isFinite(start) && Number.isFinite(end)) intervals.push([start, end]);
+    } else if (token.includes("-")) {
+      const [a, b] = token.split("-");
+      const start = Number.parseInt(a!, 16);
+      const end = Number.parseInt(b!, 16);
+      if (Number.isFinite(start) && Number.isFinite(end)) intervals.push([start, end]);
+    } else {
+      const cp = Number.parseInt(token, 16);
+      if (Number.isFinite(cp)) intervals.push([cp, cp]);
+    }
+  }
+  return intervals;
+}
+
+function isUnicodeRangeWanted(rangeText: string, lang: string): boolean {
+  if (!rangeText.trim()) return true;
+  const intervals = parseUnicodeRanges(rangeText);
+  if (intervals.length === 0) return true;
+  const has = (cp: number) => intervals.some(([s, e]) => cp >= s && cp <= e);
+  // Keep only the Latin, Hebrew, and Arabic subsets needed for the active language
+  // (drops Cyrillic, Greek, Vietnamese, Devanagari, math, extra, and unused scripts).
+  if (has(0x00e9)) return true; // Latin basic + Latin-1 + en/em dashes + ellipsis
+  if (lang === "he" && has(0x05d0)) return true; // Hebrew
+  if (lang === "ar" && has(0x0627)) return true; // Arabic
+  return false;
+}
 
 async function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -269,6 +350,8 @@ async function buildEmbeddedFontCss(theme: Theme, lang: string): Promise<string>
       if (!(rule instanceof CSSFontFaceRule)) continue;
       const fam = rule.style.getPropertyValue("font-family").replace(/['"]/g, "").trim();
       if (!wanted.has(fam)) continue;
+      const unicodeRange = rule.style.getPropertyValue("unicode-range");
+      if (!isUnicodeRangeWanted(unicodeRange, lang)) continue;
       let text = rule.cssText;
       const matches = [...text.matchAll(urlRe)];
       for (const m of matches) {
@@ -281,7 +364,7 @@ async function buildEmbeddedFontCss(theme: Theme, lang: string): Promise<string>
           urlDataCache.set(absUrl, await blobToDataUrl(await res.blob()));
         }
         const dataUrl = urlDataCache.get(absUrl);
-        if (dataUrl) text = text.replace(rawUrl, dataUrl);
+        if (dataUrl) text = text.split(rawUrl).join(dataUrl);
       }
       rules.push(text);
     }
@@ -292,22 +375,25 @@ async function buildEmbeddedFontCss(theme: Theme, lang: string): Promise<string>
 }
 
 async function exportPng(): Promise<void> {
+  downloadPngBtn.disabled = true;
+  downloadPngBtn.textContent = uiLabel("exporting");
   const bundle = cache.bundles.get(currentMapId)!;
   const theme = cache.themes.get(currentThemeId)!;
   const rawSvg = currentSvg();
-  const fontCss = await buildEmbeddedFontCss(theme, currentLang);
-  const svg = fontCss
-    ? rawSvg.replace(/(<svg[^>]*>)/, `$1<style>${fontCss}</style>`)
-    : rawSvg;
-  const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(svgBlob);
+  let url: string | undefined;
   try {
+    const fontCss = await buildEmbeddedFontCss(theme, currentLang);
+    const svg = fontCss
+      ? rawSvg.replace(/(<svg[^>]*>)/, (m) => `${m}<style><![CDATA[${fontCss}]]></style>`)
+      : rawSvg;
+    const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    url = URL.createObjectURL(svgBlob);
     const img = new Image();
     img.decoding = "sync";
     await new Promise<void>((resolve, reject) => {
       img.onload = () => resolve();
       img.onerror = () => reject(new Error("Could not rasterize SVG"));
-      img.src = url;
+      img.src = url!;
     });
     const factor = 2;
     const offscreen = document.createElement("canvas");
@@ -321,13 +407,17 @@ async function exportPng(): Promise<void> {
     if (!pngBlob) throw new Error("Canvas export failed");
     downloadBlob(pngBlob, `${currentMapId}.${currentThemeId}.${currentLang}.png`);
   } finally {
-    URL.revokeObjectURL(url);
+    if (url) URL.revokeObjectURL(url);
+    downloadPngBtn.disabled = false;
+    downloadPngBtn.textContent = uiLabel("download_png");
   }
 }
 
 async function selectMap(id: string): Promise<void> {
-  currentMapId = id;
+  const seq = ++requestSeq;
   const bundle = await getBundle(id);
+  if (seq !== requestSeq) return;
+  currentMapId = id;
   visibleLayers = new Set(bundle.layers.filter((l) => l.defaultVisible).map((l) => l.id));
   variants = Object.fromEntries(Object.entries(bundle.variants).map(([k, v]) => [k, v.default]));
   rebuildLayerControls(bundle);
@@ -337,16 +427,30 @@ async function selectMap(id: string): Promise<void> {
 }
 
 function wireInteractions(): void {
-  mapSelect.addEventListener("change", () => void selectMap(mapSelect.value));
-  themeSelect.addEventListener("change", async () => {
-    currentThemeId = themeSelect.value;
-    await getTheme(currentThemeId);
-    render();
+  mapSelect.addEventListener("change", () => {
+    void selectMap(mapSelect.value).catch((err) => showToast(String(err)));
   });
-  langSelect.addEventListener("change", async () => {
-    currentLang = langSelect.value;
-    await getI18n(currentLang);
-    render();
+  themeSelect.addEventListener("change", () => {
+    const nextTheme = themeSelect.value;
+    const seq = ++requestSeq;
+    void getTheme(nextTheme)
+      .then(() => {
+        if (seq !== requestSeq) return;
+        currentThemeId = nextTheme;
+        render();
+      })
+      .catch((err) => showToast(String(err)));
+  });
+  langSelect.addEventListener("change", () => {
+    const nextLang = langSelect.value;
+    const seq = ++requestSeq;
+    void getI18n(nextLang)
+      .then(() => {
+        if (seq !== requestSeq) return;
+        currentLang = nextLang;
+        render();
+      })
+      .catch((err) => showToast(String(err)));
   });
   uncertainToggle.addEventListener("change", () => {
     showUncertain = uncertainToggle.checked;
@@ -360,17 +464,77 @@ function wireInteractions(): void {
   downloadPngBtn.addEventListener("click", () => {
     void exportPng().catch((err) => showToast(String(err)));
   });
+  printMapBtn.addEventListener("click", () => window.print());
   sidebarToggle.addEventListener("click", () => {
-    appEl.classList.toggle("sidebar-collapsed");
+    setSidebarCollapsed(!appEl.classList.contains("sidebar-collapsed"));
+  });
+  sidebarClose.addEventListener("click", () => {
+    setSidebarCollapsed(true);
+    sidebarToggle.focus();
+  });
+  sidebarBackdrop.addEventListener("click", () => {
+    setSidebarCollapsed(true);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isMobile() && !appEl.classList.contains("sidebar-collapsed")) {
+      setSidebarCollapsed(true);
+      sidebarToggle.focus();
+    }
+  });
+  mobileQuery.addEventListener("change", () => {
+    setSidebarCollapsed(appEl.classList.contains("sidebar-collapsed"));
   });
 
   const zoomBy = (factor: number) => {
-    scale = Math.min(10, Math.max(0.5, scale * factor));
+    const nextScale = Math.min(10, Math.max(0.5, scale * factor));
+    const ratio = nextScale / scale;
+    panX *= ratio;
+    panY *= ratio;
+    scale = nextScale;
     applyTransform();
   };
   zoomInBtn.addEventListener("click", () => zoomBy(1.25));
   zoomOutBtn.addEventListener("click", () => zoomBy(1 / 1.25));
   zoomResetBtn.addEventListener("click", resetView);
+
+  stage.addEventListener("keydown", (e) => {
+    const step = 48;
+    switch (e.key) {
+      case "ArrowLeft":
+        e.preventDefault();
+        panX += step;
+        applyTransform();
+        break;
+      case "ArrowRight":
+        e.preventDefault();
+        panX -= step;
+        applyTransform();
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        panY += step;
+        applyTransform();
+        break;
+      case "ArrowDown":
+        e.preventDefault();
+        panY -= step;
+        applyTransform();
+        break;
+      case "+":
+      case "=":
+        e.preventDefault();
+        zoomBy(1.25);
+        break;
+      case "-":
+        e.preventDefault();
+        zoomBy(1 / 1.25);
+        break;
+      case "0":
+        e.preventDefault();
+        resetView();
+        break;
+    }
+  });
 
   stage.addEventListener(
     "wheel",
@@ -476,6 +640,9 @@ function wireInteractions(): void {
   });
 
   const endPointer = (e: PointerEvent, allowClick: boolean) => {
+    if (stage.hasPointerCapture(e.pointerId)) {
+      stage.releasePointerCapture(e.pointerId);
+    }
     pointers.delete(e.pointerId);
     if (pointers.size < 2) {
       prevPinchDist = 0;
@@ -500,18 +667,21 @@ function wireInteractions(): void {
     stage.classList.remove("dragging");
     if (!wasClick) return;
 
-    const target = (e.target as Element | null)?.closest("[data-id]") as HTMLElement | null;
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const target = hit?.closest("[data-id]") as Element | null;
     const id = target?.getAttribute("data-id");
     if (!id) return;
     const layer = target?.closest("g[id^='layer-']")?.id;
-    const bundle = cache.bundles.get(currentMapId)!;
+    const bundle = cache.bundles.get(currentMapId);
+    if (!bundle) return;
     const layerId = layer?.replace(/^layer-/, "");
     const bundleLayer = bundle.layers.find((l) => l.id === layerId);
     if (!bundleLayer || bundleLayer.kind !== "point") return;
-    const tr = cache.i18n.get(currentLang)!;
-    const entry = tr.places[id];
+    const tr = cache.i18n.get(currentLang);
+    const en = cache.i18n.get("en");
+    const entry = tr?.places[id] ?? en?.places[id];
     const name = typeof entry === "string" ? entry : (entry?.eras?.[bundle.era] ?? entry?.default ?? id);
-    showToast(`${name} (${id})`);
+    showPlaceToast(name, id);
   };
 
   stage.addEventListener("pointerup", (e) => endPointer(e, true));
@@ -541,6 +711,7 @@ async function init(): Promise<void> {
   }
 
   await Promise.all([getI18n("en"), getTheme(currentThemeId)]);
+  setSidebarCollapsed(isMobile());
   if (manifest.maps[0]) {
     mapSelect.value = manifest.maps[0];
     themeSelect.value = currentThemeId;

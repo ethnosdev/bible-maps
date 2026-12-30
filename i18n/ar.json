@@ -475,6 +475,15 @@
     "legend_exile_babylon": "السبي البابلي (٥٨٦ ق.م)",
     "preprod_badge": "ما قبل الإنتاج",
     "preprod_notice": "معاينة ما قبل الإنتاج — الخرائط ليست بجودة الإنتاج بعد وتحتاج إلى مراجعة بصرية وكرتوغرافية وعلمية.",
-    "preprod_roadmap": "خارطة الطريق"
+    "preprod_roadmap": "خارطة الطريق",
+    "print_map": "طباعة",
+    "exporting": "جارٍ التصدير…",
+    "aria_controls": "عناصر تحكم الخريطة",
+    "aria_toggle_controls": "إظهار أو إخفاء عناصر التحكم",
+    "aria_close_controls": "إغلاق عناصر التحكم",
+    "aria_zoom_in": "تكبير",
+    "aria_zoom_out": "تصغير",
+    "aria_zoom_reset": "إعادة ضبط العرض",
+    "aria_map_stage": "خريطة كتابية تفاعلية"
   }
 }

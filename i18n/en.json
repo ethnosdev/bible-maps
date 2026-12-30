@@ -469,6 +469,15 @@
     "legend_exile_babylon": "Babylonian Exile (586 BC)",
     "preprod_badge": "Pre-production",
     "preprod_notice": "Pre-production preview — maps are not yet production quality and still need visual, cartographic, and scholarly review.",
-    "preprod_roadmap": "View roadmap"
+    "preprod_roadmap": "View roadmap",
+    "print_map": "Print",
+    "exporting": "Exporting…",
+    "aria_controls": "Map controls",
+    "aria_toggle_controls": "Toggle controls",
+    "aria_close_controls": "Close controls",
+    "aria_zoom_in": "Zoom in",
+    "aria_zoom_out": "Zoom out",
+    "aria_zoom_reset": "Reset view",
+    "aria_map_stage": "Interactive Bible map"
   }
 }

@@ -10,11 +10,14 @@
     <div id="app" class="app">
       <aside id="sidebar" class="sidebar" aria-label="Map controls">
         <header class="sidebar-header">
-          <h1>
-            <span data-ui="app_title">Bible Maps</span>
-            <span class="badge">CC0</span>
-            <span class="badge badge-preprod" data-ui="preprod_badge">Pre-production</span>
-          </h1>
+          <div class="sidebar-title-row">
+            <h1>
+              <span data-ui="app_title">Bible Maps</span>
+              <span class="badge">CC0</span>
+              <span class="badge badge-preprod" data-ui="preprod_badge">Pre-production</span>
+            </h1>
+            <button id="sidebar-close" type="button" class="icon-close-btn" aria-label="Close controls">✕</button>
+          </div>
           <p class="subtitle" data-ui="app_subtitle">Public domain vector cartography</p>
         </header>
 
@@ -54,6 +57,9 @@
           <button id="download-png" type="button" class="btn" data-ui="download_png">
             Download PNG
           </button>
+          <button id="print-map" type="button" class="btn" data-ui="print_map">
+            Print
+          </button>
         </section>
 
         <footer class="sidebar-footer">
@@ -66,6 +72,7 @@
           </a>
         </footer>
       </aside>
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
       <main class="viewer">
         <div class="preprod-banner" role="status">
@@ -86,7 +93,7 @@
 
         <div class="stage-wrap">
           <div class="toolbar">
-            <button id="sidebar-toggle" type="button" class="tool-btn" aria-label="Toggle controls">
+            <button id="sidebar-toggle" type="button" class="tool-btn" aria-label="Toggle controls" aria-expanded="true" aria-controls="sidebar">
               ☰
             </button>
             <div class="zoom-controls">
@@ -97,11 +104,11 @@
             </div>
           </div>
 
-          <div id="map-stage" class="map-stage" role="img" aria-label="Interactive Bible map">
+          <div id="map-stage" class="map-stage" role="region" tabindex="0" aria-label="Interactive Bible map">
             <div id="map-canvas" class="map-canvas"></div>
           </div>
 
-          <div id="toast" class="toast" hidden></div>
+          <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
         </div>
       </main>
     </div>
