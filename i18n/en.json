@@ -307,7 +307,7 @@
     "zoan": "Zoan",
     "euphrates_river": "Euphrates River",
     "tigris_river": "Tigris River",
-    "persian_gulf": "Persian Gulf",
+    "persian_gulf": { "default": "Persian Gulf", "eras": { "ancient-near-east": "Lower Sea" } },
     "lake_van": "Lake Van",
     "lake_urmia": "Lake Urmia",
     "ecbatana": "Ecbatana",

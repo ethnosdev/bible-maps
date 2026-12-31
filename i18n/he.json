@@ -281,7 +281,7 @@
     "zoan": "צוען",
     "euphrates_river": "נהר פרת",
     "tigris_river": "נהר חידקל",
-    "persian_gulf": "המפרץ הפרסי",
+    "persian_gulf": { "default": "המפרץ הפרסי", "eras": { "ancient-near-east": "הים התחתון" } },
     "lake_van": "ימת ואן",
     "lake_urmia": "ימת אורמיה",
     "ecbatana": "אחמתא",

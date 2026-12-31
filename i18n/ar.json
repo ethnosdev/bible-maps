@@ -314,7 +314,7 @@
     "zoan": "صوعن",
     "euphrates_river": "نهر الفرات",
     "tigris_river": "نهر دجلة",
-    "persian_gulf": "الخليج الفارسي",
+    "persian_gulf": { "default": "الخليج الفارسي", "eras": { "ancient-near-east": "البحر السفلي" } },
     "lake_van": "بحيرة وان",
     "lake_urmia": "بحيرة أرومية",
     "ecbatana": "أحمثا (إكباتانا)",

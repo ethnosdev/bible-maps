@@ -688,6 +688,9 @@ test("Phase 2.5: ancient-near-east renders 7 borderless cultural regions, contin
   assert.ok(colorEn.includes(">Salem (Jerusalem)</text>"), "jerusalem must resolve as Salem (Jerusalem)");
   assert.ok(colorEn.includes(">Salt Sea</text>"), "dead_sea must resolve as Salt Sea");
   assert.ok(colorEn.includes(">Great Sea</text>"), "mediterranean_sea must resolve as Great Sea");
+  assert.ok(colorEn.includes(">Lower Sea</text>") || colorEn.includes(">Lower</tspan>"), "persian_gulf must resolve as Lower Sea on ancient-near-east");
+  assert.ok(!colorEn.includes("Lake Van") && !colorEn.includes("Lake Urmia"), "modern lake names must be excluded on ancient-near-east");
+  assert.ok(!colorEn.includes("Syrian Desert") && !colorEn.includes("SYRIAN DESERT") && !colorEn.includes("CYPRUS"), "Syrian Desert and Cyprus must be excluded on ancient-near-east");
   assert.ok(colorEn.includes(">Mount Ararat (?)</text>"));
   assert.ok(colorEn.includes(">Sodom (?)</text>"));
   assert.ok(colorEn.includes(">Hattusa</text>") && colorEn.includes(">Ur</text>") && colorEn.includes(">Haran</text>"));
@@ -698,12 +701,16 @@ test("Phase 2.5: ancient-near-east renders 7 borderless cultural regions, contin
   assert.ok(colorAr.includes("سالم (أورشليم)"), "Arabic ANE must resolve jerusalem as سالم (أورشليم)");
   assert.ok(colorAr.includes("حبرون"), "Arabic ANE must use biblical حبرون");
   assert.ok(colorAr.includes("بحر الملح") && colorAr.includes("البحر الكبير"));
+  assert.ok(colorAr.includes("البحر السفلي") || (colorAr.includes("البحر") && colorAr.includes("السفلي")), "Arabic ANE must resolve persian_gulf as البحر السفلي");
   assert.ok(colorAr.includes("سدوم (؟)") && colorAr.includes("جبل أراراط (؟)"));
 
-  // Confirm earlier maps did NOT regress
+  // Confirm earlier maps did NOT regress and ot-empires keeps Persian Gulf
   assert.ok(renderSvg(ntBundle, en, printColor).includes(">Jerusalem</text>"));
   assert.ok(renderSvg(tribesBundle, en, printColor).includes(">Jebus</tspan>"));
   assert.ok(renderSvg(monarchyBundle, en, printColor).includes(">Jerusalem</text>"));
+  const otBundle = Bundle.parse(loadJson("dist/bundles/ot-empires.bundle.json"));
+  const otEn = renderSvg(otBundle, en, printColor);
+  assert.ok(otEn.includes("Persian Gulf") || (otEn.includes("Persian") && otEn.includes("Gulf")), "ot-empires must still render Persian Gulf");
 
   // Because noInnerBorders=true, both print-color and print-bw render an identical 7-row legend (height 178)
   const bwEn = renderSvg(bundle, en, printBw);

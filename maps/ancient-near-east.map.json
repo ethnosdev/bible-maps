@@ -41,14 +41,14 @@
     "requireFullRegionCoverage": false,
     "checkRegionOverlaps": true,
     "checkRegionLabelContainment": true,
-    "regionLabelAllowOffshoreIds": ["cyprus", "canaan"],
+    "regionLabelAllowOffshoreIds": ["canaan"],
     "checkOffshoreRiverEnds": true,
     "clipRiversToLand": true
   },
   "legendItems": [
     { "key": "legend_city", "symbol": "city" },
     { "key": "legend_town", "symbol": "town" },
-    { "key": "legend_site", "symbol": "site" },
+    { "key": "legend_site_landmark", "symbol": "site" },
     { "key": "legend_mountain", "symbol": "mountain" },
     { "key": "legend_uncertain", "symbol": "uncertain" },
     { "key": "legend_river", "symbol": "river" },
@@ -65,6 +65,7 @@
       "source": "eras/ancient-near-east/regions.geojson",
       "clipToLand": true,
       "noInnerBorders": true,
+      "smooth": true,
       "defaultVisible": true
     },
     {
@@ -123,14 +124,14 @@
       "id": "region_labels",
       "type": "label",
       "source": "places.geojson",
-      "filter": { "categories": ["region_label"] },
+      "filter": { "categories": ["region_label"], "excludeIds": ["syrian_desert", "cyprus"] },
       "defaultVisible": true
     },
     {
       "id": "water_labels",
       "type": "label",
       "source": "places.geojson",
-      "filter": { "categories": ["water_label"] },
+      "filter": { "categories": ["water_label"], "excludeIds": ["lake_van", "lake_urmia"] },
       "defaultVisible": true
     },
     {
@@ -157,17 +158,13 @@
     "euphrates_river": { "anchor": "center", "dx": -24, "dy": 18, "rotation": 36 },
     "tigris_river": { "anchor": "center", "dx": 14, "dy": -12, "rotation": 54 },
     "dead_sea": { "anchor": "left", "dx": 16, "dy": 8 },
-    "lake_van": { "anchor": "center", "dx": 0, "dy": -32 },
-    "lake_urmia": { "anchor": "left", "dx": 26, "dy": 4 },
     "aegyptus": { "anchor": "center", "dx": 15, "dy": 82 },
     "canaan": { "anchor": "center", "dx": -90, "dy": -22, "rotation": -66 },
-    "cyprus": { "anchor": "center", "dx": 6, "dy": 38 },
     "hatti": { "anchor": "center", "dx": -24, "dy": 48 },
-    "paddan_aram": { "anchor": "center", "dx": 84, "dy": -38 },
+    "paddan_aram": { "anchor": "center", "dx": 78, "dy": -48 },
     "assyria": { "anchor": "center", "dx": 48, "dy": -12 },
-    "babylonia": { "anchor": "center", "dx": 24, "dy": -76 },
-    "elam": { "anchor": "center", "dx": 28, "dy": -46 },
-    "syrian_desert": { "anchor": "center", "dx": 22, "dy": 34, "twoLine": true },
+    "babylonia": { "anchor": "center", "dx": 18, "dy": -88 },
+    "elam": { "anchor": "center", "dx": 68, "dy": 52 },
     "memphis": { "anchor": "right", "dx": -9, "dy": 6 },
     "on_heliopolis": { "anchor": "left", "dx": 8, "dy": 6 },
     "zoan": { "anchor": "left", "dx": 6, "dy": -10 },
@@ -176,7 +173,7 @@
     "gaza": { "anchor": "right", "dx": -10, "dy": 8 },
     "hebron": { "anchor": "right", "dx": -8, "dy": -10, "leader": true },
     "sodom": { "anchor": "left", "dx": 8, "dy": 10 },
-    "jerusalem": { "anchor": "left", "dx": 9, "dy": -4 },
+    "jerusalem": { "anchor": "left", "dx": 9, "dy": 4 },
     "bethel": { "anchor": "right", "dx": -9, "dy": -5 },
     "shechem": { "anchor": "right", "dx": -9, "dy": -6 },
     "dan": { "anchor": "right", "dx": -9, "dy": 2 },
@@ -206,10 +203,12 @@
   },
   "labelOverridesByLang": {
     "he": {
-      "ur": { "anchor": "left", "dx": 9, "dy": 2, "twoLine": true }
+      "ur": { "anchor": "left", "dx": 12, "dy": -2, "twoLine": true }
     },
     "ar": {
-      "ur": { "anchor": "left", "dx": 9, "dy": 2, "twoLine": true }
+      "ur": { "anchor": "left", "dx": 12, "dy": -2, "twoLine": true },
+      "nineveh": { "anchor": "center", "dx": 0, "dy": -16 },
+      "gaza": { "anchor": "right", "dx": -10, "dy": 0 }
     }
   },
   "furniture": {
