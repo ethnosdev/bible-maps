@@ -162,9 +162,47 @@ interface Box {
   y0: number;
   x1: number;
   y1: number;
+  poly?: readonly (readonly [number, number])[];
 }
-const overlaps = (a: Box, b: Box, pad = 1): boolean =>
-  a.x0 < b.x1 + pad && a.x1 > b.x0 - pad && a.y0 < b.y1 + pad && a.y1 > b.y0 - pad;
+const boxCorners = (b: Box): readonly (readonly [number, number])[] =>
+  b.poly ?? [
+    [b.x0, b.y0],
+    [b.x1, b.y0],
+    [b.x1, b.y1],
+    [b.x0, b.y1],
+  ];
+const overlaps = (a: Box, b: Box, pad = 1): boolean => {
+  if (!(a.x0 < b.x1 + pad && a.x1 > b.x0 - pad && a.y0 < b.y1 + pad && a.y1 > b.y0 - pad)) return false;
+  if (!a.poly && !b.poly) return true;
+  const pa = boxCorners(a);
+  const pb = boxCorners(b);
+  for (const poly of [pa, pb]) {
+    for (let i = 0; i < poly.length; i++) {
+      const p1 = poly[i]!;
+      const p2 = poly[(i + 1) % poly.length]!;
+      const ex = p2[0] - p1[0];
+      const ey = p2[1] - p1[1];
+      const len = Math.hypot(ex, ey);
+      if (len < 1e-9) continue;
+      const nx = -ey / len;
+      const ny = ex / len;
+      let aMin = Infinity, aMax = -Infinity;
+      for (const p of pa) {
+        const d = p[0] * nx + p[1] * ny;
+        if (d < aMin) aMin = d;
+        if (d > aMax) aMax = d;
+      }
+      let bMin = Infinity, bMax = -Infinity;
+      for (const p of pb) {
+        const d = p[0] * nx + p[1] * ny;
+        if (d < bMin) bMin = d;
+        if (d > bMax) bMax = d;
+      }
+      if (aMax <= bMin - pad || bMax <= aMin - pad) return false;
+    }
+  }
+  return true;
+};
 
 const ASCENT = 0.78;
 const DESCENT = 0.24;
@@ -220,6 +258,7 @@ function boxFor(
     x1: Math.max(...corners.map((c) => c[0])),
     y0: Math.min(...corners.map((c) => c[1])),
     y1: Math.max(...corners.map((c) => c[1])),
+    poly: corners,
   };
 }
 

@@ -594,6 +594,8 @@ test("Phase 2.4: monarchy renders 8 kingdoms, toggleable United Monarchy overlay
   assert.ok(colorEn.includes("Sea of") && colorEn.includes("Chinnereth"));
   assert.ok(colorEn.includes(">Salt</tspan>") && colorEn.includes(">Sea</tspan>"));
   assert.ok(colorEn.includes(">Great Sea</text>"));
+  assert.ok(!colorEn.includes("Lake Hula"), "monarchy must omit post-biblical Lake Hula label");
+  assert.ok(!colorEn.includes("Yarmuk"), "monarchy must omit post-OT Yarmuk R. label");
   assert.ok(colorEn.includes(">Royal capital</text>"));
   assert.ok(colorEn.includes(">United Monarchy (David &amp; Solomon)</text>"));
   assert.ok(!colorEn.includes(">Kingdom boundary</text>"), "print-color must omit Kingdom boundary legend row");

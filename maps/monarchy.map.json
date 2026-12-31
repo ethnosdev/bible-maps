@@ -108,7 +108,7 @@
       "id": "water_labels",
       "type": "label",
       "source": "places.geojson",
-      "filter": { "categories": ["water_label"] },
+      "filter": { "categories": ["water_label"], "excludeIds": ["lake_hula", "river_yarmuk"] },
       "defaultVisible": true
     },
     {
@@ -147,21 +147,19 @@
   "defaultVariants": {},
   "labelOverrides": {
     "mediterranean_sea": { "anchor": "center", "dx": -30, "dy": -40 },
-    "sea_of_galilee": { "anchor": "center", "dx": 22, "dy": -16, "twoLine": true },
-    "dead_sea": { "anchor": "center", "dx": 4, "dy": 44, "twoLine": true },
+    "sea_of_galilee": { "anchor": "center", "dx": 19.6, "dy": 13, "twoLine": true },
+    "dead_sea": { "anchor": "center", "dx": 1.5, "dy": -6, "twoLine": true },
     "jordan_river": { "anchor": "center", "dx": -14, "dy": -12, "rotation": -86 },
-    "river_yarmuk": { "anchor": "center", "dx": 44, "dy": -17, "rotation": -3 },
-    "river_jabbok": { "anchor": "center", "dx": 30, "dy": -16, "rotation": -8 },
+    "river_jabbok": { "anchor": "center", "dx": 8.8, "dy": -12.4, "rotation": 5 },
     "river_arnon": { "anchor": "center", "dx": 2, "dy": 20 },
-    "lake_hula": { "anchor": "left", "dx": 10, "dy": 4 },
-    "phoenicia": { "anchor": "center", "dx": 46, "dy": 44, "rotation": -66 },
-    "aram": { "anchor": "center", "dx": 20, "dy": 64 },
+    "phoenicia": { "anchor": "center", "dx": 45.6, "dy": 6.2, "rotation": -66 },
+    "aram": { "anchor": "center", "dx": -15, "dy": 64 },
     "israel": { "anchor": "center", "dx": -72, "dy": 112 },
     "judah": { "anchor": "center", "dx": 4, "dy": 14 },
-    "philistia": { "anchor": "center", "dx": 26, "dy": 0, "rotation": -62 },
-    "ammon": { "anchor": "center", "dx": -56, "dy": 8 },
+    "philistia": { "anchor": "center", "dx": 8, "dy": 15, "rotation": -50 },
+    "ammon": { "anchor": "center", "dx": -68, "dy": 8 },
     "moab": { "anchor": "center", "dx": -24, "dy": -12 },
-    "edom": { "anchor": "center", "dx": -165, "dy": -66 },
+    "edom": { "anchor": "center", "dx": -200, "dy": -76 },
     "damascus": { "anchor": "right", "dx": -11, "dy": 4 },
     "tyre": { "anchor": "right", "dx": -11, "dy": 4 },
     "sebaste": { "anchor": "right", "dx": -11, "dy": 4 },
@@ -186,7 +184,7 @@
     "shunem": { "anchor": "left", "dx": 7, "dy": 2 },
     "jezreel": { "anchor": "right", "dx": -8, "dy": 8 },
     "mount_gilboa": { "anchor": "right", "dx": -8, "dy": 10, "twoLine": true },
-    "scythopolis": { "anchor": "center", "dx": -12, "dy": -14 },
+    "scythopolis": { "anchor": "center", "dx": -10, "dy": -14 },
     "dothan": { "anchor": "right", "dx": -8, "dy": 4 },
     "tirzah": { "anchor": "left", "dx": 8, "dy": 4 },
     "shechem": { "anchor": "right", "dx": -8, "dy": 2 },
@@ -202,8 +200,8 @@
     "jericho": { "anchor": "right", "dx": -8, "dy": 10 },
     "gilgal": { "anchor": "right", "dx": 3, "dy": -20 },
     "gezer": { "anchor": "center", "dx": 0, "dy": -13 },
-    "ekron": { "anchor": "right", "dx": -8, "dy": 4 },
-    "gath": { "anchor": "left", "dx": 8, "dy": 7 },
+    "ekron": { "anchor": "right", "dx": -8, "dy": 0 },
+    "gath": { "anchor": "right", "dx": -4, "dy": -7 },
     "bethlehem": { "anchor": "left", "dx": 8, "dy": 5 },
     "tekoa": { "anchor": "left", "dx": 8, "dy": 4 },
     "lachish": { "anchor": "left", "dx": 8, "dy": 4 },
@@ -218,6 +216,14 @@
     "dibon": { "anchor": "right", "dx": -8, "dy": 2 },
     "aroer": { "anchor": "left", "dx": 8, "dy": -6 },
     "punon": { "anchor": "right", "dx": -8, "dy": 4 }
+  },
+  "labelOverridesByLang": {
+    "he": {
+      "scythopolis": { "anchor": "right", "dx": 16, "dy": -11 }
+    },
+    "ar": {
+      "scythopolis": { "anchor": "right", "dx": 16, "dy": -11 }
+    }
   },
   "furniture": {
     "title": { "x": 38, "y": 54 },
