@@ -136,6 +136,16 @@ Because the project is in **pre-production**, bug reports are especially valuabl
 - **Screenshot or exported SVG/PNG** highlighting the issue
 - **Category:** label overlap/clipping, coastline/river/border inaccuracy, historical/scholarly question, translation/RTL shaping, or web/Flutter rendering bug
 
+### Local Visual Audit Tool
+
+For detailed visual QA across one or multiple maps, you can run the local read-only visual audit studio:
+
+```sh
+npm run audit
+```
+
+Open `http://localhost:5174/` to drag/rotate labels, toggle `anchor`/`twoLine`/`leader`, draw numbered red circles or freehand marks with notes/questions, check `en`/`es`/`he`/`ar` collisions, and save a combined report (`report.md`, annotated PNGs, and reloadable `session.json`) to `docs/visual-audit/reports/<folder>/` without modifying original map files. See [`audit-tool/README.md`](audit-tool/README.md) for full controls and workflow details.
+
 ---
 
 ## 5. Pull Request Checklist

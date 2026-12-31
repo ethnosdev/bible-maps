@@ -69,7 +69,9 @@ npm run build            # compile bundles, render SVGs and sync consumer assets
 npm run export:print     # export 300-DPI PNG and vector PDF via Playwright/Chromium
 npm run package:release  # build pre-production zip archives in dist/release/
 npm run dev              # start the interactive static web demo
+npm run audit            # start the local read-only visual audit tool (http://localhost:5174)
 npm run build:web        # build the static web demo into web-demo/dist/
+npm run check:layout     # run Chromium DOM layout/collision audit across maps
 npm run validate         # Zod schemas, CC0 allowlist, provenance and size budgets
 npm run typecheck        # TypeScript check
 npm test                 # run TypeScript unit tests (node:test)
@@ -91,6 +93,7 @@ To publish updates intentionally (normal commits to `main` do **not** trigger Gi
 - `scripts/` — build, fetch, validation, release packaging, and rendering pipeline (`scripts/lib/render.ts` is shared with the web demo)
 - `docs/` — bundle contract (`BUNDLE_FORMAT.md`), v2 terrain design (`TERRAIN_V2.md`), and per-phase design specs
 - `web-demo/` — static Vite + TypeScript viewer and SVG/PNG exporter (deployed to GitHub Pages)
+- `audit-tool/` — local-only visual audit studio (`npm run audit`) for dragging/rotating labels, circling map issues, checking `en`/`es`/`he`/`ar` overlaps, and exporting Markdown + annotated PNG reports (see [`audit-tool/README.md`](audit-tool/README.md))
 - `.github/workflows/build.yml` — on-demand (`workflow_dispatch` and `v*` tag) validation, print-pack builds, GitHub Pages deploy, and release publishing
 - `dist/` — compiled bundles (`dist/bundles/`) and SVGs (`dist/svg/`); generated `dist/png/`, `dist/pdf/`, and `dist/release/` archives are gitignored
 
