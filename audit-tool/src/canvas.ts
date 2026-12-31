@@ -110,6 +110,13 @@ type DragAction =
       moved: boolean;
     };
 
+interface SafariGestureEvent extends UIEvent {
+  scale: number;
+  rotation: number;
+  clientX: number;
+  clientY: number;
+}
+
 export class AuditCanvas {
   private stage: HTMLElement;
   private canvasEl: HTMLElement;
@@ -133,6 +140,10 @@ export class AuditCanvas {
   private panY = 0;
   private spaceHeld = false;
   private drag: DragAction | null = null;
+  private gestureActive = false;
+  private gestureScale = 1;
+  private lastPointerX: number | undefined = undefined;
+  private lastPointerY: number | undefined = undefined;
 
   constructor(stage: HTMLElement, canvasEl: HTMLElement, cb: CanvasCallbacks) {
     this.stage = stage;
@@ -188,11 +199,20 @@ export class AuditCanvas {
     const cy = clientY !== undefined ? clientY - rect.top : rect.height / 2;
     const prev = this.scale;
     const next = Math.max(0.25, Math.min(8, prev * factor));
+    if (next === prev) return;
     const ratio = next / prev;
     this.panX = cx - (cx - this.panX) * ratio;
     this.panY = cy - (cy - this.panY) * ratio;
     this.scale = next;
-    this.applyTransform();
+    this.clampPan();
+    this.applyTransform(true);
+  }
+
+  panBy(dx: number, dy: number): void {
+    this.panX += dx;
+    this.panY += dy;
+    this.clampPan();
+    this.applyTransform(false);
   }
 
   centerOnPoint(svgX: number, svgY: number, minScale = 1.6): void {
@@ -200,13 +220,31 @@ export class AuditCanvas {
     this.scale = Math.max(this.scale, minScale);
     this.panX = rect.width / 2 - svgX * this.scale;
     this.panY = rect.height / 2 - svgY * this.scale;
-    this.applyTransform();
+    this.clampPan();
+    this.applyTransform(true);
   }
 
-  private applyTransform(): void {
+  private clampPan(): void {
+    if (!this.bundle) return;
+    const rect = this.stage.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const mapW = this.bundle.viewport.width * this.scale;
+    const mapH = this.bundle.viewport.height * this.scale;
+    const margin = Math.min(80, rect.width / 2, rect.height / 2, mapW / 2, mapH / 2);
+    const minX = margin - mapW;
+    const maxX = rect.width - margin;
+    const minY = margin - mapH;
+    const maxY = rect.height - margin;
+    if (minX <= maxX) this.panX = Math.max(minX, Math.min(maxX, this.panX));
+    if (minY <= maxY) this.panY = Math.max(minY, Math.min(maxY, this.panY));
+  }
+
+  private applyTransform(scaleChanged = true): void {
     this.canvasEl.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.scale})`;
-    this.cb.onZoomChange(this.scale);
-    this.rebuildOverlay();
+    if (scaleChanged) {
+      this.cb.onZoomChange(this.scale);
+      this.rebuildOverlay();
+    }
   }
 
   private updateCursor(): void {
@@ -675,9 +713,72 @@ export class AuditCanvas {
       "wheel",
       (e) => {
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
-        this.zoomBy(factor, e.clientX, e.clientY);
+        if (this.gestureActive) return;
+
+        let dx = e.deltaX;
+        let dy = e.deltaY;
+        if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) {
+          dx *= 16;
+          dy *= 16;
+        } else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+          const rect = this.stage.getBoundingClientRect();
+          dx *= rect.width || 400;
+          dy *= rect.height || 400;
+        }
+
+        if (e.ctrlKey || e.metaKey) {
+          // Trackpad pinch-to-zoom (ctrlKey in Chrome/Firefox) or Cmd/Ctrl + scroll
+          if (dy === 0) return;
+          const isPinch = e.ctrlKey && !e.metaKey;
+          const sensitivity = isPinch ? 0.01 : 0.005;
+          const maxDelta = isPinch ? 25 : 50;
+          const clampedDy = Math.max(-maxDelta, Math.min(maxDelta, dy));
+          const factor = Math.exp(-clampedDy * sensitivity);
+          this.zoomBy(factor, e.clientX, e.clientY);
+          return;
+        }
+
+        // Two-finger trackpad scroll or mouse wheel -> pan (matches native macOS scrolling)
+        if (e.shiftKey && dx === 0 && dy !== 0) {
+          dx = dy;
+          dy = 0;
+        }
+        this.panBy(-dx, -dy);
       },
+      { passive: false },
+    );
+
+    // Safari macOS trackpad pinch-to-zoom emits gesturestart/gesturechange/gestureend
+    this.stage.addEventListener(
+      "gesturestart",
+      ((ev: Event) => {
+        const e = ev as SafariGestureEvent;
+        e.preventDefault();
+        this.gestureActive = true;
+        this.gestureScale = e.scale || 1;
+      }) as EventListener,
+      { passive: false },
+    );
+    this.stage.addEventListener(
+      "gesturechange",
+      ((ev: Event) => {
+        const e = ev as SafariGestureEvent;
+        e.preventDefault();
+        if (!this.gestureActive || !e.scale || this.gestureScale <= 0) return;
+        const factor = e.scale / this.gestureScale;
+        this.gestureScale = e.scale;
+        const hasClient = Number.isFinite(e.clientX) && Number.isFinite(e.clientY) && (e.clientX !== 0 || e.clientY !== 0);
+        this.zoomBy(factor, hasClient ? e.clientX : this.lastPointerX, hasClient ? e.clientY : this.lastPointerY);
+      }) as EventListener,
+      { passive: false },
+    );
+    this.stage.addEventListener(
+      "gestureend",
+      ((ev: Event) => {
+        ev.preventDefault();
+        this.gestureActive = false;
+        this.gestureScale = 1;
+      }) as EventListener,
       { passive: false },
     );
 
@@ -875,11 +976,14 @@ export class AuditCanvas {
     });
 
     this.stage.addEventListener("pointermove", (e) => {
+      this.lastPointerX = e.clientX;
+      this.lastPointerY = e.clientY;
       if (!this.drag) return;
       if (this.drag.kind === "pan") {
         this.panX = this.drag.startPanX + (e.clientX - this.drag.startClientX);
         this.panY = this.drag.startPanY + (e.clientY - this.drag.startClientY);
-        this.applyTransform();
+        this.clampPan();
+        this.applyTransform(false);
         return;
       }
 

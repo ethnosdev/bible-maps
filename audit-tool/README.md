@@ -24,7 +24,7 @@ Open **http://localhost:5174/**. The dev server reads live from `dist/bundles/`,
 | **Rotate Selected Label** | Drag the blue knob above the selected label (`-90°` to `+90°`; hold `Shift` to snap in `5°` steps) or edit the angle in the inspector |
 | **Red Circle / Ellipse** | `C` — drag to draw (`Shift` for a perfect circle; single click for a default circle) |
 | **Freehand Red Markup** | `F` — drag to draw irregular shapes (e.g., coastlines, peninsulas, borders) |
-| **Pan / Zoom** | `Space` + drag (in any mode), middle-click drag, scroll wheel to zoom, `Cmd/Ctrl + 0` or **Fit** to reset |
+| **Pan / Zoom** | Two-finger scroll (or scroll wheel) to pan, `Space` + drag, or middle-click drag; trackpad pinch or `Cmd/Ctrl` + scroll to zoom; `Cmd/Ctrl + +` / `−` / `0` (or **Fit**) |
 | **Undo / Redo** | `Cmd/Ctrl + Z` / `Cmd/Ctrl + Shift + Z` |
 | **Delete Selected Circle** | `Delete` or `Backspace` |
 

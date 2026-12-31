@@ -28,6 +28,7 @@ body {
   font-family: "Noto Sans", system-ui, -apple-system, sans-serif;
   font-size: 13px;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .app {
@@ -400,6 +401,8 @@ textarea:focus {
   position: relative;
   overflow: hidden;
   outline: none;
+  overscroll-behavior: none;
+  touch-action: none;
 }
 
 .map-canvas {

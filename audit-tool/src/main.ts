@@ -220,13 +220,13 @@ function setCanvasMode(mode: CanvasMode): void {
   modeFreehandBtn.classList.toggle("active", mode === "freehand");
   if (mode === "edit") {
     hintBarEl.textContent =
-      "Edit mode: Drag any label to move · Drag blue knob to rotate (Shift = 5°) · Drag empty space or Space+drag to pan · Wheel to zoom";
+      "Edit mode: Drag any label to move · Drag blue knob to rotate (Shift = 5°) · Scroll or drag empty space to pan · Pinch or ⌘/Ctrl+scroll to zoom";
   } else if (mode === "circle") {
     hintBarEl.textContent =
-      "Circle mode: Drag to draw red ellipse (Shift = perfect circle, single click = default circle) · Space+drag to pan · Esc for Edit mode";
+      "Circle mode: Drag to draw red ellipse (Shift = circle, click = default) · Scroll or Space+drag to pan · Pinch or ⌘/Ctrl+scroll to zoom · Esc for Edit";
   } else {
     hintBarEl.textContent =
-      "Freehand mode: Drag to draw red markup around irregular features · Space+drag to pan · Esc for Edit mode";
+      "Freehand mode: Drag to draw red markup · Scroll or Space+drag to pan · Pinch or ⌘/Ctrl+scroll to zoom · Esc for Edit";
   }
 }
 
@@ -1047,6 +1047,22 @@ function wireControls(): void {
       return;
     }
 
+    if ((e.metaKey || e.ctrlKey) && (e.key === "=" || e.key === "+" || e.code === "Equal")) {
+      e.preventDefault();
+      canvas.zoomBy(1.25);
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && (e.key === "-" || e.key === "_" || e.code === "Minus")) {
+      e.preventDefault();
+      canvas.zoomBy(1 / 1.25);
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && (e.key === "0" || e.code === "Digit0")) {
+      e.preventDefault();
+      canvas.fitToStage();
+      return;
+    }
+
     if (inInput) {
       if (e.key === "Escape") target.blur();
       return;
@@ -1058,14 +1074,17 @@ function wireControls(): void {
       setCanvasMode("circle");
     } else if (e.key.toLowerCase() === "f") {
       setCanvasMode("freehand");
+    } else if (e.key === "=" || e.key === "+") {
+      e.preventDefault();
+      canvas.zoomBy(1.25);
+    } else if (e.key === "-") {
+      e.preventDefault();
+      canvas.zoomBy(1 / 1.25);
     } else if ((e.key === "Delete" || e.key === "Backspace") && selectedAnnId) {
       e.preventDefault();
       const id = selectedAnnId;
       selectedAnnId = null;
       store.deleteAnnotation(currentMapId, id);
-    } else if (e.key === "0" && (e.metaKey || e.ctrlKey)) {
-      e.preventDefault();
-      canvas.fitToStage();
     }
   });
 }
