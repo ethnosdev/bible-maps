@@ -306,42 +306,46 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
   }
   out.push(`<g id="map-content" clip-path="url(#map-clip)">`);
 
+  let hasLandClip = false;
+
   for (const layer of bundle.layers) {
     if (!visible.has(layer.id)) continue;
-    const g = (inner: string[]) => out.push(`<g id="layer-${layer.id}">`, ...inner, `</g>`);
+    const g = (inner: string[], attrs = "") => out.push(`<g id="layer-${layer.id}"${attrs}>`, ...inner, `</g>`);
 
     if (layer.kind === "background") {
       g([`<rect width="${W}" height="${H}" fill="${theme.background}"/>`]);
     } else if (layer.kind === "polygon") {
       if (layer.features.length === 0) continue;
       const rows: string[] = [];
-      if (layer.id === "land" && theme.waterline) {
-        const wl = theme.waterline;
-        const steps: [number, number][] = [
-          [wl.width * 2.8, wl.opacity * 0.28],
-          [wl.width * 1.8, wl.opacity * 0.55],
-          [wl.width * 0.9, wl.opacity],
-        ];
+      if (layer.id === "land") {
+        hasLandClip = true;
         rows.push(`<defs>`);
         layer.features.forEach((f, idx) => {
           rows.push(`<path id="land-geom-${idx}" d="${f.d}"/>`);
         });
+        rows.push(
+          `<clipPath id="land-clip">${layer.features.map((_f, idx) => `<use href="#land-geom-${idx}"/>`).join("")}</clipPath>`,
+        );
         rows.push(`</defs>`);
-        for (const [sw, op] of steps) {
-          layer.features.forEach((_f, idx) => {
-            rows.push(
-              `<use href="#land-geom-${idx}" fill="none" stroke="${wl.stroke}" stroke-width="${r1(sw)}" stroke-opacity="${Number(op.toFixed(2))}" stroke-linejoin="round"/>`,
-            );
-          });
+        if (theme.waterline) {
+          const wl = theme.waterline;
+          const steps: [number, number][] = [
+            [wl.width * 2.8, wl.opacity * 0.28],
+            [wl.width * 1.8, wl.opacity * 0.55],
+            [wl.width * 0.9, wl.opacity],
+          ];
+          for (const [sw, op] of steps) {
+            layer.features.forEach((_f, idx) => {
+              rows.push(
+                `<use href="#land-geom-${idx}" fill="none" stroke="${wl.stroke}" stroke-width="${r1(sw)}" stroke-opacity="${Number(op.toFixed(2))}" stroke-linejoin="round"/>`,
+              );
+            });
+          }
         }
       }
       layer.features.forEach((f, idx) => {
         if (layer.id === "land") {
-          if (theme.waterline) {
-            rows.push(`<use data-id="${esc(f.id)}" href="#land-geom-${idx}" fill="${theme.land.fill}" stroke="${theme.land.stroke}" stroke-width="${theme.land.strokeWidth}" stroke-linejoin="round"/>`);
-          } else {
-            rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="${theme.land.fill}" stroke="${theme.land.stroke}" stroke-width="${theme.land.strokeWidth}" stroke-linejoin="round"/>`);
-          }
+          rows.push(`<use data-id="${esc(f.id)}" href="#land-geom-${idx}" fill="${theme.land.fill}" stroke="${theme.land.stroke}" stroke-width="${theme.land.strokeWidth}" stroke-linejoin="round"/>`);
         } else if (layer.id === "water") {
           rows.push(`<path data-id="${esc(f.id)}" d="${f.d}" fill="${theme.lakes.fill}" stroke="${theme.lakes.stroke}" stroke-width="${theme.lakes.strokeWidth}" stroke-linejoin="round"/>`);
         } else if (layer.id === "regions" || layer.role === "regions") {
@@ -480,7 +484,7 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
           }
         }
       }
-      if (rows.length) g(rows);
+      if (rows.length) g(rows, layer.id === "rivers" && hasLandClip ? ' clip-path="url(#land-clip)"' : "");
     } else if (layer.kind === "label") {
       const rows: string[] = [];
       const isArabic = tr._meta.lang === "ar";

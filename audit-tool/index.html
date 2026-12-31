@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bible Maps — Visual Audit Tool</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <!-- Top Studio Header / Mode Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <strong class="brand">Bible Maps Audit</strong>
+          <span class="badge-local">Local Read-Only</span>
+          <div class="mode-group" role="group" aria-label="Canvas mode">
+            <button id="mode-edit" type="button" class="mode-btn active" title="Edit labels & pan (V)">
+              Edit Labels <kbd>V</kbd>
+            </button>
+            <button id="mode-circle" type="button" class="mode-btn" title="Draw red circle/ellipse (C)">
+              Red Circle <kbd>C</kbd>
+            </button>
+            <button id="mode-freehand" type="button" class="mode-btn" title="Draw freehand red mark (F)">
+              Freehand <kbd>F</kbd>
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <button id="undo-btn" type="button" class="tool-btn" title="Undo (Cmd/Ctrl+Z)" disabled>↶ Undo</button>
+          <button id="redo-btn" type="button" class="tool-btn" title="Redo (Cmd/Ctrl+Shift+Z)" disabled>↷ Redo</button>
+          <span class="divider"></span>
+          <label class="inline-toggle" title="Show dashed original positions & arrows for moved labels">
+            <input type="checkbox" id="ghosts-toggle" checked />
+            <span>Ghosts</span>
+          </label>
+          <span class="divider"></span>
+          <button id="zoom-out" type="button" class="tool-btn" title="Zoom out">−</button>
+          <span id="zoom-level" class="zoom-level">100%</span>
+          <button id="zoom-in" type="button" class="tool-btn" title="Zoom in">+</button>
+          <button id="zoom-fit" type="button" class="tool-btn" title="Fit map to window">Fit</button>
+        </div>
+
+        <div class="topbar-right">
+          <button id="check-langs-btn" type="button" class="tool-btn accent-btn" title="Check moved labels across en/es/he/ar">
+            Check All Languages
+          </button>
+          <button id="open-load-btn" type="button" class="tool-btn" title="Reopen a saved audit report">
+            Load
+          </button>
+          <button id="new-session-btn" type="button" class="tool-btn danger-ghost" title="Clear current draft session">
+            New
+          </button>
+          <button id="save-report-btn" type="button" class="btn-primary">
+            Save Report (<span id="finding-count">0</span>)
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <!-- Left Sidebar: Map Selector, Layers, Variants, General Notes -->
+        <aside class="panel panel-left">
+          <section class="section">
+            <h2>Map &amp; View</h2>
+            <label class="field-label" for="map-select">Map</label>
+            <select id="map-select"></select>
+            <div class="two-col">
+              <div>
+                <label class="field-label" for="theme-select">Theme</label>
+                <select id="theme-select"></select>
+              </div>
+              <div>
+                <label class="field-label" for="lang-select">Language</label>
+                <select id="lang-select"></select>
+              </div>
+            </div>
+            <div id="map-badges" class="map-badges"></div>
+          </section>
+
+          <section class="section">
+            <h2>Layers &amp; Hypotheses</h2>
+            <label class="checkbox-row">
+              <input type="checkbox" id="uncertain-toggle" checked />
+              <span>Show uncertain sites</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="strict-toggle" />
+              <span>Strict certainty (?)</span>
+            </label>
+            <div id="variant-list" class="variant-list"></div>
+            <details class="collapsible">
+              <summary>Layer Visibility</summary>
+              <div id="layer-list" class="checkbox-list"></div>
+            </details>
+          </section>
+
+          <section class="section">
+            <h2>General Notes</h2>
+            <label class="field-label" for="map-note">Notes for this map (<span id="map-note-id"></span>)</label>
+            <textarea
+              id="map-note"
+              rows="4"
+              placeholder="Per-map feedback not tied to a specific red circle..."
+            ></textarea>
+
+            <label class="field-label" for="session-note">Session-wide advice (all maps)</label>
+            <textarea
+              id="session-note"
+              rows="4"
+              placeholder="Cross-map cartographic rules (e.g. center region labels when room allows)..."
+            ></textarea>
+          </section>
+
+          <section class="section">
+            <h2>Save Folder</h2>
+            <label class="field-label" for="report-folder">docs/visual-audit/reports/</label>
+            <input id="report-folder" type="text" placeholder="2026-12-30_16-45" />
+          </section>
+        </aside>
+
+        <!-- Center Interactive Canvas -->
+        <main class="stage-wrap">
+          <div id="map-stage" class="map-stage" data-mode="edit" tabindex="0">
+            <div id="map-canvas" class="map-canvas"></div>
+          </div>
+          <div class="hint-bar" id="hint-bar">
+            Drag any label to move · Drag blue knob to rotate (Shift = 5°) · Drag empty space or Space+drag to pan · Wheel to zoom
+          </div>
+          <div id="toast" class="toast" hidden></div>
+        </main>
+
+        <!-- Right Sidebar: Inspector, Multi-Lang Check, Annotations, Edited Labels -->
+        <aside class="panel panel-right">
+          <!-- Selected Label Inspector -->
+          <section class="section" id="label-inspector">
+            <div class="section-header">
+              <h2>Label Inspector</h2>
+              <button id="label-revert-btn" type="button" class="mini-btn danger-ghost" hidden>Revert</button>
+            </div>
+            <div id="label-empty" class="muted">
+              Click any place, region, or water label on the map to adjust its position, rotation, anchor, wrapping, or leader line.
+            </div>
+            <div id="label-form" hidden>
+              <div class="label-title-bar">
+                <strong id="lbl-name"></strong>
+                <code id="lbl-id"></code>
+                <span id="lbl-kind-pill" class="pill"></span>
+              </div>
+
+              <div class="field-row">
+                <label class="field-label">Override Scope</label>
+                <div class="segmented">
+                  <button id="scope-global" type="button" class="seg-btn active">Global</button>
+                  <button id="scope-lang" type="button" class="seg-btn">Only <span id="scope-lang-code">en</span></button>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div>
+                  <label class="field-label" for="lbl-dx">dx</label>
+                  <input id="lbl-dx" type="number" step="0.5" />
+                </div>
+                <div>
+                  <label class="field-label" for="lbl-dy">dy</label>
+                  <input id="lbl-dy" type="number" step="0.5" />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="row-between">
+                  <label class="field-label" for="lbl-anchor">Physical Anchor (RTL-safe)</label>
+                  <label class="inline-toggle small">
+                    <input type="checkbox" id="lbl-anchor-lock" />
+                    <span>Lock</span>
+                  </label>
+                </div>
+                <div class="segmented" id="anchor-group">
+                  <button type="button" class="seg-btn" data-anchor="left">Left</button>
+                  <button type="button" class="seg-btn" data-anchor="center">Center</button>
+                  <button type="button" class="seg-btn" data-anchor="right">Right</button>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="row-between">
+                  <label class="field-label" for="lbl-rot">Rotation (−90° to 90°)</label>
+                  <button id="lbl-rot-reset" type="button" class="mini-btn">0°</button>
+                </div>
+                <div class="rot-row">
+                  <input id="lbl-rot-range" type="range" min="-90" max="90" step="1" value="0" />
+                  <input id="lbl-rot" type="number" min="-90" max="90" step="1" value="0" />
+                </div>
+              </div>
+
+              <div class="toggle-pair">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="lbl-twoline" />
+                  <span>twoLine</span>
+                </label>
+                <label class="checkbox-row" id="lbl-leader-wrap">
+                  <input type="checkbox" id="lbl-leader" />
+                  <span>leader line</span>
+                </label>
+              </div>
+
+              <label class="field-label" for="lbl-note">Label Note / Flag</label>
+              <textarea
+                id="lbl-note"
+                rows="2"
+                placeholder="e.g. Wrong historical name, remove label, font too large..."
+              ></textarea>
+
+              <div class="preview-block">
+                <div class="row-between">
+                  <span class="field-label">4-Language Preview (click to switch)</span>
+                </div>
+                <div id="lang-preview-grid" class="lang-preview-grid"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Multi-Language Collision Scan Results -->
+          <section class="section" id="collision-section" hidden>
+            <div class="section-header">
+              <h2>Language Collision Check</h2>
+              <button id="collision-close-btn" type="button" class="mini-btn">✕</button>
+            </div>
+            <div id="collision-summary" class="muted"></div>
+            <ul id="collision-list" class="item-list"></ul>
+          </section>
+
+          <!-- Red-Circle / Freehand Annotations -->
+          <section class="section">
+            <div class="section-header">
+              <h2>Red Circles (<span id="ann-count">0</span>)</h2>
+            </div>
+            <div id="ann-empty" class="muted">
+              Press <kbd>C</kbd> (circle) or <kbd>F</kbd> (freehand) and drag on the map to flag an issue or question.
+            </div>
+            <div id="ann-list" class="ann-list"></div>
+          </section>
+
+          <!-- Edited Labels List for Current Map -->
+          <section class="section">
+            <div class="section-header">
+              <h2>Edited Labels (<span id="edited-count">0</span>)</h2>
+            </div>
+            <div id="edited-empty" class="muted">No labels adjusted on this map yet.</div>
+            <ul id="edited-list" class="item-list"></ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Load Saved Session Modal -->
+    <div id="load-modal" class="modal-backdrop" hidden>
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Load Saved Audit Session</h3>
+          <button id="load-modal-close" type="button" class="mini-btn">✕</button>
+        </div>
+        <div id="load-report-list" class="load-report-list"></div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

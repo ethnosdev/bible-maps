@@ -20,9 +20,10 @@
     "build": "npm run build:bundles && npm run render:svg && npm run sync:assets",
     "sync:assets": "tsx scripts/sync-assets.ts",
     "dev": "npm run sync:assets && vite",
+    "audit": "vite --config audit-tool/vite.config.ts",
     "build:web": "npm run sync:assets && vite build",
     "preview:web": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p audit-tool/tsconfig.json --noEmit",
     "test": "tsx --test scripts/**/*.test.ts",
     "check:layout": "tsx scripts/check-layout-dom.ts"
   },
