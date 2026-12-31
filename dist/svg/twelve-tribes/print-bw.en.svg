@@ -198,7 +198,7 @@
 <text x="742" y="1126" text-anchor="start" font-size="12" fill="#000000">City of Refuge</text>
 <path d="M714,1136.5 L719.8,1146 L708.2,1146 Z" fill="#4a4a4a" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
 <text x="742" y="1146" text-anchor="start" font-size="12" fill="#000000">Mountain</text>
-<circle cx="708" cy="1162" r="3.5" fill="#ffffff" stroke="#000000" stroke-width="1.8"/><text x="721" y="1165.5" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">?</text>
+<path d="M702,1158.2 L705.8,1162 L702,1165.8 L698.2,1162 Z" fill="#ffffff" stroke="#000000" stroke-width="1.7" stroke-linejoin="round"/><circle cx="714" cy="1162" r="4.3" fill="#ffffff" stroke="#000000" stroke-width="1.4"/><circle cx="714" cy="1162" r="1.7" fill="#ffffff" stroke="#000000" stroke-width="1.1"/><text x="726" y="1165.5" text-anchor="middle" font-size="10" font-weight="700" fill="#000000">?</text>
 <text x="742" y="1166" text-anchor="start" font-size="12" fill="#000000">Uncertain or traditional location</text>
 <path d="M697,1182 Q708,1179 714,1182 T731,1182" fill="none" stroke="#5a5a5a" stroke-width="1.6" stroke-linecap="round"/>
 <text x="742" y="1186" text-anchor="start" font-size="12" fill="#000000">River</text>

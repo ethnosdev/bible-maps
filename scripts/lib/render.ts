@@ -669,6 +669,57 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
     // legend
     const lg = f.legend;
     const roadDash = theme.roads.dash ? ` stroke-dasharray="${theme.roads.dash}"` : "";
+    type UncertainShape = "circle" | "site" | "refuge" | "mountain" | "capital";
+    const uncertainShapeSet = new Set<UncertainShape>();
+    for (const layer of bundle.layers) {
+      if (layer.kind !== "point" || !visible.has(layer.id)) continue;
+      for (const pt of layer.features) {
+        if (!variantOk(pt.group, pt.variant)) continue;
+        if (!isUncertain(pt.confidence)) continue;
+        if (layer.role === "capital") uncertainShapeSet.add("capital");
+        else if (layer.role === "refuge") uncertainShapeSet.add("refuge");
+        else if (pt.category === "mountain") uncertainShapeSet.add("mountain");
+        else if (pt.category === "site") uncertainShapeSet.add("site");
+        else uncertainShapeSet.add("circle");
+      }
+    }
+    const uncertainOrder: UncertainShape[] = ["circle", "site", "refuge", "mountain", "capital"];
+    const activeUncertainShapes = uncertainOrder.filter((s) => uncertainShapeSet.has(s));
+    if (activeUncertainShapes.length === 0) activeUncertainShapes.push("circle");
+
+    const drawHollowShape = (kind: UncertainShape, sx: number, sy: number, compact: boolean): string => {
+      const m = theme.marker;
+      switch (kind) {
+        case "circle": {
+          const rad = compact ? Math.min(ty.marker["2"], 3.0) : Math.min(ty.marker["2"], 3.5);
+          return `<circle cx="${r1(sx)}" cy="${r1(sy)}" r="${r1(rad)}" fill="${m.hollowFill}" stroke="${m.hollowStroke}" stroke-width="${compact ? 1.5 : 1.7}"/>`;
+        }
+        case "site": {
+          const h = compact ? 3.2 : 3.8;
+          return `<path d="M${r1(sx)},${r1(sy - h)} L${r1(sx + h)},${r1(sy)} L${r1(sx)},${r1(sy + h)} L${r1(sx - h)},${r1(sy)} Z" fill="${m.hollowFill}" stroke="${m.hollowStroke}" stroke-width="${compact ? 1.5 : 1.7}" stroke-linejoin="round"/>`;
+        }
+        case "mountain": {
+          const w = compact ? 3.9 : 4.5;
+          const top = compact ? 3.9 : 4.5;
+          const bot = compact ? 2.8 : 3.3;
+          return `<path d="M${r1(sx)},${r1(sy - top)} L${r1(sx + w)},${r1(sy + bot)} L${r1(sx - w)},${r1(sy + bot)} Z" fill="${m.hollowFill}" stroke="${m.hollowStroke}" stroke-width="${compact ? 1.5 : 1.7}" stroke-linejoin="round"/>`;
+        }
+        case "refuge": {
+          const outerR = compact ? 3.8 : 4.3;
+          const innerR = compact ? 1.5 : 1.7;
+          return (
+            `<circle cx="${r1(sx)}" cy="${r1(sy)}" r="${outerR}" fill="${m.hollowFill}" stroke="${m.hollowStroke}" stroke-width="1.4"/>` +
+            `<circle cx="${r1(sx)}" cy="${r1(sy)}" r="${innerR}" fill="${m.hollowFill}" stroke="${m.hollowStroke}" stroke-width="1.1"/>`
+          );
+        }
+        case "capital": {
+          const outerR = compact ? 4.2 : 4.8;
+          const innerR = compact ? 1.8 : 2.1;
+          return `<path d="${starPath(sx, sy, outerR, innerR)}" fill="${m.hollowFill}" stroke="${m.hollowStroke}" stroke-width="1.4" stroke-linejoin="round"/>`;
+        }
+      }
+    };
+
     const drawLegendSym = (
       symbol: string,
       group?: string,
@@ -703,12 +754,29 @@ export function renderSvg(bundle: Bundle, tr: I18n, theme: Theme, opts: RenderOp
             `<path d="M${cx},${r1(cy - 5.5)} L${r1(cx + 5.8)},${r1(cy + 4)} L${r1(cx - 5.8)},${r1(cy + 4)} Z" fill="${theme.mountain.fill}" stroke="${theme.mountain.stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
         case "uncertain":
           return (cx, cy) => {
-            const circX = rtl ? cx + 6 : cx - 6;
-            const qX = rtl ? cx - 7 : cx + 7;
-            return (
-              `<circle cx="${circX}" cy="${cy}" r="${ty.marker["2"]}" fill="${theme.marker.hollowFill}" stroke="${theme.marker.hollowStroke}" stroke-width="1.8"/>` +
-              `<text x="${qX}" y="${r1(cy + 3.5)}" text-anchor="middle" font-size="10" font-weight="700" fill="${ui.text}">${esc(qMark(tr._meta.lang))}</text>`
+            const shapes = activeUncertainShapes;
+            const total = shapes.length + 1; // hollow shape(s) + "?"
+            const compact = shapes.length >= 3;
+            const offsets =
+              total === 2
+                ? [-6, 7]
+                : total === 3
+                  ? [-12, 0, 12]
+                  : total === 4
+                    ? [-15, -5, 5, 15]
+                    : Array.from({ length: total }, (_, idx) => -16 + (32 * idx) / (total - 1));
+            const parts: string[] = [];
+            shapes.forEach((shape, idx) => {
+              const off = offsets[idx]!;
+              const sx = rtl ? cx - off : cx + off;
+              parts.push(drawHollowShape(shape, sx, cy, compact));
+            });
+            const qOff = offsets[total - 1]!;
+            const qX = rtl ? cx - qOff : cx + qOff;
+            parts.push(
+              `<text x="${r1(qX)}" y="${r1(cy + 3.5)}" text-anchor="middle" font-size="10" font-weight="700" fill="${ui.text}">${esc(qMark(tr._meta.lang))}</text>`,
             );
+            return parts.join("");
           };
         case "river":
           return (cx, cy) =>

@@ -172,7 +172,7 @@
 <text x="264" y="716" text-anchor="start" font-size="12" fill="#222222">אתר או ציון דרך</text>
 <path d="M292,726.5 L297.8,736 L286.2,736 Z" fill="#8a6f4d" stroke="#4d3c27" stroke-width="1.2" stroke-linejoin="round"/>
 <text x="264" y="736" text-anchor="start" font-size="12" fill="#222222">הר</text>
-<circle cx="298" cy="752" r="3.5" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.8"/><text x="285" y="755.5" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">?</text>
+<path d="M304,748.2 L307.8,752 L304,755.8 L300.2,752 Z" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.7" stroke-linejoin="round"/><path d="M292,747.5 L296.5,755.3 L287.5,755.3 Z" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.7" stroke-linejoin="round"/><text x="280" y="755.5" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">?</text>
 <text x="264" y="756" text-anchor="start" font-size="12" fill="#222222">מיקום לא ודאי או מסורתי</text>
 <path d="M275,772 Q286,769 292,772 T309,772" fill="none" stroke="#649ec2" stroke-width="1.8" stroke-linecap="round"/>
 <text x="264" y="776" text-anchor="start" font-size="12" fill="#222222">נהר</text>

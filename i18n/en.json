@@ -246,6 +246,7 @@
     "dan": {
       "default": "Dan",
       "eras": {
+        "ancient-near-east": "Laish (Dan)",
         "twelve-tribes": "Dan (Laish)"
       }
     },

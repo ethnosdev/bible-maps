@@ -253,6 +253,7 @@
     "dan": {
       "default": "دان",
       "eras": {
+        "ancient-near-east": "لايش (دان)",
         "twelve-tribes": "دان (لايش)"
       }
     },

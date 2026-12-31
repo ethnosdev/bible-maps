@@ -4779,7 +4779,7 @@
       "properties": {
         "id": "eridu",
         "wikidata_qid": "Q211820",
-        "category": "site",
+        "category": "town",
         "importance": 3,
         "eras": [
           "ancient-near-east"
@@ -5227,7 +5227,7 @@
       "properties": {
         "id": "sodom",
         "wikidata_qid": "Q164964",
-        "category": "site",
+        "category": "city",
         "importance": 2,
         "eras": [
           "ancient-near-east"

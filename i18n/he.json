@@ -220,6 +220,7 @@
     "dan": {
       "default": "דן",
       "eras": {
+        "ancient-near-east": "ליש (דן)",
         "twelve-tribes": "דן (ליש)"
       }
     },

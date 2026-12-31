@@ -109,6 +109,7 @@ export const MapConfig = z
         regionLabelAllowOffshoreIds: z.array(z.string()).default([]),
         checkOffshoreRiverEnds: z.boolean().default(true),
         clipRiversToLand: z.boolean().default(false),
+        checkOverlandRouteWater: z.boolean().default(false),
       })
       .strict()
       .optional(),

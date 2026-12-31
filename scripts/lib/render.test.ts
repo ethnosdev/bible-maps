@@ -686,6 +686,7 @@ test("Phase 2.5: ancient-near-east renders 7 borderless cultural regions, contin
   assert.ok(colorEn.includes('id="layer-patriarchs_route"'));
   assert.ok(colorEn.includes('stroke="#a83318"') && colorEn.includes('stroke-dasharray="7 3.5"'));
   assert.ok(colorEn.includes(">Salem (Jerusalem)</text>"), "jerusalem must resolve as Salem (Jerusalem)");
+  assert.ok(colorEn.includes(">Laish (Dan)</text>"), "dan must resolve as Laish (Dan) on ancient-near-east");
   assert.ok(colorEn.includes(">Salt Sea</text>"), "dead_sea must resolve as Salt Sea");
   assert.ok(colorEn.includes(">Great Sea</text>"), "mediterranean_sea must resolve as Great Sea");
   assert.ok(colorEn.includes(">Lower Sea</text>") || colorEn.includes(">Lower</tspan>"), "persian_gulf must resolve as Lower Sea on ancient-near-east");
@@ -693,12 +694,20 @@ test("Phase 2.5: ancient-near-east renders 7 borderless cultural regions, contin
   assert.ok(!colorEn.includes("Syrian Desert") && !colorEn.includes("SYRIAN DESERT") && !colorEn.includes("CYPRUS"), "Syrian Desert and Cyprus must be excluded on ancient-near-east");
   assert.ok(colorEn.includes(">Mount Ararat (?)</text>"));
   assert.ok(colorEn.includes(">Sodom (?)</text>"));
+  assert.ok(colorEn.includes('data-id="sodom"><circle '), "sodom should render as a hollow circle");
+  assert.ok(colorEn.includes('data-id="eridu"><circle '), "eridu should render as a town circle");
+  // Legend uncertain row should show both hollow circle (Sodom) and hollow mountain triangle (Mount Ararat)
+  const legendStart = colorEn.indexOf('<g id="legend">');
+  const legendSvg = colorEn.slice(legendStart, colorEn.indexOf("</g>", legendStart));
+  const hollowAttrs = `fill="${printColor.marker.hollowFill}" stroke="${printColor.marker.hollowStroke}"`;
+  assert.ok(legendSvg.includes(hollowAttrs) && legendSvg.includes("<circle ") && legendSvg.includes("<path d=\"M"), "ancient-near-east legend must display both hollow circle and hollow triangle for uncertain symbols");
   assert.ok(colorEn.includes(">Hattusa</text>") && colorEn.includes(">Ur</text>") && colorEn.includes(">Haran</text>"));
   assert.ok(colorEn.includes(">Abraham&#39;s migration (Gen 11–12)</text>") || colorEn.includes(">Abraham's migration (Gen 11–12)</text>"));
 
   // Arabic biblical era overrides and RTL uncertainty mark
   const colorAr = renderSvg(bundle, ar, printColor, {}, en);
   assert.ok(colorAr.includes("سالم (أورشليم)"), "Arabic ANE must resolve jerusalem as سالم (أورشليم)");
+  assert.ok(colorAr.includes("لايش (دان)"), "Arabic ANE must resolve dan as لايش (دان)");
   assert.ok(colorAr.includes("حبرون"), "Arabic ANE must use biblical حبرون");
   assert.ok(colorAr.includes("بحر الملح") && colorAr.includes("البحر الكبير"));
   assert.ok(colorAr.includes("البحر السفلي") || (colorAr.includes("البحر") && colorAr.includes("السفلي")), "Arabic ANE must resolve persian_gulf as البحر السفلي");
@@ -825,4 +834,55 @@ test("Phase 2.6: ot-empires renders 3 toggleable nested empires, 7 capital stars
   assert.ok(!svgReturn.includes('id="layer-empire_assyria"'));
   assert.ok(!svgReturn.includes('id="layer-empire_babylon"'));
   assert.ok(svgReturn.includes('id="layer-return_exiles"') && svgReturn.includes('stroke="#1b6b58"') && svgReturn.includes('stroke-dasharray="3 3.5"'));
+});
+
+test("legend uncertain item dynamically reflects every hollow symbol present on each map", () => {
+  const en = I18n.parse(loadJson("i18n/en.json"));
+  const ar = I18n.parse(loadJson("i18n/ar.json"));
+  const light = Theme.parse(loadJson("themes/app-light.json"));
+  const hollowStyle = `fill="${light.marker.hollowFill}" stroke="${light.marker.hollowStroke}"`;
+
+  const extractUncertainRow = (svg: string): string => {
+    const lgStart = svg.indexOf('<g id="legend">');
+    const lg = svg.slice(lgStart, svg.indexOf("</g>", lgStart));
+    const idx = lg.indexOf("Uncertain or traditional location");
+    const arIdx = lg.indexOf("موقع غير مؤكد أو تقليدي");
+    const labelPos = idx >= 0 ? idx : arIdx;
+    assert.ok(labelPos > 0, "missing uncertain legend label");
+    // Grab the slice between the previous legend label </text> and this label
+    const prevEnd = lg.lastIndexOf("</text>", labelPos);
+    const prevPrevEnd = lg.lastIndexOf("</text>", prevEnd - 1);
+    return lg.slice(prevPrevEnd, labelPos);
+  };
+
+  // nt-palestine: only hollow circle
+  const ntRow = extractUncertainRow(renderSvg(Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json")), en, light));
+  assert.equal((ntRow.match(new RegExp(`<circle [^>]*${hollowStyle}`, "g")) ?? []).length, 1);
+  assert.equal((ntRow.match(new RegExp(`<path [^>]*${hollowStyle}`, "g")) ?? []).length, 0);
+
+  // ancient-near-east: hollow circle (Sodom) + hollow triangle (Mount Ararat)
+  const aneRow = extractUncertainRow(renderSvg(Bundle.parse(loadJson("dist/bundles/ancient-near-east.bundle.json")), en, light));
+  assert.equal((aneRow.match(new RegExp(`<circle [^>]*${hollowStyle}`, "g")) ?? []).length, 1);
+  assert.equal((aneRow.match(new RegExp(`<path [^>]*${hollowStyle}`, "g")) ?? []).length, 1);
+
+  // exodus: hollow diamond (sites) + hollow triangle (mountains), no hollow circle
+  const exRow = extractUncertainRow(renderSvg(Bundle.parse(loadJson("dist/bundles/exodus.bundle.json")), en, light));
+  assert.equal((exRow.match(new RegExp(`<circle [^>]*${hollowStyle}`, "g")) ?? []).length, 0);
+  assert.equal((exRow.match(new RegExp(`<path [^>]*${hollowStyle}`, "g")) ?? []).length, 2);
+
+  // monarchy: hollow circle (Ziklag) + hollow diamond (Tishbe, Gilgal)
+  const monRow = extractUncertainRow(renderSvg(Bundle.parse(loadJson("dist/bundles/monarchy.bundle.json")), en, light));
+  assert.equal((monRow.match(new RegExp(`<circle [^>]*${hollowStyle}`, "g")) ?? []).length, 1);
+  assert.equal((monRow.match(new RegExp(`<path [^>]*${hollowStyle}`, "g")) ?? []).length, 1);
+
+  // twelve-tribes: hollow diamond (Ai, Gilgal) + hollow bullseye refuge (Golan, Bezer -> 2 circles)
+  const triRow = extractUncertainRow(renderSvg(Bundle.parse(loadJson("dist/bundles/twelve-tribes.bundle.json")), en, light));
+  assert.equal((triRow.match(new RegExp(`<circle [^>]*${hollowStyle}`, "g")) ?? []).length, 2);
+  assert.equal((triRow.match(new RegExp(`<path [^>]*${hollowStyle}`, "g")) ?? []).length, 1);
+
+  // Arabic RTL ancient-near-east also emits both hollow shapes + Arabic ؟
+  const aneArRow = extractUncertainRow(renderSvg(Bundle.parse(loadJson("dist/bundles/ancient-near-east.bundle.json")), ar, light, {}, en));
+  assert.equal((aneArRow.match(new RegExp(`<circle [^>]*${hollowStyle}`, "g")) ?? []).length, 1);
+  assert.equal((aneArRow.match(new RegExp(`<path [^>]*${hollowStyle}`, "g")) ?? []).length, 1);
+  assert.ok(aneArRow.includes(">؟</text>"));
 });

@@ -43,7 +43,8 @@
     "checkRegionLabelContainment": true,
     "regionLabelAllowOffshoreIds": ["canaan"],
     "checkOffshoreRiverEnds": true,
-    "clipRiversToLand": true
+    "clipRiversToLand": true,
+    "checkOverlandRouteWater": true
   },
   "legendItems": [
     { "key": "legend_city", "symbol": "city" },
@@ -152,29 +153,29 @@
   "defaultVariants": {},
   "labelOverrides": {
     "mediterranean_sea": { "anchor": "center", "dx": -210, "dy": -66 },
-    "red_sea": { "anchor": "center", "dx": -62, "dy": -60, "rotation": 62 },
+    "red_sea": { "anchor": "center", "dx": -1, "dy": -10.5 },
     "persian_gulf": { "anchor": "center", "dx": 12, "dy": 2, "twoLine": true },
-    "nile_river": { "anchor": "center", "dx": 16, "dy": 44, "rotation": -84 },
-    "euphrates_river": { "anchor": "center", "dx": -24, "dy": 18, "rotation": 36 },
-    "tigris_river": { "anchor": "center", "dx": 14, "dy": -12, "rotation": 54 },
-    "dead_sea": { "anchor": "left", "dx": 16, "dy": 8 },
-    "aegyptus": { "anchor": "center", "dx": 15, "dy": 82 },
-    "canaan": { "anchor": "center", "dx": -90, "dy": -22, "rotation": -66 },
+    "nile_river": { "anchor": "center", "dx": 9.9, "dy": 31.4, "rotation": -60 },
+    "euphrates_river": { "anchor": "center", "dx": 8.7, "dy": 20, "rotation": 36 },
+    "tigris_river": { "anchor": "center", "dx": 18, "dy": -14, "rotation": 54 },
+    "dead_sea": { "anchor": "left", "dx": 8.1, "dy": 4.3 },
+    "aegyptus": { "anchor": "center", "dx": 18.9, "dy": -8.9 },
+    "canaan": { "anchor": "center", "dx": -36, "dy": -38 },
     "hatti": { "anchor": "center", "dx": -24, "dy": 48 },
-    "paddan_aram": { "anchor": "center", "dx": 78, "dy": -48 },
+    "paddan_aram": { "anchor": "center", "dx": 63.5, "dy": -43 },
     "assyria": { "anchor": "center", "dx": 48, "dy": -12 },
-    "babylonia": { "anchor": "center", "dx": 18, "dy": -88 },
+    "babylonia": { "anchor": "center", "dx": 6.8, "dy": -69.4 },
     "elam": { "anchor": "center", "dx": 68, "dy": 52 },
     "memphis": { "anchor": "right", "dx": -9, "dy": 6 },
     "on_heliopolis": { "anchor": "left", "dx": 8, "dy": 6 },
     "zoan": { "anchor": "left", "dx": 6, "dy": -10 },
     "kadesh_barnea": { "anchor": "right", "dx": -9, "dy": 8 },
     "beersheba": { "anchor": "center", "dx": -6, "dy": 16 },
-    "gaza": { "anchor": "right", "dx": -10, "dy": 8 },
+    "gaza": { "anchor": "right", "dx": -10, "dy": 6 },
     "hebron": { "anchor": "right", "dx": -8, "dy": -10, "leader": true },
     "sodom": { "anchor": "left", "dx": 8, "dy": 10 },
     "jerusalem": { "anchor": "left", "dx": 9, "dy": 4 },
-    "bethel": { "anchor": "right", "dx": -9, "dy": -5 },
+    "bethel": { "anchor": "right", "dx": -9, "dy": -4.5 },
     "shechem": { "anchor": "right", "dx": -9, "dy": -6 },
     "dan": { "anchor": "right", "dx": -9, "dy": 2 },
     "sidon": { "anchor": "right", "dx": -8, "dy": -4 },
@@ -207,14 +208,13 @@
     },
     "ar": {
       "ur": { "anchor": "left", "dx": 12, "dy": -2, "twoLine": true },
-      "nineveh": { "anchor": "center", "dx": 0, "dy": -16 },
-      "gaza": { "anchor": "right", "dx": -10, "dy": 0 }
+      "nineveh": { "anchor": "center", "dx": 0, "dy": -16 }
     }
   },
   "furniture": {
     "title": { "x": 38, "y": 54 },
     "northArrow": { "x": 1188, "y": 86 },
-    "scaleBar": { "x": 350, "y": 714, "kmChoices": [100, 200, 300, 400, 500] },
+    "scaleBar": { "x": 350, "y": 688, "kmChoices": [100, 200, 300, 400, 500] },
     "legend": { "x": 616, "y": 594, "width": 286, "height": 180 }
   }
 }

@@ -1095,32 +1095,44 @@ async function buildMap(cfgPath: string): Promise<void> {
     regionLabelAllowOffshoreIds: [],
     checkOffshoreRiverEnds: true,
     clipRiversToLand: false,
+    checkOverlandRouteWater: false,
   };
-  // 1) Compiled road-in-water check (3px intervals, skipping coastal markers within 2.5px)
-  let roadWaterHits = 0;
-  let firstRoadWater: string | undefined;
+  // 1) Compiled road-in-water (and optional overland route-in-water) check
+  //    (3px intervals, skipping coastal markers within 2.5px)
+  const checkSegsAgainstWater = (segs: Seg[]): { hits: number; first?: string } => {
+    let hits = 0;
+    let first: string | undefined;
+    for (const [x1, y1, x2, y2] of segs) {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.ceil(len / 3));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const x = x1 + (x2 - x1) * t;
+        const y = y1 + (y2 - y1) * t;
+        if (x <= 4 || x >= W - 4 || y <= 4 || y >= H - 4) continue;
+        if (nearSettlement(x, y)) continue;
+        if (isWater(x, y)) {
+          hits++;
+          if (!first) first = `(${r1(x)}, ${r1(y)})`;
+        }
+      }
+    }
+    return { hits, first };
+  };
   const settlementPts = activePointItems
     .filter((it) => ["city", "town", "site"].includes(it.f.properties.category))
     .map((it) => [it.x, it.y] as Pos);
   const nearSettlement = (x: number, y: number): boolean =>
     settlementPts.some(([sx, sy]) => Math.hypot(x - sx, y - sy) <= 2.5);
-  for (const [x1, y1, x2, y2] of roadSegs) {
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    const steps = Math.max(1, Math.ceil(len / 3));
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      const x = x1 + (x2 - x1) * t;
-      const y = y1 + (y2 - y1) * t;
-      if (x <= 4 || x >= W - 4 || y <= 4 || y >= H - 4) continue;
-      if (nearSettlement(x, y)) continue;
-      if (isWater(x, y)) {
-        roadWaterHits++;
-        if (!firstRoadWater) firstRoadWater = `(${r1(x)}, ${r1(y)})`;
-      }
-    }
-  }
+  const { hits: roadWaterHits, first: firstRoadWater } = checkSegsAgainstWater(roadSegs);
   if (roadWaterHits > 0) {
     warnings.push(`roadWaterHits=${roadWaterHits}, first at ${firstRoadWater}`);
+  }
+  const { hits: routeWaterHits, first: firstRouteWater } = qc.checkOverlandRouteWater
+    ? checkSegsAgainstWater(routeSegs)
+    : { hits: 0, first: undefined };
+  if (routeWaterHits > 0) {
+    warnings.push(`routeWaterHits=${routeWaterHits}, first at ${firstRouteWater}`);
   }
 
   // 2) Offshore river-endpoint check
@@ -1313,7 +1325,7 @@ async function buildMap(cfgPath: string): Promise<void> {
     `  line crossings (diagnostic): roads=${roadCrossingIds.length} [${roadCrossingIds.join(", ")}]; rivers=${riverCrossingIds.length} [${riverCrossingIds.join(", ")}]`,
   );
   console.log(
-    `  geometry QC: roadWaterHits=${roadWaterHits}; offshoreRiverEnds=${offshoreRiverEnds}; regionGaps=${regionGaps}; regionOverlaps=${regionOverlaps}; regionOutside=${regionOutside}`,
+    `  geometry QC: roadWaterHits=${roadWaterHits}; routeWaterHits=${routeWaterHits}; offshoreRiverEnds=${offshoreRiverEnds}; regionGaps=${regionGaps}; regionOverlaps=${regionOverlaps}; regionOutside=${regionOutside}`,
   );
   for (const w of warnings) console.warn(`  warning: ${w}`);
   if (
@@ -1322,13 +1334,14 @@ async function buildMap(cfgPath: string): Promise<void> {
       allVariantCollisions > 0 ||
       underwaterCount > 0 ||
       roadWaterHits > 0 ||
+      routeWaterHits > 0 ||
       offshoreRiverEnds > 0 ||
       regionGaps > 0 ||
       regionOverlaps > 0 ||
       regionOutside > 0)
   ) {
     throw new Error(
-      `${cfg.id} failed layout/geometry audit (collisions=${collisions}, allVariantCollisions=${allVariantCollisions}, underwater=${underwaterCount}, roadWaterHits=${roadWaterHits}, offshoreRiverEnds=${offshoreRiverEnds}, regionGaps=${regionGaps}, regionOverlaps=${regionOverlaps}, regionOutside=${regionOutside})`,
+      `${cfg.id} failed layout/geometry audit (collisions=${collisions}, allVariantCollisions=${allVariantCollisions}, underwater=${underwaterCount}, roadWaterHits=${roadWaterHits}, routeWaterHits=${routeWaterHits}, offshoreRiverEnds=${offshoreRiverEnds}, regionGaps=${regionGaps}, regionOverlaps=${regionOverlaps}, regionOutside=${regionOutside})`,
     );
   }
 }
