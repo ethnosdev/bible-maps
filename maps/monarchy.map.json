@@ -101,7 +101,7 @@
       "id": "region_labels",
       "type": "label",
       "source": "places.geojson",
-      "filter": { "categories": ["region_label"] },
+      "filter": { "categories": ["region_label"], "excludeIds": ["phoenicia"] },
       "defaultVisible": true
     },
     {
@@ -152,7 +152,6 @@
     "jordan_river": { "anchor": "center", "dx": -14, "dy": -12, "rotation": -86 },
     "river_jabbok": { "anchor": "center", "dx": 8.8, "dy": -12.4, "rotation": 5 },
     "river_arnon": { "anchor": "center", "dx": 2, "dy": 20 },
-    "phoenicia": { "anchor": "center", "dx": 45.6, "dy": 6.2, "rotation": -66 },
     "aram": { "anchor": "center", "dx": -15, "dy": 64 },
     "israel": { "anchor": "center", "dx": -72, "dy": 112 },
     "judah": { "anchor": "center", "dx": 4, "dy": 14 },

@@ -502,6 +502,9 @@ test("Phase 2.3: twelve-tribes renders 14 tribal territories, 6 Cities of Refuge
   assert.ok(colorEn.includes("Sea of") && colorEn.includes("Chinnereth"));
   assert.ok(colorEn.includes(">Salt</tspan>") && colorEn.includes(">Sea</tspan>"));
   assert.ok(colorEn.includes(">Great Sea</text>"));
+  assert.ok(!colorEn.includes("Lake Hula"), "twelve-tribes must omit post-biblical Lake Hula label");
+  assert.ok(!colorEn.includes("Yarmuk"), "twelve-tribes must omit post-OT Yarmuk R. label");
+  assert.ok(!colorEn.includes(">PHOENICIA</text>"), "twelve-tribes must omit Greek exonym Phoenicia");
   assert.ok(colorEn.includes(">Jebus</tspan>") && colorEn.includes(">(Jerusalem)</tspan>"));
   assert.ok(colorEn.includes(">Dan (Laish)</text>"));
   assert.ok(colorEn.includes(">Beth-shan</text>"));
@@ -600,6 +603,7 @@ test("Phase 2.4: monarchy renders 8 kingdoms, toggleable United Monarchy overlay
   assert.ok(colorEn.includes(">Great Sea</text>"));
   assert.ok(!colorEn.includes("Lake Hula"), "monarchy must omit post-biblical Lake Hula label");
   assert.ok(!colorEn.includes("Yarmuk"), "monarchy must omit post-OT Yarmuk R. label");
+  assert.ok(!colorEn.includes(">PHOENICIA</text>"), "monarchy must omit Greek exonym Phoenicia");
   assert.ok(colorEn.includes(">Royal capital</text>"));
   assert.ok(colorEn.includes(">United Monarchy (David &amp; Solomon)</text>"));
   assert.ok(!colorEn.includes(">Kingdom boundary</text>"), "print-color must omit Kingdom boundary legend row");

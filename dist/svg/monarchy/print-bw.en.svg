@@ -45,7 +45,6 @@
 <path data-id="lake_hula" d="M606,236.8L604.8,238.3L603.9,241.5L603.6,245.4L604.2,249L605.4,252.2L607.5,253.6L609.6,252.9L611.4,250L612.3,246.4L612,242.9L610.5,239.7L608.4,237.5Z" fill="#c8c8c8" stroke="#1a1a1a" stroke-width="0.95" stroke-linejoin="round"/>
 </g>
 <g id="layer-region_labels">
-<text x="545.6" y="146" text-anchor="middle" font-size="14.5" transform="rotate(-66 545.6 146)" data-id="phoenicia" fill="#222222" fill-opacity="0.88" font-weight="600" letter-spacing="3.5" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">PHOENICIA</text>
 <text x="580.2" y="1174.3" text-anchor="middle" font-size="14.5" data-id="edom" fill="#222222" fill-opacity="0.88" font-weight="600" letter-spacing="3.5" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">EDOM</text>
 <text x="789.3" y="838.9" text-anchor="middle" font-size="14.5" data-id="moab" fill="#222222" fill-opacity="0.88" font-weight="600" letter-spacing="3.5" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">MOAB</text>
 <text x="791" y="587.6" text-anchor="middle" font-size="14.5" data-id="ammon" fill="#222222" fill-opacity="0.88" font-weight="600" letter-spacing="3.5" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.78" stroke-linejoin="round" paint-order="stroke">AMMON</text>
