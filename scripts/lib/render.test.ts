@@ -372,6 +372,10 @@ test("Phase 2.1: pauls-journeys renders 4 toggleable directional routes, distinc
   assert.ok(colorEn.includes('stroke="#68337a"'), "voyage_rome should use print-color purple");
   assert.ok(colorEn.includes(">First Journey (Acts 13–14)</text>"));
   assert.ok(!colorEn.includes(">Ancient road</text>"), "pauls-journeys legend must not include Ancient road");
+  assert.ok(colorEn.includes(">Great Sea</text>"), "pauls-journeys must render Great Sea");
+  assert.ok(!colorEn.includes("Black Sea"), "pauls-journeys must omit anachronistic Black Sea label");
+  const ntEnCheck = renderSvg(Bundle.parse(loadJson("dist/bundles/nt-palestine.bundle.json")), en, printColor);
+  assert.ok(ntEnCheck.includes(">Great Sea</text>"), "nt-palestine must render Great Sea");
 
   const bwEn = renderSvg(bundle, en, printBw);
   assert.ok(bwEn.includes('stroke-dasharray="8 4"'), "print-bw journey_2 must use long dash");
